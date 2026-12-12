@@ -17,9 +17,11 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Set on /admin so crawlers keep out. */
   noindex?: boolean;
+  /** Homepage reference rebuild supplies its own nav/footer shell. */
+  bare?: boolean;
 }
 
-const { title, description, ogImage, jsonLd, noindex = false } = Astro.props;
+const { title, description, ogImage, jsonLd, noindex = false, bare = false } = Astro.props;
 
 /* B3 asset override: woff2 files named display*.woff2 in public/fonts/
    become the display face, silently. Bold in the filename maps to 700. */
@@ -116,11 +118,11 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
   </head>
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="skip-link">Skip to content</a>
-    <Header />
+    {!bare && <Header />}
     <main id="main" tabindex="-1" class="flex-1 outline-none">
       <slot />
     </main>
-    <Footer />
+    {!bare && <Footer />}
 
     {ambienceFile && (
       <button
