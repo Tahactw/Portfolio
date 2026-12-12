@@ -1,6 +1,7 @@
 ---
 import type { Project } from '../lib/types';
 import { withBase } from '../lib/paths';
+import { responsiveSrcSet, CARD_SIZES } from '../lib/responsive';
 
 interface Props {
   project: Project;
@@ -39,10 +40,13 @@ const statusLabel: Record<Project['status'], string> = {
     <div class="machine-window">
       <img
         src={withBase(p.cover)}
+        srcset={responsiveSrcSet(p.cover)}
+        sizes={CARD_SIZES}
         alt={`Cover image for ${p.title}`}
         width="1200"
         height="800"
         loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
         decoding="async"
         transition:name={`cover-${p.id}`}
       />

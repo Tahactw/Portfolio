@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile, experience, education, skillGroups } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
 import { withBase, dateSpan } from '../lib/paths';
+import { responsiveSrcSet, PORTRAIT_SIZES } from '../lib/responsive';
 
 const bioHtml = renderMarkdown(profile.longBio);
 
@@ -135,6 +136,8 @@ const jsonLd = {
             <figure class="border hairline rounded overflow-hidden mb-8">
               <img
                 src={withBase(profile.photo)}
+                srcset={responsiveSrcSet(profile.photo)}
+                sizes={PORTRAIT_SIZES}
                 alt={`Portrait of ${profile.name}`}
                 width="800"
                 height="800"
