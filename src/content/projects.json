@@ -26,7 +26,7 @@
     "featured": false,
     "confidential": false,
     "order": 1,
-    "published": true,
+    "published": false,
     "teamSize": 2
   },
   {
@@ -99,7 +99,7 @@
     "featured": true,
     "confidential": false,
     "order": 2,
-    "published": true,
+    "published": false,
     "sample": true
   },
   {
@@ -166,7 +166,7 @@
     "featured": true,
     "confidential": false,
     "order": 3,
-    "published": true,
+    "published": false,
     "sample": true
   },
   {
@@ -228,7 +228,7 @@
     "featured": true,
     "confidential": false,
     "order": 4,
-    "published": true,
+    "published": false,
     "sample": true
   }
 ]

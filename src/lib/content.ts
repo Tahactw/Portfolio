@@ -72,7 +72,12 @@ export const experience: ExperienceItem[] = allExperience
 
 export const education: EducationItem[] = allEducation.filter((e) => e.published).sort(byStartDesc);
 
-export const skillGroups: SkillGroup[] = [...allSkills].sort((a, b) => a.order - b.order);
+/* Skill groups have no `published` flag; the seed `sample` flag is their
+   unpublished state. Editing a group in the admin strips the flag, which
+   publishes it. */
+export const skillGroups: SkillGroup[] = allSkills
+  .filter((g) => !g.sample)
+  .sort((a, b) => a.order - b.order);
 
 export const testimonials: Testimonial[] = allTestimonials.filter((t) => t.published);
 

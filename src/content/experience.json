@@ -12,7 +12,7 @@
       "Wired and validated the E-stop chain to EN ISO 13850 with the site safety engineer",
       "Wrote the operator changeover checklist that cut format-change downtime from 55 to 35 minutes"
     ],
-    "published": true,
+    "published": false,
     "sample": true
   },
   {
@@ -28,7 +28,7 @@
       "Taught a 4-session KiCad workshop that took 15 members from schematic to a fabbed board",
       "Introduced git and a parts-library discipline that outlived my term"
     ],
-    "published": true,
+    "published": false,
     "sample": true
   }
 ]
