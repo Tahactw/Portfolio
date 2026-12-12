@@ -1,0 +1,178 @@
+---
+/**
+ * Live telemetry plaque: the maker-district reporting real readings.
+ *
+ * Three real values, nothing invented:
+ *   - Cairo local time (HH:MM), rendered at build time, then kept current
+ *     by a tiny script that ticks once a minute and pauses while the tab
+ *     is hidden or the plaque is off-screen.
+ *   - Latest commit short hash, build-time injected: PUBLIC_COMMIT_SHA env
+ *     (set by the deploy workflow from github.sha), else `git rev-parse`
+ *     locally, else the row is omitted entirely.
+ *   - Availability status straight from profile content.
+ *
+ * Absolutely positioned in the hero corner: reserves no flow space, so it
+ * can never shift layout. Mono, muted, tabular numbers; the single amber
+ * status dot is the only accent spend. No animation at all, so
+ * prefers-reduced-motion needs no special case.
+ */
+import { execSync } from 'node:child_process';
+import { profile } from '../../lib/content';
+
+function commitHash(): string | null {
+  const fromEnv = process.env.PUBLIC_COMMIT_SHA?.trim();
+  if (fromEnv && /^[0-9a-f]{7,40}$/i.test(fromEnv)) return fromEnv.slice(0, 7);
+  try {
+    const fromGit = execSync('git rev-parse --short HEAD', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (/^[0-9a-f]{7,40}$/i.test(fromGit)) return fromGit.slice(0, 7);
+  } catch {
+    /* no git checkout (tarball build): omit the row */
+  }
+  return null;
+}
+
+const hash = commitHash();
+
+/* Build-time Cairo time as the no-JS / pre-script reading; the client
+   script corrects it on load and every minute after. */
+const buildTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Cairo',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+}).format(new Date());
+---
+
+<aside class="telemetry" aria-label="Live telemetry from Cairo">
+  <p class="telemetry-row">
+    <span class="telemetry-label">Cairo</span>
+    <time class="telemetry-value" data-telemetry-time>{buildTime}</time>
+    <span class="telemetry-unit">EET</span>
+  </p>
+  {
+    hash && (
+      <p class="telemetry-row">
+        <span class="telemetry-label">Build</span>
+        <span class="telemetry-value">{hash}</span>
+      </p>
+    )
+  }
+  {
+    profile.availability && (
+      <p class="telemetry-row telemetry-status">
+        <span class="telemetry-dot" aria-hidden="true" />
+        <span>{profile.availability}</span>
+      </p>
+    )
+  }
+</aside>
+
+<style>
+  .telemetry {
+    position: absolute;
+    right: clamp(1rem, 4vw, 2.5rem);
+    bottom: 1.25rem;
+    z-index: 10;
+    max-width: 16.5rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--c-panel) 84%, transparent);
+    backdrop-filter: blur(6px);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: var(--fs-mono-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+  .telemetry-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .telemetry-label {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .telemetry-value {
+    color: var(--c-text);
+  }
+  .telemetry-status {
+    align-items: flex-start;
+    white-space: normal;
+    margin-top: 0.3rem;
+  }
+  .telemetry-dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-top: 0.42em;
+    border-radius: 9999px;
+    background: var(--c-accent);
+  }
+  @media (max-width: 480px) {
+    .telemetry {
+      max-width: 13.5rem;
+    }
+  }
+</style>
+
+<script>
+  // Keep the Cairo clock current: tick on the minute, pause while the tab
+  // is hidden or the plaque is scrolled off-screen, catch up on return.
+  function initTelemetry() {
+    const plaque = document.querySelector<HTMLElement>('.telemetry');
+    const clock = plaque?.querySelector<HTMLElement>('[data-telemetry-time]');
+    if (!plaque || !clock || plaque.dataset.wired) return;
+    plaque.dataset.wired = '1';
+
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+    const render = () => {
+      clock.textContent = fmt.format(new Date());
+    };
+
+    let timer: number | undefined;
+    let onScreen = true;
+    const stop = () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = undefined;
+    };
+    const schedule = () => {
+      stop();
+      if (document.hidden || !onScreen) return;
+      render();
+      // Align to the next minute boundary (+ small epsilon past it).
+      const delay = 60_000 - (Date.now() % 60_000) + 50;
+      timer = window.setTimeout(schedule, delay);
+    };
+
+    const io = new IntersectionObserver((entries) => {
+      onScreen = entries.some((e) => e.isIntersecting);
+      schedule();
+    });
+    io.observe(plaque);
+    document.addEventListener('visibilitychange', schedule);
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        stop();
+        io.disconnect();
+        document.removeEventListener('visibilitychange', schedule);
+      },
+      { once: true },
+    );
+    schedule();
+  }
+  document.addEventListener('astro:page-load', initTelemetry);
+</script>
