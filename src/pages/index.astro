@@ -166,14 +166,86 @@ const jsonLd = {
           <h2 class="ref-scene__statement ref-interactive__statement">Built to be touched, tested, trusted.</h2>
         </article>
 
-        <!-- TODO scene: accessible — demonstrate keyboard, contrast, and assistive-technology-friendly states. -->
         <article class="ref-scene" data-scene="accessible">
-          <h2 class="ref-scene__statement">Good engineering includes everyone.</h2>
+          <div class="ref-a11y" aria-hidden="true">
+            <svg class="ref-a11y__icon ref-a11y__icon--hand" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M67 178 L65 137 C64 127 60 119 53 112 L39 98 C33 92 34 83 40 79 C46 75 53 77 58 82 L75 99 L75 67 C75 58 82 52 91 52 C100 52 107 58 107 67 L107 96 L114 88 C120 82 130 83 135 90 C138 94 138 99 136 104 C142 99 151 100 156 106 C160 111 160 117 157 122 C164 119 172 123 174 130 C176 136 173 142 169 148 L157 164 C153 170 151 175 151 178" />
+              <path class="ref-a11y__path" d="M107 113 C119 108 132 113 138 124" />
+              <path class="ref-a11y__path" d="M69 44 C80 31 101 31 113 44" />
+              <path class="ref-a11y__path" d="M55 35 C72 12 110 12 127 35" />
+            </svg>
+            <svg class="ref-a11y__icon ref-a11y__icon--eye" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M20 100 C43 66 70 48 100 48 C130 48 157 66 180 100 C157 134 130 152 100 152 C70 152 43 134 20 100 Z" />
+              <circle class="ref-a11y__path" cx="100" cy="100" r="32" />
+              <circle class="ref-a11y__path" cx="100" cy="100" r="13" />
+            </svg>
+            <svg class="ref-a11y__icon ref-a11y__icon--ear" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M102 169 C91 169 85 161 87 150 C89 139 85 132 75 124 C59 111 51 94 52 73 C53 43 76 22 105 22 C135 22 158 44 158 73 C158 92 149 104 137 115 C128 123 125 132 127 143 C130 158 120 169 102 169 Z" />
+              <path class="ref-a11y__path" d="M82 85 C80 68 91 55 107 55 C124 55 136 66 136 81 C136 94 128 101 119 108 C110 115 108 123 111 132 C114 141 109 148 101 148 C94 148 90 143 91 136 M91 102 C96 96 104 94 111 98" />
+            </svg>
+          </div>
+          <h2 class="ref-scene__statement ref-a11y__statement">Good engineering includes everyone.</h2>
         </article>
 
-        <!-- TODO scene: dimensions — transition from a 2D sketch through circuitry to a 3D mechanical assembly. -->
         <article class="ref-scene" data-scene="dimensions">
-          <h2 class="ref-scene__statement">From sketch to silicon to steel.</h2>
+          <div class="ref-dim" aria-hidden="true">
+            {['top', 'bottom'].map((band) => (
+              <>
+                <div class={`ref-dim__band ref-dim__band--${band}`}>
+                  {Array.from({ length: 7 }).map(() => (
+                    <svg class="ref-dim__cell" viewBox="0 0 100 100" focusable="false">
+                      <g class="ref-dim__shape ref-dim__shape--square">
+                        <rect x="22" y="22" width="56" height="56" />
+                      </g>
+                      <g class="ref-dim__shape ref-dim__shape--cube">
+                        <rect x="16" y="16" width="48" height="48" />
+                        <rect x="36" y="36" width="48" height="48" />
+                        <line x1="16" y1="16" x2="36" y2="36" />
+                        <line x1="64" y1="16" x2="84" y2="36" />
+                        <line x1="64" y1="64" x2="84" y2="84" />
+                        <line x1="16" y1="64" x2="36" y2="84" />
+                      </g>
+                      <g class="ref-dim__shape ref-dim__shape--tesseract">
+                        <rect x="16" y="16" width="48" height="48" />
+                        <rect x="36" y="36" width="48" height="48" />
+                        <rect x="34.7" y="34.7" width="21.6" height="21.6" />
+                        <rect x="43.7" y="43.7" width="21.6" height="21.6" />
+                        <line x1="16" y1="16" x2="36" y2="36" />
+                        <line x1="64" y1="16" x2="84" y2="36" />
+                        <line x1="64" y1="64" x2="84" y2="84" />
+                        <line x1="16" y1="64" x2="36" y2="84" />
+                        <line x1="34.7" y1="34.7" x2="43.7" y2="43.7" />
+                        <line x1="56.3" y1="34.7" x2="65.3" y2="43.7" />
+                        <line x1="56.3" y1="56.3" x2="65.3" y2="65.3" />
+                        <line x1="34.7" y1="56.3" x2="43.7" y2="65.3" />
+                        <line x1="16" y1="16" x2="34.7" y2="34.7" />
+                        <line x1="64" y1="16" x2="56.3" y2="34.7" />
+                        <line x1="64" y1="64" x2="56.3" y2="56.3" />
+                        <line x1="16" y1="64" x2="34.7" y2="56.3" />
+                        <line x1="36" y1="36" x2="43.7" y2="43.7" />
+                        <line x1="84" y1="36" x2="65.3" y2="43.7" />
+                        <line x1="84" y1="84" x2="65.3" y2="65.3" />
+                        <line x1="36" y1="84" x2="43.7" y2="65.3" />
+                      </g>
+                    </svg>
+                  ))}
+                </div>
+                {band === 'top' && (
+                  <div class="ref-dim__word">
+                    <span class="ref-dim__word-item" data-dim="2D">2D</span>
+                    <span class="ref-dim__word-item" data-dim="3D">3D</span>
+                    <span class="ref-dim__word-item" data-dim="4D">4D</span>
+                    <div class="ref-dim__caption">
+                      <span class="ref-dim__caption-item" data-dim="2D">sketch</span>
+                      <span class="ref-dim__caption-item" data-dim="3D">CAD</span>
+                      <span class="ref-dim__caption-item" data-dim="4D">motion</span>
+                    </div>
+                  </div>
+                )}
+              </>
+            ))}
+          </div>
+          <h2 class="ref-scene__statement ref-dim__statement">From sketch to silicon to steel.</h2>
         </article>
 
         <!-- TODO scene: free-time — reveal a playful bench of personal experiments and interactive prototypes. -->
@@ -240,4 +312,6 @@ const jsonLd = {
   import '../scripts/scenes/pixel-lens';
   import '../scripts/scenes/easing';
   import '../scripts/scenes/interactive';
+  import '../scripts/scenes/accessible';
+  import '../scripts/scenes/dimensions';
 </script>
