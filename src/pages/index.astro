@@ -55,14 +55,115 @@ const jsonLd = {
           <h2 class="ref-scene__statement">Precision is my default setting.</h2>
         </article>
 
-        <!-- TODO scene: easing — scrub a mass-and-spring typographic study with weighty, physics-based movement. -->
         <article class="ref-scene" data-scene="easing">
-          <h2 class="ref-scene__statement">Motion should feel like mass, not magic.</h2>
+          <div class="ref-easing" aria-hidden="true">
+            <div class="ref-easing__track">
+              <span class="ref-easing__rail"></span>
+              <span class="ref-easing__ghost" style="--x:0.0000"></span>
+              <span class="ref-easing__ghost" style="--x:0.0010"></span>
+              <span class="ref-easing__ghost" style="--x:0.0078"></span>
+              <span class="ref-easing__ghost" style="--x:0.0264"></span>
+              <span class="ref-easing__ghost" style="--x:0.0625"></span>
+              <span class="ref-easing__ghost" style="--x:0.1221"></span>
+              <span class="ref-easing__ghost" style="--x:0.2109"></span>
+              <span class="ref-easing__ghost" style="--x:0.3350"></span>
+              <span class="ref-easing__ghost" style="--x:0.5000"></span>
+              <span class="ref-easing__ghost" style="--x:0.6650"></span>
+              <span class="ref-easing__ghost" style="--x:0.7891"></span>
+              <span class="ref-easing__ghost" style="--x:0.8779"></span>
+              <span class="ref-easing__ghost" style="--x:0.9375"></span>
+              <span class="ref-easing__ghost" style="--x:0.9736"></span>
+              <span class="ref-easing__ghost" style="--x:0.9922"></span>
+              <span class="ref-easing__ghost" style="--x:0.9990"></span>
+              <span class="ref-easing__ghost" style="--x:1.0000"></span>
+              <span class="ref-easing__circle"></span>
+              <span class="ref-easing__tick ref-easing__tick--start"></span>
+              <span class="ref-easing__tick ref-easing__tick--end"></span>
+              <span class="ref-easing__label ref-easing__label--start">0</span>
+              <span class="ref-easing__label ref-easing__label--center">ease-in-out</span>
+              <span class="ref-easing__label ref-easing__label--end">1</span>
+            </div>
+          </div>
+          <h2 class="ref-scene__statement ref-easing__statement" aria-label="Motion should feel like mass, not magic.">
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">Motion</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">should</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">feel</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">like</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">mass,</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">not</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">magic.</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+          </h2>
         </article>
 
-        <!-- TODO scene: interactive — add pointer-driven mechanisms and tactile responses that invite testing. -->
         <article class="ref-scene" data-scene="interactive">
-          <h2 class="ref-scene__statement">Built to be touched, tested, trusted.</h2>
+          <div class="ref-interactive" aria-hidden="true">
+            <div class="ref-select-frame">
+              <span class="ref-select-frame__guide ref-select-frame__guide--h"></span>
+              <span class="ref-select-frame__guide ref-select-frame__guide--v"></span>
+        
+              <svg class="ref-balloons" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <g class="ref-balloon" data-depth="0.35" data-drift="8">
+                  <ellipse cx="110" cy="385" rx="46" ry="60" />
+                  <path d="M110 445 L101 458 L119 458 Z" />
+                  <path d="M110 458 C91 493 128 522 108 557 C91 587 121 618 105 660" />
+                </g>
+                <g class="ref-balloon" data-depth="0.5" data-drift="12">
+                  <ellipse cx="315" cy="205" rx="55" ry="72" />
+                  <path d="M315 277 L305 291 L325 291 Z" />
+                  <path d="M315 291 C289 333 342 365 313 410 C288 449 335 487 309 541" />
+                </g>
+                <g class="ref-balloon" data-depth="0.7" data-drift="18">
+                  <ellipse cx="528" cy="438" rx="43" ry="58" />
+                  <path d="M528 496 L519 509 L537 509 Z" />
+                  <path d="M528 509 C506 539 547 564 525 597 C507 624 541 650 526 686" />
+                </g>
+                <g class="ref-balloon" data-depth="0.85" data-drift="24">
+                  <ellipse cx="738" cy="172" rx="61" ry="79" />
+                  <path d="M738 251 L727 266 L749 266 Z" />
+                  <path d="M738 266 C709 309 768 345 736 391 C709 430 758 464 734 517" />
+                </g>
+                <g class="ref-balloon" data-depth="1" data-drift="30">
+                  <ellipse cx="1065" cy="375" rx="52" ry="69" />
+                  <path d="M1065 444 L1055 458 L1075 458 Z" />
+                  <path d="M1065 458 C1037 496 1092 530 1062 572 C1038 607 1082 639 1064 686" />
+                </g>
+                <g class="ref-balloon" data-depth="0.45" data-drift="10">
+                  <ellipse cx="1005" cy="108" rx="35" ry="47" />
+                  <path d="M1005 155 L997 167 L1013 167 Z" />
+                  <path d="M1005 167 C986 200 1023 225 1003 257 C987 284 1017 308 1004 341" />
+                </g>
+                <g class="ref-balloon" data-depth="0.6" data-drift="16">
+                  <ellipse cx="82" cy="128" rx="37" ry="50" />
+                  <path d="M82 178 L73 191 L91 191 Z" />
+                  <path d="M82 191 C61 228 103 254 79 292 C61 322 96 350 80 390" />
+                </g>
+                <g class="ref-balloon" data-depth="0.8" data-drift="22">
+                  <ellipse cx="560" cy="92" rx="34" ry="46" />
+                  <path d="M560 138 L551 150 L569 150 Z" />
+                  <path d="M560 150 C539 184 579 210 557 244 C539 272 574 299 558 334" />
+                </g>
+                <g class="ref-balloon" data-depth="0.9" data-drift="26">
+                  <ellipse cx="914" cy="512" rx="40" ry="55" />
+                  <path d="M914 567 L905 580 L923 580 Z" />
+                  <path d="M914 580 C894 607 932 630 912 657 C901 672 907 684 914 695" />
+                </g>
+              </svg>
+        
+              <span class="ref-select-frame__handle ref-select-frame__handle--tl"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--tr"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--bl"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--br"></span>
+        
+              <span class="ref-select-frame__move">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ff5a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="M12 3v18M3 12h18" />
+                  <path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        
+          <h2 class="ref-scene__statement ref-interactive__statement">Built to be touched, tested, trusted.</h2>
         </article>
 
         <!-- TODO scene: accessible — demonstrate keyboard, contrast, and assistive-technology-friendly states. -->
@@ -137,4 +238,6 @@ const jsonLd = {
 <script>
   import '../scripts/reference-engine';
   import '../scripts/scenes/pixel-lens';
+  import '../scripts/scenes/easing';
+  import '../scripts/scenes/interactive';
 </script>
