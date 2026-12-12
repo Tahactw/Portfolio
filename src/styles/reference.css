@@ -1430,3 +1430,71 @@ body:has(.ref-home) { background: #000; }
     order: -1;
   }
 }
+
+/* Hardening: touch targets, contrast, focus, mobile (Kimi-generated, hand-reviewed) */
+.ref-nav__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.ref-footer a {
+  display: inline-block;
+  padding: 12px 6px;
+  margin: -12px -2px;
+  border-radius: 4px;
+}
+
+.ref-footer a:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 3px;
+}
+
+.ref-card__category {
+  /* #777 on #ececec was 3.79:1; #595959 is 5.93:1 (13px text needs 4.5:1). */
+  color: #595959;
+}
+
+.ref-easing__label {
+  /* 0.45 alpha on black was 4.43:1; 0.62 clears 4.5:1 for 11px text. */
+  color: rgba(255, 255, 255, 0.62);
+}
+
+@media (max-width: 640px) {
+  .ref-hero__title {
+    font-size: clamp(38px, 11vw, 44px);
+  }
+
+  .ref-scene__statement {
+    font-size: clamp(34px, 9.5vw, 40px);
+  }
+
+  .ref-nav__links a {
+    padding-inline: 12px;
+  }
+
+  .ref-work__title {
+    margin-bottom: 40px;
+  }
+}
+
+@media (hover: none) {
+  /* No hover to settle the offset button into its dashed twin. */
+  .ref-finale__button {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  /* background-clip:text is invisible in forced-colors mode. */
+  .ref-iridescent,
+  .ref-scene__giant {
+    background: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+
+  .ref-nav__mark {
+    border-color: CanvasText;
+  }
+}

@@ -1,0 +1,125 @@
+// Boot loader for the reference homepage (Kimi-generated, hand-reviewed).
+//
+// The engine bundle (GSAP + ScrollTrigger + Lenis + scenes) is not needed
+// for first paint: hero/nav render statically and initial hidden states
+// are set by JS only. So load it at idle (800ms timeout) or on first user
+// intent, whichever comes first — and never for reduced-motion visitors,
+// who get the static stacked layout via .ref-static instead.
+const intentEvents = ['scroll', 'touchstart', 'keydown', 'pointerdown'] as const;
+const reduceMotionQuery = '(prefers-reduced-motion: reduce)';
+
+let loadStarted = false;
+let entryLoaded = false;
+let mountEventDispatched = false;
+let intentListenersAttached = false;
+let motionQuery: MediaQueryList | null = null;
+
+function removeIntentListeners(): void {
+  if (!intentListenersAttached) return;
+  for (const event of intentEvents) {
+    window.removeEventListener(event, onUserIntent);
+  }
+  intentListenersAttached = false;
+}
+
+function loadEntry(): void {
+  if (loadStarted || entryLoaded) return;
+  loadStarted = true;
+  removeIntentListeners();
+
+  void import('./reference-entry').then(() => {
+    entryLoaded = true;
+    // The engine subscribed too late for the original page-load event;
+    // replay it once so it mounts on the current page. Boot's own
+    // handler early-returns because loadStarted is already true.
+    if (!mountEventDispatched && document.querySelector('.ref-home')) {
+      mountEventDispatched = true;
+      document.dispatchEvent(new Event('astro:page-load'));
+    }
+  });
+}
+
+function onUserIntent(): void {
+  loadEntry();
+}
+
+function addIntentListeners(): void {
+  if (intentListenersAttached) return;
+  for (const event of intentEvents) {
+    window.addEventListener(event, onUserIntent, { passive: true, once: true });
+  }
+  intentListenersAttached = true;
+}
+
+function scheduleLoad(): void {
+  if (loadStarted || entryLoaded) return;
+
+  const run = (): void => {
+    if (
+      document.querySelector('.ref-home') &&
+      !window.matchMedia(reduceMotionQuery).matches
+    ) {
+      loadEntry();
+    }
+  };
+
+  const idleWindow = window as unknown as {
+    requestIdleCallback?: (
+      callback: () => void,
+      options?: { timeout: number },
+    ) => number;
+  };
+
+  if (idleWindow.requestIdleCallback) {
+    idleWindow.requestIdleCallback(run, { timeout: 800 });
+  } else {
+    window.setTimeout(run, 0);
+  }
+}
+
+function onMotionChange(event: MediaQueryListEvent): void {
+  const home = document.querySelector('.ref-home');
+  if (!home) return;
+
+  if (event.matches) {
+    // Only force the static layout if the engine never mounted; if it is
+    // already running, .ref-static would fight the pin spacer. A flip to
+    // reduce mid-session takes effect on next navigation (pre-existing).
+    if (!entryLoaded) home.classList.add('ref-static');
+    return;
+  }
+
+  home.classList.remove('ref-static');
+  loadEntry();
+}
+
+function getMotionQuery(): MediaQueryList {
+  if (!motionQuery) {
+    motionQuery = window.matchMedia(reduceMotionQuery);
+    motionQuery.addEventListener('change', onMotionChange);
+  }
+  return motionQuery;
+}
+
+function onPageLoad(): void {
+  const home = document.querySelector('.ref-home');
+  if (!home) return;
+
+  if (getMotionQuery().matches) {
+    home.classList.add('ref-static');
+    removeIntentListeners();
+    return;
+  }
+
+  if (loadStarted || entryLoaded) return;
+  addIntentListeners();
+  scheduleLoad();
+}
+
+function onBeforeSwap(): void {
+  removeIntentListeners();
+  // Module state persists; the engine performs its own swap cleanup.
+}
+
+document.addEventListener('astro:page-load', onPageLoad);
+document.addEventListener('astro:before-swap', onBeforeSwap);
