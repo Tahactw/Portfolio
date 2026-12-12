@@ -1,36 +1,27 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import RefPage from '../components/RefPage.astro';
 import { withBase } from '../lib/paths';
 ---
 
-<BaseLayout
+<RefPage
   title="Page not found — Taha Mohammed"
   description="This page does not exist."
   noindex
+  narrow
 >
-  <div class="wrap py-24 sm:py-36 text-center">
-    <p class="eyebrow">Off the edge of the map</p>
-    <p class="display mono-nums mt-4" style="font-size: clamp(4rem, 14vw, 8rem); line-height: 1;" aria-hidden="true">
-      404
-    </p>
-    <h1 class="text-[1.1rem] font-semibold mt-6">You've walked past the last streetlamp.</h1>
-    <p class="text-muted mt-2 max-w-md mx-auto">
-      This address isn't in the district — the link may be old, or the page moved. The lit paths
-      below all lead home.
-    </p>
-    <div class="flex flex-wrap justify-center gap-3 mt-9">
-      <a
-        href={withBase('/')}
-        class="mono text-[0.85rem] bg-accent text-accent-ink rounded px-5 py-3 hover:opacity-90 transition-opacity duration-150"
-      >
-        Home
-      </a>
-      <a
-        href={withBase('/projects')}
-        class="mono text-[0.85rem] border border-line-strong text-text rounded px-5 py-3 hover:border-accent hover:text-accent-text transition-colors duration-150"
-      >
-        Projects
-      </a>
-    </div>
+<div class="ref-404">
+  <p class="ref-label">Page not found</p>
+  <p class="ref-404__code" aria-hidden="true">404</p>
+  <h1 class="ref-title">This page doesn't exist.</h1>
+  <p
+    class="ref-lede"
+    style={{ textAlign: 'center', marginInline: 'auto' }}
+  >
+    The link may be old, or the page moved.
+  </p>
+  <div class="ref-404__actions">
+    <a class="ref-pill" href={withBase('/')}>Home</a>
+    <a class="ref-pill ref-pill--light" href={withBase('/projects')}>Projects</a>
   </div>
-</BaseLayout>
+</div>
+</RefPage>
