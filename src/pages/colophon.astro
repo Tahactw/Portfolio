@@ -1,0 +1,60 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile, projects, certificates } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+/**
+ * /colophon — how this site is built. Single new file, following the
+ * 404/about RefPage pattern; counts come from the same validated
+ * content accessors the pages use. Agent 4 — Squad 1
+ */
+const stack = [
+  ['Framework', 'Astro 5 with React islands'],
+  ['Styling', 'Tailwind CSS'],
+  ['Content', 'JSON collections in the repo, validated at build time'],
+  ['Hosting', 'GitHub Pages, deployed by GitHub Actions on merge to main'],
+  ['Admin', 'In-repo admin panel writing content through the GitHub API'],
+];
+---
+
+<RefPage
+  title={`Colophon — ${profile.name}`}
+  description={`How ${profile.name}'s portfolio site is built.`}
+  narrow
+>
+  <p class="ref-label">Colophon</p>
+  <h1 class="ref-title">How this site is built</h1>
+  <p class="ref-lede">
+    A static site generated from content files in the repository — every
+    project, certificate, and page is rendered at build time, so what you
+    read here can never drift from the source data.
+  </p>
+  <hr class="ref-rule" />
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2 class="ref-label">Stack</h2>
+    </div>
+    <ul class="ref-rows">
+      {stack.map(([term, detail]) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">{term}</div>
+          <div>{detail}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2 class="ref-label">Content</h2>
+    </div>
+    <p>
+      Currently publishing {projects.length} projects and
+      {certificates.length} certificates, maintained by {profile.name}
+      ({profile.location}).
+    </p>
+    <p>
+      <a class="ref-pill" href={withBase('/projects')}>Browse projects</a>
+      <a class="ref-pill ref-pill--light" href={withBase('/about')}>About</a>
+    </p>
+  </section>
+</RefPage>
