@@ -28,10 +28,10 @@ function refreshRefs(): void {
   }
 
   giant = root.querySelector<HTMLSpanElement>(
-    'h2.ref-scene__statement.ref-scene__statement--photo > span.ref-scene__giant',
+    'p.ref-scene__statement.ref-scene__statement--photo > span.ref-scene__giant',
   );
   caption = root.querySelector<HTMLSpanElement>(
-    'h2.ref-scene__statement.ref-scene__statement--photo > span.ref-scene__photo-caption',
+    'p.ref-scene__statement.ref-scene__statement--photo > span.ref-scene__photo-caption',
   );
 }
 
