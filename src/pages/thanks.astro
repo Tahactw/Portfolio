@@ -1,0 +1,42 @@
+---
+/* Thanks — landing page for the contact form / any "message sent" redirect.
+   noindex: it is a destination, not a page to rank. Copy stays generic and
+   profile-derived; no invented promises about reply times. */
+import RefPage from '../components/RefPage.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+---
+
+<RefPage
+  title={`Thanks — ${profile.name}`}
+  description={`Thanks for getting in touch with ${profile.name}.`}
+  noindex
+  narrow
+>
+  <p class="ref-label">Message received</p>
+  <h1 class="ref-title">Thanks — got it</h1>
+  <p class="ref-lede">
+    Thanks for writing. {profile.availability}. If it is urgent, email me
+    directly at <a href={`mailto:${profile.email}`}>{profile.email}</a>.
+  </p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head">
+      <h2 class="ref-label">While you wait</h2>
+    </div>
+    <ul class="ref-links">
+      <li><a href={`${withBase('/')}#work`}>Selected work</a></li>
+      <li><a href={withBase('/projects')}>All projects</a></li>
+      <li><a href={withBase('/resume')}>Résumé</a></li>
+      <li><a href={withBase('/about')}>About</a></li>
+      {profile.socials.github && (
+        <li>
+          <a href={profile.socials.github} target="_blank" rel="me noopener noreferrer" aria-label="GitHub (opens in a new tab)">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  </section>
+</RefPage>
