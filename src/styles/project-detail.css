@@ -57,6 +57,10 @@ body:has(.ref-detail) { background: #f7f7f7; }
   list-style: none;
 }
 
+.ref-detail__links li {
+  display: flex;
+}
+
 .ref-detail__links a {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 44px; padding: 0 16px;

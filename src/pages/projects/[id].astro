@@ -50,11 +50,11 @@ const jsonLd = {
     <nav class="ref-detail__nav" aria-label="Primary">
       <a class="ref-detail__mark" href={withBase('/')} aria-label={`${profile.name} — home`}>TM</a>
       <span class="ref-detail__rule" aria-hidden="true"></span>
-      <div class="ref-detail__links">
-        <a href={`${withBase('/')}#work`}>Work</a>
-        <a href={withBase('/resume')}>Resume</a>
-        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a>
-      </div>
+      <ul class="ref-detail__links">
+        <li><a href={`${withBase('/')}#work`}>Work</a></li>
+        <li><a href={withBase('/resume')}>Resume</a></li>
+        <li><a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a></li>
+      </ul>
     </nav>
 
     <div class="ref-detail__main">

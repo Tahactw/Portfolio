@@ -60,11 +60,11 @@ const jsonLd = {
       <nav class="ref-nav" aria-label="Primary">
         <a class="ref-nav__mark" href={withBase('/')} aria-label="Taha Mohammed — home">TM</a>
         <span class="ref-nav__rule" aria-hidden="true"></span>
-        <div class="ref-nav__links">
-          <a href="#work">Work</a>
-          <a href={withBase('/resume')}>Resume</a>
-          <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a>
-        </div>
+        <ul class="ref-nav__links">
+          <li><a href="#work">Work</a></li>
+          <li><a href={withBase('/resume')}>Resume</a></li>
+          <li><a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a></li>
+        </ul>
       </nav>
     </header>
 
