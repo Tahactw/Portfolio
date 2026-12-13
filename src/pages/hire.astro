@@ -49,7 +49,7 @@ const jsonLd = {
 
   {featuredProjects.length > 0 && (
     <section class="ref-section">
-      <h2 class="ref-heading">Featured work</h2>
+      <h2 class="ref-label">Featured work</h2>
       {featuredProjects.map((p) => (
         <p class="ref-prose">
           <a href={withBase(`/projects/${p.id}`)}>{p.title}</a> — {p.tagline}
@@ -60,7 +60,7 @@ const jsonLd = {
 
   {skillGroups.length > 0 && (
     <section class="ref-section">
-      <h2 class="ref-heading">Scope</h2>
+      <h2 class="ref-label">Scope</h2>
       {skillGroups.map((g) => (
         <p class="ref-prose"><strong>{g.label}:</strong> {g.skills.join(' · ')}</p>
       ))}
