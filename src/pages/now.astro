@@ -1,0 +1,119 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile, experience, education, projects, certificates } from '../lib/content';
+import { withBase, dateSpan } from '../lib/paths';
+
+/**
+ * /now — what Taha is doing right now, derived entirely from the same
+ * validated content the rest of the site renders: current roles and
+ * studies (no endDate), in-progress projects, availability, and the
+ * most recent certificate. Sample/seed entries never appear, and
+ * confidential projects are counted, never named. Nothing here is
+ * hand-maintained: publish or close an entry in the admin and this
+ * page follows on the next build. Single new file; linking it from
+ * the nav/footer is a follow-up for whoever owns those shared files.
+ */
+const currentRoles = experience.filter((e) => !e.sample && !e.endDate);
+const currentStudies = education.filter((e) => !e.sample && !e.endDate);
+const inProgress = projects.filter((p) => !p.sample && p.status === 'in-progress');
+const namedProjects = inProgress.filter((p) => !p.confidential);
+const confidentialCount = inProgress.length - namedProjects.length;
+const latestCertificate = certificates.find((c) => !c.sample);
+const updated = new Date().toISOString().slice(0, 10);
+---
+
+<RefPage
+  title={`Now — ${profile.name}`}
+  description={`What ${profile.name} is working on right now: ${profile.availability}.`}
+>
+  <p class="ref-label">Now</p>
+  <h1 class="ref-title">What I'm doing now</h1>
+  <p class="ref-lede">{profile.headline} — based in {profile.location}.</p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Availability</h2></div>
+    <p class="ref-row__body">{profile.availability}</p>
+    <p class="ref-row__meta">
+      <a href={withBase('/contact/')}>Get in touch</a> · {profile.email}
+    </p>
+  </section>
+
+  {currentRoles.length > 0 && (
+    <section class="ref-section">
+      <div class="ref-section__head"><h2 class="ref-label">Current roles</h2></div>
+      <ul class="ref-rows">
+        {currentRoles.map((e) => (
+          <li class="ref-row">
+            <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">{e.role} — {e.organisation}</h3>
+              {e.location && <p class="ref-row__meta">{e.location}</p>}
+              <p class="ref-row__body">{e.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {currentStudies.length > 0 && (
+    <section class="ref-section">
+      <div class="ref-section__head"><h2 class="ref-label">Studying</h2></div>
+      <ul class="ref-rows">
+        {currentStudies.map((e) => (
+          <li class="ref-row">
+            <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">{e.qualification} — {e.institution}</h3>
+              {e.description && <p class="ref-row__body">{e.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {inProgress.length > 0 && (
+    <section class="ref-section">
+      <div class="ref-section__head"><h2 class="ref-label">In progress</h2></div>
+      <ul class="ref-rows">
+        {namedProjects.map((p) => (
+          <li class="ref-row">
+            <div class="ref-row__dates">{dateSpan(p.startDate, p.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={withBase(`/projects/${p.id}/`)}>{p.title}</a>
+              </h3>
+              <p class="ref-row__body">{p.tagline}</p>
+              <p class="ref-row__meta">{p.category} · {p.role}</p>
+            </div>
+          </li>
+        ))}
+        {confidentialCount > 0 && (
+          <li class="ref-row">
+            <div class="ref-row__dates">Ongoing</div>
+            <div>
+              <h3 class="ref-row__title">
+                {confidentialCount} confidential project{confidentialCount === 1 ? '' : 's'}
+              </h3>
+              <p class="ref-row__body">Under NDA — details available on request.</p>
+            </div>
+          </li>
+        )}
+      </ul>
+    </section>
+  )}
+
+  {latestCertificate && (
+    <section class="ref-section">
+      <div class="ref-section__head"><h2 class="ref-label">Latest credential</h2></div>
+      <p class="ref-row__body">
+        {latestCertificate.title} — {latestCertificate.issuer} ({latestCertificate.issueDate})
+      </p>
+      <p class="ref-row__meta"><a href={withBase('/certificates/')}>All certificates</a></p>
+    </section>
+  )}
+
+  <p class="ref-row__meta">Page generated from published content at build time · {updated}</p>
+</RefPage>
