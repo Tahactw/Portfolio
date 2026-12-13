@@ -239,7 +239,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ref-project__link-pill"
-                    aria-label={`${LINK_KIND_LABEL[l.kind] ?? 'Link'}: ${l.label}`}
+                    aria-label={`${LINK_KIND_LABEL[l.kind] ?? 'Link'}: ${l.label} (opens in a new tab)`}
                   >
                     {l.label} ↗
                   </a>
