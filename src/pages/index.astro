@@ -7,6 +7,21 @@ import '../styles/reference.css';
 const title = `${profile.name} — ${profile.headline}`;
 const year = new Date().getFullYear();
 
+// Free-time scene: Taha's personal photos drop in via profile.freeTimePhotos;
+// until then the scene drifts existing project covers (designed fallback).
+const freeTimeSlots = [
+  { depth: 0.45, tilt: -4, x: -30, y: -22 },
+  { depth: 0.8, tilt: 3, x: 26, y: -26 },
+  { depth: 1, tilt: -2, x: -24, y: 24 },
+  { depth: 0.6, tilt: 5, x: 30, y: 20 },
+  { depth: 0.35, tilt: -5, x: 2, y: -32 },
+] as const;
+const freeTimePhotos = (
+  profile.freeTimePhotos && profile.freeTimePhotos.length > 0
+    ? profile.freeTimePhotos
+    : projects.map((project) => project.cover)
+).slice(0, freeTimeSlots.length);
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -248,12 +263,27 @@ const jsonLd = {
           <h2 class="ref-scene__statement ref-dim__statement">From sketch to silicon to steel.</h2>
         </article>
 
-        <!-- TODO scene: free-time — reveal a playful bench of personal experiments and interactive prototypes. -->
         <article class="ref-scene" data-scene="free-time">
+          <div class="ref-freetime" aria-hidden="true">
+            {freeTimePhotos.map((photo, index) => {
+              const slot = freeTimeSlots[index] ?? freeTimeSlots[0];
+              return (
+                <figure
+                  class="ref-freetime__card"
+                  data-depth={slot.depth}
+                  data-tilt={slot.tilt}
+                  data-x={slot.x}
+                  data-y={slot.y}
+                  style={`left:${50 + slot.x}%;top:${50 + slot.y}%;transform:translate(-50%,-50%) rotate(${slot.tilt}deg)`}
+                >
+                  <img src={withBase(photo)} alt="" loading="lazy" decoding="async" />
+                </figure>
+              );
+            })}
+          </div>
           <h2 class="ref-scene__statement">Off the bench, I still build.</h2>
         </article>
 
-        <!-- TODO scene: photo-word — fill the giant letterforms with a scroll-masked portrait sequence. -->
         <article class="ref-scene" data-scene="photo-word">
           <h2 class="ref-scene__statement ref-scene__statement--photo">
             <span class="ref-scene__giant">TAHA</span>
@@ -263,7 +293,10 @@ const jsonLd = {
 
         <article class="ref-scene" data-scene="finale">
           <h2 class="ref-scene__statement">Let's build something real.</h2>
-          <a class="ref-finale__button" href={`mailto:${profile.email}`}>Get in touch</a>
+          <div class="ref-finale__cta">
+            <span class="ref-finale__cta-ghost" aria-hidden="true"></span>
+            <a class="ref-finale__button" href={`mailto:${profile.email}`}>Contact me</a>
+          </div>
         </article>
       </div>
     </section>
@@ -314,4 +347,7 @@ const jsonLd = {
   import '../scripts/scenes/interactive';
   import '../scripts/scenes/accessible';
   import '../scripts/scenes/dimensions';
+  import '../scripts/scenes/free-time';
+  import '../scripts/scenes/photo-word';
+  import '../scripts/scenes/finale';
 </script>
