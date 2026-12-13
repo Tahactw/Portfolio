@@ -1,6 +1,7 @@
 ---
 import type { Certificate } from '../lib/types';
 import { withBase, formatDate } from '../lib/paths';
+import { responsiveSrcSet, CARD_SIZES } from '../lib/responsive';
 import Tag from './Tag.astro';
 
 interface Props {
@@ -19,6 +20,8 @@ const expired = !!c.expiryDate && c.expiryDate < today;
   <div class="border-b hairline relative">
     <img
       src={withBase(c.image)}
+      srcset={responsiveSrcSet(c.image)}
+      sizes={CARD_SIZES}
       alt={`Certificate: ${c.title}, issued by ${c.issuer}`}
       width="1200"
       height="860"
