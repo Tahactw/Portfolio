@@ -5,9 +5,13 @@ touch code: everything on the site — projects, certificates, experience, educa
 testimonials, your bio, your photo, your résumé — is edited from a private admin page in your
 browser, on your computer or your phone.
 
-The site starts out filled with **sample content** (three sample projects, sample certificates,
-and so on) so it looks finished from the first minute. Replace the samples with your own work at
-your own pace, then press one button in the admin panel to remove whatever samples are left.
+The design (see [DESIGN.md](DESIGN.md)) is a black, type-only opening stage: a pinned,
+scroll-scrubbed sequence of statement scenes, then selected work and calm, print-like document
+pages. Content follows one honesty rule: **nothing fabricated is presented as real** — no
+invented projects, metrics or testimonials. Any sample items still in the content are
+placeholders to replace with your own work (the admin marks them "SAMPLE" and can remove them
+all in one press), and slots waiting on your real photos or facts stay visibly designed-absent
+rather than faked.
 
 ---
 
@@ -73,8 +77,9 @@ appears in this repository, the site, or anywhere else. Signing out wipes it fro
   drafts as long as you like.
 - **Reordering** — Projects and Skills have ↑ / ↓ buttons in their list views; the site follows
   that order.
-- **Featured** — projects and certificates marked *Featured* appear on the home page. The first
-  three featured projects are also linked from the numbered balloons in the hero drawing.
+- **Featured** — projects and certificates marked *Featured* are highlighted where those lists
+  appear; published projects show as cards in the home page's **Selected work** section, each
+  linking to its full case-study page.
 - **Your details** — name, headline, bio, photo, résumé PDF, email, social links, and project
   categories all live under **Profile & site settings**.
 
@@ -112,16 +117,12 @@ Every save is a Git commit, so **nothing is ever truly lost** — the repository
 ## Changing how the site looks
 
 The design is deliberately opinionated, and everything content-related is editable in the admin.
-Two visual things are *not* in the admin, by design:
-
-- **Dark / light theme** — visitors choose this themselves with the toggle in the header; the
-  site follows their device preference on first visit. There is nothing to configure.
-- **The amber accent colour** — this is the one visual setting that lives in a file. If you ever
-  want to change it: on github.com press `.` (or edit directly in the web editor), open
-  `src/styles/tokens.css`, and change the two `--c-accent` values (one in the dark block, one in
-  the light block) to another colour code. Commit the change and the site rebuilds. If that
-  sounds like more trouble than it's worth, leave it — it was chosen to work with everything
-  else on the site.
+The look itself — black opening stage, `#f7f7f7` light sections, one saturated accent per
+statement scene, sentence-case display type — is fixed in code and documented in
+[DESIGN.md](DESIGN.md); there is no theme toggle or accent setting to configure. (The previous
+"The Lab" day/night direction is superseded history in that file.) Optional file swaps that
+still apply — a display typeface, per-project 3D models — are listed in [SWAP.md](SWAP.md),
+with superseded slots marked as such.
 
 ---
 
@@ -132,4 +133,6 @@ build. Media in `public/media/`. The admin edits both through the GitHub Content
 save triggers `.github/workflows/deploy.yml`, which builds to `dist/` and deploys to Pages.
 Base path and repo coordinates derive from `GITHUB_REPOSITORY` at build time — a custom domain
 is one `CUSTOM_DOMAIN` env var in the workflow. `npm ci && npm run build` reproduces the site
-locally; `npm run dev` for a dev server; `npx astro check` type-checks.
+locally; `npm run dev` for a dev server; `npx astro check` type-checks. The homepage statement
+act runs on GSAP ScrollTrigger + Lenis, deferred behind `src/scripts/reference-boot.ts` so
+first paint is static and reduced-motion visitors never download the engine — see DESIGN.md.

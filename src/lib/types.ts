@@ -126,6 +126,7 @@ export interface Profile {
   shortBio: string; // hero paragraph
   longBio: string; // Markdown, About page
   photo?: MediaRef;
+  freeTimePhotos?: MediaRef[]; // personal photos for the homepage free-time scene
   resumeFile?: MediaRef; // pdf
   email: string;
   socials: { github?: string; linkedin?: string; x?: string };

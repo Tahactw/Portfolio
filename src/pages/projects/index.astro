@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import RefPage from '../../components/RefPage.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import { projects, activeCategories, allProjectTags } from '../../lib/content';
@@ -7,198 +7,108 @@ import { projects, activeCategories, allProjectTags } from '../../lib/content';
 const hasProjects = projects.length > 0;
 ---
 
-<BaseLayout
-  title="The inventions — Taha Mohammed"
+<RefPage
+  title="Selected work — Taha Mohammed"
   description="Engineering case studies: robotics, embedded systems, control and automation projects, documented with what was built, what broke, and what was measured."
+  current="work"
 >
-  <div class="wrap py-14 sm:py-20">
-    <p class="eyebrow">The invention floor</p>
-    <h1 class="h2 mt-2" style="font-size: var(--fs-h2);">The inventions</h1>
-    <p class="text-muted max-w-2xl mt-3">
-      Every machine on this floor has a story: the problem, the constraints, what was built,
-      what broke, and what was measured. Step close to one and it wakes up.
-    </p>
-    <hr class="hairline border-t mt-6" />
+<p class="ref-label">Work</p>
+<h1 class="ref-title">Selected work</h1>
+<p class="ref-lede">Engineering case studies: what was built, what broke, and what was measured.</p>
+<hr class="ref-rule" />
 
-    {
-      hasProjects ? (
-        <>
-          <!-- Filter deck -->
-          <form id="filter-form" class="mt-8" role="search" aria-label="Filter projects" onsubmit="return false;">
-            <div class="flex flex-wrap items-center gap-3">
-              <label for="project-search" class="sr-only">Search projects</label>
-              <input
-                id="project-search"
-                type="search"
-                placeholder="Search title, summary, stack…"
-                autocomplete="off"
-                class="mono text-[0.85rem] bg-panel border border-line-strong rounded px-3.5 py-2.5 w-full sm:w-80 text-text placeholder:text-muted"
-              />
+{hasProjects ? (
+  <>
+    <form
+      id="filter-form"
+      role="search"
+      aria-label="Filter projects"
+      onsubmit="return false;"
+    >
+      <div class="ref-filterbar">
+        <label class="sr-only" for="project-search">Search projects</label>
+        <input
+          id="project-search"
+          class="ref-search"
+          type="search"
+          placeholder="Search title, summary, stack…"
+          autocomplete="off"
+        />
+        <button
+          id="filter-clear"
+          class="ref-clear hidden"
+          type="button"
+        >
+          Clear filters
+        </button>
+      </div>
+
+      {activeCategories.length > 1 && (
+        <fieldset class="ref-facet">
+          <legend class="ref-legend">Category</legend>
+          <div class="ref-chips" data-facet="category">
+            {activeCategories.map((category) => (
               <button
+                class="ref-chip"
                 type="button"
-                id="filter-clear"
-                class="mono text-[0.8rem] text-muted hover:text-text underline-offset-4 hover:underline px-2 py-2.5 hidden"
+                data-value={category}
+                aria-pressed="false"
               >
-                Clear filters
+                {category}
               </button>
-            </div>
-
-            {activeCategories.length > 1 && (
-              <fieldset class="mt-5">
-                <legend class="mono text-[0.68rem] text-muted uppercase tracking-widest mb-2.5">
-                  Category
-                </legend>
-                <div class="flex flex-wrap gap-2" data-facet="category">
-                  {activeCategories.map((c) => (
-                    <button
-                      type="button"
-                      class="facet-chip"
-                      data-value={c}
-                      aria-pressed="false"
-                    >
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-
-            {allProjectTags.length > 0 && (
-              <fieldset class="mt-5">
-                <legend class="mono text-[0.68rem] text-muted uppercase tracking-widest mb-2.5">
-                  Tags <span class="normal-case tracking-normal">(pick any)</span>
-                </legend>
-                <div class="flex flex-wrap gap-2" data-facet="tags">
-                  {allProjectTags.map((t) => (
-                    <button
-                      type="button"
-                      class="facet-chip"
-                      data-value={t}
-                      aria-pressed="false"
-                    >
-                      {t}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            )}
-          </form>
-
-          <div class="flex flex-wrap items-center justify-between gap-3 mt-6">
-            <div class="flex gap-1" role="group" aria-label="Layout">
-              <button type="button" class="view-btn" data-view-btn="grid" aria-pressed="true">Grid</button>
-              <button type="button" class="view-btn" data-view-btn="stagger" aria-pressed="false">Staggered</button>
-              <button type="button" class="view-btn" data-view-btn="row" aria-pressed="false">Horizontal</button>
-            </div>
-          </div>
-
-          <p id="filter-count" class="mono text-[0.75rem] text-muted mt-4" role="status" aria-live="polite">
-            {projects.length} project{projects.length === 1 ? '' : 's'}
-          </p>
-
-          <div id="project-grid" class="mt-4" data-view="grid">
-            {projects.map((p, i) => (
-              <ProjectCard project={p} eager={i < 3} headingLevel="h2" />
             ))}
           </div>
+        </fieldset>
+      )}
 
-          <div id="filter-empty" class="hidden mt-10">
-            <EmptyState
-              heading="No machine matches"
-              message="Nothing on the floor fits that combination. Loosen a filter and look again."
-            />
+      {allProjectTags.length > 0 && (
+        <fieldset class="ref-facet">
+          <legend class="ref-legend">Tags (pick any)</legend>
+          <div class="ref-chips" data-facet="tags">
+            {allProjectTags.map((tag) => (
+              <button
+                class="ref-chip"
+                type="button"
+                data-value={tag}
+                aria-pressed="false"
+              >
+                {tag}
+              </button>
+            ))}
           </div>
-        </>
-      ) : (
-        <div class="mt-12">
-          <EmptyState
-            heading="The floor is being set up"
-            message="The first machines are still on the bench. Check back soon."
-          />
-        </div>
-      )
-    }
-  </div>
-</BaseLayout>
+        </fieldset>
+      )}
 
-<style>
-  .view-btn {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--c-muted);
-    border: 1px solid var(--c-line-strong);
-    border-radius: var(--radius);
-    padding: 0.45rem 0.8rem;
-    min-height: 40px;
-    transition: color var(--dur-snap) var(--spring-snap), background var(--dur-snap) var(--spring-snap);
-  }
-  .view-btn:hover { color: var(--c-text); }
-  .view-btn[aria-pressed='true'] {
-    background: var(--c-accent);
-    border-color: var(--c-accent);
-    color: var(--c-accent-ink);
-  }
+      <p
+        id="filter-count"
+        class="ref-count"
+        role="status"
+        aria-live="polite"
+      >
+        {projects.length} project{projects.length === 1 ? '' : 's'}
+      </p>
+    </form>
 
-  #project-grid[data-view='grid'] {
-    display: grid;
-    gap: 1.5rem;
-  }
-  @media (min-width: 640px) { #project-grid[data-view='grid'] { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1024px) { #project-grid[data-view='grid'] { grid-template-columns: repeat(3, 1fr); } }
+    <div id="project-grid" class="ref-cards">
+      {projects.map((p) => (
+        <ProjectCard project={p} headingLevel="h2" />
+      ))}
+    </div>
 
-  #project-grid[data-view='stagger'] {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (min-width: 768px) {
-    #project-grid[data-view='stagger'] { grid-template-columns: repeat(2, 1fr); }
-    #project-grid[data-view='stagger'] > :nth-child(even):not(.hidden) { transform: translateY(2.5rem); }
-    #project-grid[data-view='stagger'] { padding-bottom: 2.5rem; }
-  }
-
-  #project-grid[data-view='row'] {
-    display: flex;
-    gap: 1.5rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 1rem;
-  }
-  #project-grid[data-view='row'] > * {
-    flex: 0 0 min(340px, 82vw);
-    scroll-snap-align: start;
-  }
-  #project-grid[data-view='row']:focus-visible {
-    outline: 2px solid var(--c-accent);
-    outline-offset: 4px;
-  }
-
-  .machine.is-leaving {
-    opacity: 0;
-    transform: scale(0.94) !important;
-    transition: opacity 160ms ease, transform 160ms ease;
-  }
-
-  .facet-chip {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.75rem;
-    color: var(--c-muted);
-    border: 1px solid var(--c-line-strong);
-    border-radius: var(--radius);
-    padding: 0.45rem 0.8rem;
-    transition:
-      color var(--dur-fast) var(--ease-settle),
-      border-color var(--dur-fast) var(--ease-settle),
-      background var(--dur-fast) var(--ease-settle);
-  }
-  .facet-chip:hover {
-    color: var(--c-text);
-  }
-  .facet-chip[aria-pressed='true'] {
-    background: var(--c-accent);
-    border-color: var(--c-accent);
-    color: var(--c-accent-ink);
-  }
-</style>
+    <div id="filter-empty" class="hidden">
+      <EmptyState
+        heading="No matches"
+        message="Nothing fits that combination. Loosen a filter and look again."
+      />
+    </div>
+  </>
+) : (
+  <EmptyState
+    heading="Nothing here yet"
+    message="Projects will appear here soon."
+  />
+)}
+</RefPage>
 
 <script>
   // Client-side filtering over the server-rendered grid. State lives in the
@@ -207,8 +117,6 @@ const hasProjects = projects.length > 0;
   const grid = document.getElementById('project-grid');
   if (grid && !grid.hasAttribute('data-wired')) {
     grid.setAttribute('data-wired', '1');
-    // hoisted helpers below close over this; the narrowed const keeps them type-safe
-    const gridEl: HTMLElement = grid;
     const cards = [...grid.querySelectorAll<HTMLElement>('[data-title]')];
     const search = document.getElementById('project-search') as HTMLInputElement | null;
     const clearBtn = document.getElementById('filter-clear');
@@ -332,32 +240,6 @@ const hasProjects = projects.length > 0;
       apply(true);
       search?.focus();
     });
-
-    // view switcher: grid / staggered / horizontal, remembered per device
-    const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
-    function setView(v: string) {
-      gridEl.setAttribute('data-view', v);
-      if (v === 'row') {
-        gridEl.setAttribute('tabindex', '0');
-        gridEl.setAttribute('role', 'group');
-        gridEl.setAttribute('aria-label', 'Projects, scrolls sideways — use arrow keys');
-      } else {
-        gridEl.removeAttribute('tabindex');
-        gridEl.removeAttribute('role');
-        gridEl.removeAttribute('aria-label');
-      }
-      for (const b of viewBtns) b.setAttribute('aria-pressed', String(b.dataset.viewBtn === v));
-      try {
-        localStorage.setItem('projects-view', v);
-      } catch { /* fine */ }
-    }
-    for (const b of viewBtns)
-      b.addEventListener('click', () => setView(b.dataset.viewBtn ?? 'grid'));
-    let storedView = 'grid';
-    try {
-      storedView = localStorage.getItem('projects-view') ?? 'grid';
-    } catch { /* fine */ }
-    if (storedView !== 'grid') setView(storedView);
 
     readUrl();
     apply(false);
