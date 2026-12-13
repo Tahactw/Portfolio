@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import RefPage from '../components/RefPage.astro';
 import { profile, experience, education, skillGroups, projects } from '../lib/content';
 import { withBase, dateSpan } from '../lib/paths';
 
@@ -20,11 +20,12 @@ const contact = [profile.location, profile.email, profile.socials.github]
   .join(' · ');
 ---
 
-<BaseLayout
+<RefPage
   title={`Resume — ${profile.name}`}
   description={`${profile.name} — ${profile.headline}. ${profile.availability}.`}
+  current="resume"
 >
-  <main class="resume">
+  <div class="resume">
     <header>
       <h1>{profile.name}</h1>
       <p class="headline">{profile.headline}</p>
@@ -119,8 +120,8 @@ const contact = [profile.location, profile.email, profile.socials.github]
         </section>
       )
     }
-  </main>
-</BaseLayout>
+  </div>
+</RefPage>
 
 <style>
   /* Calm, print-like resume: one narrow column, hairline rules,
@@ -128,7 +129,6 @@ const contact = [profile.location, profile.email, profile.socials.github]
   .resume {
     max-width: 760px;
     margin: 0 auto;
-    padding: 3.5rem 1.25rem 5rem;
     line-height: 1.55;
   }
   .resume h1 {
