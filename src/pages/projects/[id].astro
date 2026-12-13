@@ -13,6 +13,9 @@ const { project: p } = Astro.props;
 const bodyHtml = renderMarkdown(p.body);
 
 const site = Astro.site ?? new URL('http://localhost:4321');
+/* Generated 1200×630 card (src/pages/og/projects/[id].png.ts) — scrapers
+   render this reliably, unlike the raw WebP cover. */
+const ogImage = withBase(`/og/projects/${p.id}.png`);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -22,14 +25,15 @@ const jsonLd = {
   dateCreated: p.startDate,
   ...(p.endDate ? { dateModified: p.endDate } : {}),
   keywords: [...p.tags, ...p.stack].join(', '),
-  image: new URL(withBase(p.cover), site).href,
+  image: new URL(ogImage, site).href,
 };
 ---
 
 <BaseLayout
   title={`${p.title} — ${profile.name}`}
   description={p.summary}
-  ogImage={withBase(p.cover)}
+  ogImage={ogImage}
+  ogImageAlt={`${p.title} — ${p.tagline}`}
   jsonLd={jsonLd}
 >
   <div class="wrap py-14 sm:py-20">

@@ -13,6 +13,8 @@ interface Props {
   description: string;
   /** Absolute-ready path for og:image; defaults to the generated card. */
   ogImage?: string;
+  /** Alt text for og:image; defaults to the page title. */
+  ogImageAlt?: string;
   /** JSON-LD object, rendered as-is when provided. */
   jsonLd?: Record<string, unknown>;
   /** Set on /admin so crawlers keep out. */
@@ -21,7 +23,7 @@ interface Props {
   bare?: boolean;
 }
 
-const { title, description, ogImage, jsonLd, noindex = false, bare = false } = Astro.props;
+const { title, description, ogImage, ogImageAlt, jsonLd, noindex = false, bare = false } = Astro.props;
 
 /* B3 asset override: woff2 files named display*.woff2 in public/fonts/
    become the display face, silently. Bold in the filename maps to 700. */
@@ -68,6 +70,7 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta property="og:image" content={ogImageUrl.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt ?? title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
