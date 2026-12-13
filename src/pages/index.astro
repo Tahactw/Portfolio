@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile, projects } from '../lib/content';
-import { dateSpan, withBase } from '../lib/paths';
+import { formatDate, withBase } from '../lib/paths';
 import '../styles/reference.css';
 
 // SEO copy matched to the reference homepage positioning; verified work only.
@@ -343,9 +343,15 @@ const jsonLd = {
                 <span class="ref-card__meta">
                   <span>{project.category}</span>
                   <span class="ref-card__meta-separator" aria-hidden="true">·</span>
-                  <time datetime={project.startDate}>
-                    {dateSpan(project.startDate, project.endDate)}
-                  </time>
+                  <span>
+                    <time datetime={project.startDate}>{formatDate(project.startDate)}</time>
+                    {' — '}
+                    {project.endDate ? (
+                      <time datetime={project.endDate}>{formatDate(project.endDate)}</time>
+                    ) : (
+                      'present'
+                    )}
+                  </span>
                 </span>
                 {hasRole && (
                   <span class="ref-card__role">{role}</span>

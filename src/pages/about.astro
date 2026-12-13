@@ -2,7 +2,7 @@
 import RefPage from '../components/RefPage.astro';
 import { profile, experience, education, skillGroups } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
-import { withBase, dateSpan } from '../lib/paths';
+import { withBase, formatDate } from '../lib/paths';
 import { responsiveSrcSet, PORTRAIT_SIZES } from '../lib/responsive';
 
 const bioHtml = renderMarkdown(profile.longBio);
@@ -14,7 +14,7 @@ const jsonLd = {
   name: profile.name,
   jobTitle: 'Mechatronics Engineer',
   description: profile.headline,
-  email: `mailto:${profile.email}`,
+  email: profile.email,
   address: { '@type': 'PostalAddress', addressLocality: profile.location },
   url: new URL(withBase('/about'), site).href,
   sameAs: Object.values(profile.socials).filter(Boolean),
@@ -50,7 +50,7 @@ const jsonLd = {
         <ul class="ref-rows">
           {experience.map((e) => (
             <li class="ref-row">
-              <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+              <div class="ref-row__dates"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</div>
               <div>
                 <h3 class="ref-row__title">{e.role} — {e.organisation}</h3>
                 {e.location && <p class="ref-row__meta">{e.location}</p>}
@@ -77,7 +77,7 @@ const jsonLd = {
         <ul class="ref-rows">
           {education.map((e) => (
             <li class="ref-row">
-              <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+              <div class="ref-row__dates"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</div>
               <div>
                 <h3 class="ref-row__title">{e.qualification} — {e.institution}</h3>
                 {e.location && <p class="ref-row__meta">{e.location}</p>}
