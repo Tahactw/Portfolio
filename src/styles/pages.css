@@ -156,6 +156,7 @@ body:has(.ref-page) {
 
 .ref-title {
   margin: 0;
+  text-wrap: balance;
   color: #1a1a1a;
   font-size: clamp(38px, 5vw, 54px);
   font-weight: 700;
@@ -164,7 +165,8 @@ body:has(.ref-page) {
 }
 
 .ref-lede {
-  max-width: 44rem;
+  max-width: 62ch;
+  text-wrap: pretty;
   margin: 20px 0 0;
   color: #444;
   font-size: 20px;
@@ -218,6 +220,7 @@ body:has(.ref-page) {
 
 .ref-row__title {
   margin: 0;
+  text-wrap: balance;
   color: #1a1a1a;
   font-size: 24px;
   font-weight: 700;
@@ -234,6 +237,7 @@ body:has(.ref-page) {
 
 .ref-row__body {
   margin: 8px 0 0;
+  text-wrap: pretty;
   color: #444;
 }
 
@@ -322,7 +326,7 @@ body:has(.ref-page) {
 }
 
 .ref-search::placeholder {
-  color: #777;
+  color: #666;
   opacity: 1;
 }
 
@@ -421,11 +425,13 @@ body:has(.ref-page) {
 }
 
 .ref-prose {
+  max-width: 65ch;
   color: #333;
 }
 
 .ref-prose p {
   margin: 0 0 18px;
+  text-wrap: pretty;
   color: #333;
 }
 
@@ -495,6 +501,7 @@ body:has(.ref-page) {
 
 .ref-card__title {
   margin: 0;
+  text-wrap: balance;
   color: #1a1a1a;
   font-size: 30px;
   font-weight: 700;
@@ -515,6 +522,7 @@ body:has(.ref-page) {
 
 .ref-card__summary {
   margin: 0;
+  text-wrap: pretty;
   color: #444;
   font-size: 17px;
   line-height: 1.65;
@@ -617,7 +625,7 @@ body:has(.ref-page) {
 
 .ref-cert__id {
   margin: 4px 0 0;
-  color: #888;
+  color: #666;
   font-size: 13px;
   line-height: 1.5;
 }
