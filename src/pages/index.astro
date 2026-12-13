@@ -82,7 +82,8 @@ const jsonLd = {
       </div>
     </section>
 
-    <section class="ref-act" aria-label="What I do">
+    <section class="ref-act" aria-labelledby="what-i-do-heading">
+      <h2 id="what-i-do-heading" class="ref-sr-only">What I do</h2>
       <div class="ref-act__stage">
         <article class="ref-scene" data-scene="pixel-lens">
           <canvas class="ref-pixel-canvas" aria-hidden="true"></canvas>
@@ -320,8 +321,8 @@ const jsonLd = {
       </div>
     </section>
 
-    <section id="work" class="ref-work">
-      <h2 class="ref-work__title" tabindex="-1">Selected work</h2>
+    <section id="work" class="ref-work" aria-labelledby="work-heading">
+      <h2 id="work-heading" class="ref-work__title" tabindex="-1">Selected work</h2>
       {projects.length > 0 ? (
         <div class="ref-work__cards">
           {projects.map((project) => {
