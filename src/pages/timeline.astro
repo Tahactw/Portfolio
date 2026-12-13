@@ -1,0 +1,125 @@
+---
+/* Chronological timeline — one dated stream over everything published:
+   projects, work, education and certificates, newest first, grouped by
+   year. Accessors filter published only; the sample flag is filtered
+   here too, so seed content can never surface as real history. Links
+   point only at pages that exist on main today (/projects/<id>, /about,
+   /certificates), so this page needs no other open PR to be correct. */
+import RefPage from '../components/RefPage.astro';
+import {
+  profile,
+  projects,
+  certificates,
+  experience,
+  education,
+} from '../lib/content';
+import { withBase, dateSpan, formatDate } from '../lib/paths';
+
+interface Entry {
+  date: string;
+  span: string;
+  kind: string;
+  title: string;
+  href: string;
+  meta?: string;
+  body?: string;
+}
+
+const entries: Entry[] = [
+  ...projects
+    .filter((p) => !p.sample)
+    .map((p) => ({
+      date: p.startDate,
+      span: dateSpan(p.startDate, p.endDate),
+      kind: 'Project',
+      title: p.title,
+      href: withBase(`/projects/${p.id}`),
+      meta: [p.category, p.role].filter(Boolean).join(' · '),
+      body: p.tagline,
+    })),
+  ...experience
+    .filter((e) => !e.sample)
+    .map((e) => ({
+      date: e.startDate,
+      span: dateSpan(e.startDate, e.endDate),
+      kind: 'Work',
+      title: `${e.role} — ${e.organisation}`,
+      href: withBase('/about'),
+      meta: e.location,
+      body: e.description,
+    })),
+  ...education
+    .filter((e) => !e.sample)
+    .map((e) => ({
+      date: e.startDate,
+      span: dateSpan(e.startDate, e.endDate),
+      kind: 'Education',
+      title: `${e.qualification} — ${e.institution}`,
+      href: withBase('/about'),
+      meta: e.location,
+      body: e.description,
+    })),
+  ...certificates
+    .filter((c) => !c.sample)
+    .map((c) => ({
+      date: c.issueDate,
+      span: formatDate(c.issueDate),
+      kind: 'Certificate',
+      title: c.title,
+      href: withBase('/certificates'),
+      meta: c.issuer,
+      body: c.skills.length > 0 ? c.skills.join(' · ') : undefined,
+    })),
+].sort((a, b) => b.date.localeCompare(a.date));
+
+const years: { year: string; items: Entry[] }[] = [];
+for (const entry of entries) {
+  const year = /^\d{4}/.test(entry.date) ? entry.date.slice(0, 4) : 'Undated';
+  const group = years.find((g) => g.year === year);
+  if (group) group.items.push(entry);
+  else years.push({ year, items: [entry] });
+}
+---
+
+<RefPage
+  title={`Timeline — ${profile.name}`}
+  description={`Chronological timeline of projects, work, education and certificates of ${profile.name}.`}
+  narrow
+>
+  <p class="ref-label">Timeline</p>
+  <h1 class="ref-title">Timeline</h1>
+  <hr class="ref-rule" />
+  <p class="ref-lede">
+    Projects, work, education and certificates in one dated stream, newest first.
+  </p>
+
+  {years.length === 0 && (
+    <p class="ref-prose">
+      Nothing published yet. Browse the <a href={withBase('/projects')}>projects page</a>.
+    </p>
+  )}
+
+  {years.map((group) => (
+    <section class="ref-section">
+      <div class="ref-section__head">
+        <h2 class="ref-label">{group.year}</h2>
+      </div>
+      <ul class="ref-rows">
+        {group.items.map((entry) => (
+          <li class="ref-row">
+            <div class="ref-row__dates">{entry.span}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={entry.href}>{entry.title}</a>
+              </h3>
+              <p class="ref-row__meta">
+                {entry.kind}{entry.meta ? ` · ${entry.meta}` : ''}
+              </p>
+              {entry.body && <p class="ref-row__body">{entry.body}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</RefPage>
