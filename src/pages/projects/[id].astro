@@ -52,7 +52,7 @@ const jsonLd = {
       <div class="ref-detail__links">
         <a href={`${withBase('/')}#work`}>Work</a>
         <a href={withBase('/resume')}>Resume</a>
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a>
       </div>
     </nav>
 
@@ -81,7 +81,7 @@ const jsonLd = {
           </>
         )}
         {' · '}
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the footer`}>Contact</a>
       </p>
     </footer>
   </div>

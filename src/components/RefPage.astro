@@ -37,7 +37,7 @@ const year = new Date().getFullYear();
       <div class="ref-page__links">
         <a href={`${withBase('/')}#work`} aria-current={current === 'work' ? 'page' : undefined}>Work</a>
         <a href={withBase('/resume')} aria-current={current === 'resume' ? 'page' : undefined}>Resume</a>
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a>
       </div>
     </nav>
 
@@ -55,7 +55,7 @@ const year = new Date().getFullYear();
           </>
         )}
         {' · '}
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the footer`}>Contact</a>
       </p>
     </footer>
   </div>
