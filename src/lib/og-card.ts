@@ -1,0 +1,154 @@
+/**
+ * Per-project Open Graph cards, generated at build time.
+ *
+ * Every published project gets a real 1200×630 PNG at
+ * /og/projects/<id>.png — the size and format link scrapers
+ * (LinkedIn, X, Facebook, WhatsApp) actually render. Before this,
+ * project pages pointed og:image at the raw cover file: a WebP at
+ * whatever aspect ratio it was uploaded, which several scrapers
+ * drop entirely.
+ *
+ * The card is composed from the project's own content (title,
+ * tagline, category, cover) over the night palette from DESIGN.md,
+ * so a new project added through the admin panel gets a correct
+ * card on the next build with no manual step. Nothing here invents
+ * content: if a field is empty, its line is simply omitted.
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { join, normalize } from 'node:path';
+import sharp from 'sharp';
+import type { Profile, Project } from './types';
+
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+
+/* Night palette (DESIGN.md): page, panel, text, muted, accent. */
+const PAGE = '#0B1E28';
+const TEXT = '#EAF2F5';
+const MUTED = '#9DB4BF';
+const ACCENT = '#F0A63C';
+
+function escapeXml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/** Greedy word wrap by character budget; hard-caps the line count. */
+function wrap(text: string, maxChars: number, maxLines: number): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length <= maxChars || !line) {
+      line = next;
+    } else {
+      lines.push(line);
+      line = word;
+      if (lines.length === maxLines) break;
+    }
+  }
+  if (lines.length < maxLines && line) lines.push(line);
+  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
+    lines[maxLines - 1] = `${(lines[maxLines - 1] ?? '').replace(/[\s.,;:—-]+$/, '')}…`;
+  }
+  return lines;
+}
+
+function textLines(
+  lines: string[],
+  x: number,
+  y: number,
+  size: number,
+  lineHeight: number,
+  attrs: string,
+): string {
+  return lines
+    .map(
+      (line, i) =>
+        `<text x="${x}" y="${y + i * lineHeight}" font-size="${size}" ${attrs}>${escapeXml(line)}</text>`,
+    )
+    .join('');
+}
+
+/** The SVG overlay: gradient veil + type. Transparent where the cover shows. */
+function overlaySvg(project: Project, profile: Profile, hasCover: boolean): string {
+  const titleLines = wrap(project.title, 26, 3);
+  const taglineLines = project.tagline ? wrap(project.tagline, 52, 2) : [];
+  const eyebrow = [project.category, project.status.replace('-', ' ')]
+    .filter(Boolean)
+    .join('  ·  ')
+    .toUpperCase();
+  const titleY = 250;
+  const taglineY = titleY + titleLines.length * 74 + 26;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
+  <defs>
+    <linearGradient id="veil" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${PAGE}" stop-opacity="0.97"/>
+      <stop offset="0.62" stop-color="${PAGE}" stop-opacity="0.88"/>
+      <stop offset="1" stop-color="${PAGE}" stop-opacity="${hasCover ? '0.35' : '1'}"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.55" stop-color="${PAGE}" stop-opacity="0"/>
+      <stop offset="1" stop-color="${PAGE}" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  ${hasCover ? '' : `<rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="${PAGE}"/>`}
+  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#veil)"/>
+  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#floor)"/>
+  <rect x="72" y="72" width="56" height="6" fill="${ACCENT}"/>
+  <text x="72" y="128" font-family="'DejaVu Sans Mono', monospace" font-size="24" letter-spacing="4" fill="${ACCENT}">${escapeXml(eyebrow)}</text>
+  ${textLines(titleLines, 72, titleY, 64, 74, `font-family="'Archivo', 'DejaVu Sans', sans-serif" font-weight="700" fill="${TEXT}"`)}
+  ${textLines(taglineLines, 72, taglineY, 30, 42, `font-family="'Archivo', 'DejaVu Sans', sans-serif" fill="${MUTED}"`)}
+  <text x="72" y="${OG_HEIGHT - 64}" font-family="'DejaVu Sans Mono', monospace" font-size="26" letter-spacing="2" fill="${TEXT}">${escapeXml(profile.name.toUpperCase())}</text>
+  ${
+    profile.headline
+      ? `<text x="72" y="${OG_HEIGHT - 28}" font-family="'DejaVu Sans Mono', monospace" font-size="20" letter-spacing="1" fill="${MUTED}">${escapeXml(wrap(profile.headline, 64, 1)[0] ?? '')}</text>`
+      : ''
+  }
+</svg>`;
+}
+
+/** Resolve a base-relative MediaRef to a file under public/, or null. */
+function coverPath(project: Project): string | null {
+  if (!project.cover) return null;
+  const rel = normalize(project.cover.replace(/^\/+/, ''));
+  if (rel.startsWith('..')) return null;
+  const abs = join(process.cwd(), 'public', rel);
+  return existsSync(abs) ? abs : null;
+}
+
+/** Render one project's 1200×630 OG card as a PNG buffer. */
+export async function renderProjectOgCard(
+  project: Project,
+  profile: Profile,
+): Promise<Buffer> {
+  const cover = coverPath(project);
+  const overlay = Buffer.from(overlaySvg(project, profile, cover !== null));
+
+  if (!cover) {
+    return sharp(overlay).png().toBuffer();
+  }
+
+  try {
+    const backdrop = await sharp(readFileSync(cover))
+      .resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover', position: 'centre' })
+      .modulate({ brightness: 0.72, saturation: 0.9 })
+      .png()
+      .toBuffer();
+    return await sharp(backdrop)
+      .composite([{ input: overlay }])
+      .png()
+      .toBuffer();
+  } catch {
+    /* An unreadable cover must never break the build: typographic card. */
+    return sharp(Buffer.from(overlaySvg(project, profile, false)))
+      .png()
+      .toBuffer();
+  }
+}
