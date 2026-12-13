@@ -1,0 +1,69 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile, projects } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+/**
+ * /sitemap — human-readable sitemap. The XML sitemap for crawlers
+ * already exists (@astrojs/sitemap, linked from robots.txt); this page
+ * is for people who want the whole site on one screen. Single new file
+ * following the about/colophon/accessibility/privacy RefPage pattern.
+ * Links only pages that exist on main, plus every published,
+ * non-confidential project from the validated content accessors, so it
+ * can never list a page the build did not produce. Linking it from the
+ * footer is a follow-up for whoever owns that shared file.
+ * Agent 4 — Squad 1
+ */
+const pages: Array<[string, string, string]> = [
+  ['Home', '/', 'The interactive introduction and recent work.'],
+  ['Projects', '/projects/', 'Every published project, filterable by category and tag.'],
+  ['About', '/about/', 'Background, experience, education, and skills.'],
+  ['Certificates', '/certificates/', 'Credentials with issuers and dates.'],
+  ['Résumé', '/resume/', 'The one-page summary, printable.'],
+  ['Contact', '/contact/', 'Email and public profiles.'],
+];
+const listed = projects.filter((p) => !p.confidential);
+---
+
+<RefPage
+  title={`Sitemap — ${profile.name}`}
+  description={`Every page on ${profile.name}'s portfolio on one screen: main sections and all published projects.`}
+  narrow
+>
+  <p class="ref-label">Sitemap</p>
+  <h1 class="ref-title">Everything, on one page</h1>
+  <p class="ref-lede">
+    The whole site without the hunting. Crawlers get the
+    <a href={withBase('/sitemap-index.xml')}>XML sitemap</a>; this one is
+    for people.
+  </p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Pages</h2></div>
+    <ul class="ref-rows">
+      {pages.map(([label, href, detail]) => (
+        <li class="ref-row">
+          <div class="ref-row__dates"><a href={withBase(href)}>{label}</a></div>
+          <div><p class="ref-row__body">{detail}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Projects</h2></div>
+    <ul class="ref-rows">
+      {listed.map((p) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">{p.category}</div>
+          <div>
+            <p class="ref-row__body">
+              <a href={withBase(`/projects/${p.id}/`)}>{p.title}</a> — {p.tagline}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</RefPage>
