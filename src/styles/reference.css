@@ -501,3 +501,424 @@ body:has(.ref-home) { background: #000; }
     transform: none;
   }
 }
+
+/* Easing scene (Kimi-generated, hand-reviewed) */
+.ref-scene[data-scene="easing"] {
+  flex-direction: column;
+  gap: clamp(28px, 5svh, 64px);
+  isolation: isolate;
+}
+
+.ref-easing {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ref-easing__track {
+  --ref-easing-size: clamp(52px, 9vw, 104px);
+
+  position: relative;
+  flex: none;
+  width: min(880px, 88vw);
+  max-width: 100%;
+  height: clamp(120px, 22svh, 190px);
+  isolation: isolate;
+}
+
+.ref-easing__rail {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-50%);
+}
+
+.ref-easing__ghost,
+.ref-easing__circle {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x, 1) * (100% - var(--ref-easing-size)));
+  box-sizing: border-box;
+  width: var(--ref-easing-size);
+  height: var(--ref-easing-size);
+  border: 2px solid rgb(96, 165, 250);
+  border-radius: 50%;
+  background-color: transparent;
+  transform: translateY(-50%);
+  will-change: transform, opacity;
+}
+
+.ref-easing__ghost {
+  z-index: 1;
+  background-color: rgba(96, 165, 250, 0.08);
+  opacity: 0.28;
+}
+
+.ref-easing__circle {
+  --x: 1;
+
+  z-index: 2;
+  border-color: rgb(20, 184, 166);
+  background-color: rgb(20, 184, 166);
+  box-shadow: 0 0 32px rgba(20, 184, 166, 0.14);
+  opacity: 1;
+}
+
+.ref-easing__tick {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  width: 1px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.38);
+  transform: translateY(-50%);
+}
+
+.ref-easing__tick--start {
+  left: 0;
+}
+
+.ref-easing__tick--end {
+  right: 0;
+}
+
+.ref-easing__label {
+  position: absolute;
+  z-index: 3;
+  top: calc(50% + var(--ref-easing-size) * 0.5 + 12px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+.ref-easing__label--start {
+  left: 0;
+}
+
+.ref-easing__label--center {
+  left: 50%;
+  letter-spacing: 0.14em;
+  transform: translateX(-50%);
+}
+
+.ref-easing__label--end {
+  right: 0;
+}
+
+.ref-easing__statement {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: clamp(36px, 5.4vw, 96px);
+  text-wrap: balance;
+}
+
+.ref-word {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.012em;
+  white-space: nowrap;
+}
+
+.ref-word__text {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+}
+
+.ref-word__block {
+  position: absolute;
+  z-index: 2;
+  top: 6%;
+  bottom: 6%;
+  left: 0;
+  width: 0;
+  background: #e5322d;
+  pointer-events: none;
+}
+
+.ref-word__edge {
+  position: absolute;
+  z-index: 3;
+  top: 6%;
+  bottom: 6%;
+  left: 0;
+  width: 5px;
+  margin-left: -2px;
+  background: #7dd3fc;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .ref-scene[data-scene="easing"] {
+    gap: clamp(24px, 4svh, 40px);
+  }
+
+  .ref-easing__track {
+    height: clamp(112px, 20svh, 152px);
+  }
+
+  .ref-easing__label {
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+
+  .ref-easing__label--center {
+    letter-spacing: 0.11em;
+  }
+
+  .ref-easing__statement {
+    line-height: 1.08;
+  }
+
+  .ref-word__edge {
+    width: 4px;
+    margin-left: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-easing__ghost,
+  .ref-easing__circle {
+    will-change: auto;
+  }
+}
+
+/* Interactive scene (Kimi-generated, hand-reviewed) */
+.ref-scene[data-scene="interactive"] {
+  isolation: isolate;
+  min-width: 0;
+}
+
+.ref-interactive {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.ref-select-frame {
+  --frame-progress: 0.45;
+
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(68% + 32% * var(--frame-progress));
+  max-width: 100%;
+  height: calc(56svh + 34svh * var(--frame-progress));
+  max-height: 92svh;
+  overflow: hidden;
+  border: 2px solid #ff5a4e;
+  border-radius: calc(18px - 18px * var(--frame-progress));
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 90, 78, 0.075), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 48%),
+    rgba(7, 7, 9, 0.78);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.32);
+  will-change: width, height;
+}
+
+.ref-select-frame__guide {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  background: rgba(255, 90, 78, 0.45);
+  opacity: 0.45;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ref-select-frame__guide--h {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  transform: scaleX(0.9);
+  transform-origin: center;
+}
+
+.ref-select-frame__guide--v {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: scaleY(0.9);
+  transform-origin: center;
+}
+
+.ref-balloons {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ref-balloon {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.76;
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.ref-balloon > ellipse,
+.ref-balloon > path {
+  vector-effect: non-scaling-stroke;
+}
+
+.ref-select-frame__handle {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ff5a4e;
+  background: #050505;
+  opacity: 1;
+  scale: 1;
+  pointer-events: none;
+  will-change: scale, opacity;
+}
+
+.ref-select-frame__handle--tl {
+  top: 8px;
+  left: 8px;
+}
+
+.ref-select-frame__handle--tr {
+  top: 8px;
+  right: 8px;
+}
+
+.ref-select-frame__handle--bl {
+  bottom: 8px;
+  left: 8px;
+}
+
+.ref-select-frame__handle--br {
+  right: 8px;
+  bottom: 8px;
+}
+
+.ref-select-frame__move {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 2px solid #ff5a4e;
+  border-radius: 50%;
+  background: #050505;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  opacity: 1;
+  rotate: 0deg;
+  scale: 1;
+  pointer-events: none;
+  will-change: rotate, scale, opacity;
+}
+
+.ref-select-frame__move svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+
+.ref-interactive__statement {
+  z-index: 2;
+  max-inline-size: 100%;
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .ref-select-frame {
+    width: calc(86% + 14% * var(--frame-progress));
+  }
+
+  .ref-select-frame__move {
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+  }
+
+  .ref-select-frame__move svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-scene[data-scene="interactive"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ref-select-frame {
+    --frame-progress: 0.45 !important;
+    will-change: auto;
+  }
+
+  .ref-select-frame__guide {
+    opacity: 0.45 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .ref-balloon {
+    opacity: 0.76 !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .ref-select-frame__handle {
+    opacity: 1 !important;
+    scale: 1 !important;
+    will-change: auto;
+  }
+
+  .ref-select-frame__move {
+    opacity: 1 !important;
+    rotate: 0deg !important;
+    scale: 1 !important;
+    will-change: auto;
+  }
+}
