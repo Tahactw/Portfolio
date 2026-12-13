@@ -1,0 +1,52 @@
+---
+/* Testimonials — every published, non-sample testimonial in one place.
+   Content-driven from the validated accessor, with the sample flag
+   filtered here too (the accessor filters published only), so seed
+   quotes can never render as real endorsements. Empty state is honest
+   until Taha publishes a real testimonial in the admin. */
+import RefPage from '../components/RefPage.astro';
+import { profile, testimonials } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const real = testimonials.filter((t) => !t.sample);
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `Testimonials — ${profile.name}`,
+  url: new URL(withBase('/testimonials'), site).href,
+  mainEntity: { '@type': 'Person', name: profile.name },
+};
+---
+
+<RefPage
+  title={`Testimonials — ${profile.name}`}
+  description={`What people who have worked with ${profile.name} say.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">Testimonials</p>
+  <h1 class="ref-title">What people say</h1>
+  <hr class="ref-rule" />
+
+  {real.length === 0 ? (
+    <section class="ref-section">
+      <p class="ref-prose">
+        No testimonials published yet. In the meantime, the work itself is
+        on the <a href={withBase('/projects')}>projects page</a>, and
+        references are available on request via
+        <a href={withBase('/contact')}>contact</a>.
+      </p>
+    </section>
+  ) : (
+    real.map((t) => (
+      <section class="ref-section">
+        <blockquote class="ref-prose">“{t.quote}”</blockquote>
+        <p class="ref-prose">
+          {t.link ? <a href={t.link}>{t.author}</a> : t.author} — {t.title}
+          {t.organisation ? `, ${t.organisation}` : ''}
+        </p>
+      </section>
+    ))
+  )}
+</RefPage>
