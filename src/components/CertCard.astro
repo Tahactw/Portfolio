@@ -26,9 +26,9 @@ const expired = !!c.expiryDate && c.expiryDate < today;
   {expired && <span class="ref-cert__expired">Expired</span>}
   <h3 class="ref-cert__title">{c.title}</h3>
   <p class="ref-cert__meta">
-    {c.issuer} · {formatDate(c.issueDate)}
+    {c.issuer} · <time datetime={c.issueDate}>{formatDate(c.issueDate)}</time>
     {c.expiryDate && !expired && (
-      <> · valid to {formatDate(c.expiryDate)}</>
+      <> · valid to <time datetime={c.expiryDate}>{formatDate(c.expiryDate)}</time></>
     )}
   </p>
   {c.credentialId && <p class="ref-cert__id">ID {c.credentialId}</p>}

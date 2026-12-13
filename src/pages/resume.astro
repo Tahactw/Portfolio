@@ -1,7 +1,7 @@
 ---
 import RefPage from '../components/RefPage.astro';
 import { profile, experience, education, skillGroups, projects } from '../lib/content';
-import { withBase, dateSpan } from '../lib/paths';
+import { withBase, formatDate } from '../lib/paths';
 
 // Honesty rule (Portfolio PLAN.md, truth first): never present sample or
 // placeholder content as real. Entries flagged `sample` in the content
@@ -51,7 +51,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
                 <h3>
                   {e.role} — {e.organisation}
                 </h3>
-                <span class="period">{dateSpan(e.startDate, e.endDate)}</span>
+                <span class="period"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</span>
               </div>
               {e.location && <p class="meta">{e.location}</p>}
               <p>{e.description}</p>
@@ -78,7 +78,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
                 <h3>
                   <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
                 </h3>
-                <span class="period">{dateSpan(p.startDate, p.endDate)}</span>
+                <span class="period"><time datetime={p.startDate}>{formatDate(p.startDate)}</time> — {p.endDate ? <time datetime={p.endDate}>{formatDate(p.endDate)}</time> : 'present'}</span>
               </div>
               <p>{p.summary}</p>
               {p.stack.length > 0 && <p class="meta">{p.stack.join(' · ')}</p>}
@@ -98,7 +98,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
                 <h3>
                   {e.qualification} — {e.institution}
                 </h3>
-                <span class="period">{dateSpan(e.startDate, e.endDate)}</span>
+                <span class="period"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</span>
               </div>
               {e.location && <p class="meta">{e.location}</p>}
               <p>{e.description}</p>
