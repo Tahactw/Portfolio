@@ -35,7 +35,7 @@ const jsonLd = {
   description,
   url: siteUrl,
   image: new URL(withBase('/og-home.png'), Astro.site ?? Astro.url).href,
-  email: `mailto:${profile.email}`,
+  email: profile.email,
   address: {
     '@type': 'PostalAddress',
     addressLocality: locality,
@@ -85,12 +85,12 @@ const jsonLd = {
     <section class="ref-act" aria-labelledby="what-i-do-heading">
       <h2 id="what-i-do-heading" class="ref-sr-only">What I do</h2>
       <div class="ref-act__stage">
-        <article class="ref-scene" data-scene="pixel-lens">
+        <div class="ref-scene" data-scene="pixel-lens">
           <canvas class="ref-pixel-canvas" aria-hidden="true"></canvas>
           <p class="ref-scene__statement">Precision is my default setting.</p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="easing">
+        <div class="ref-scene" data-scene="easing">
           <div class="ref-easing" aria-hidden="true">
             <div class="ref-easing__track">
               <span class="ref-easing__rail"></span>
@@ -128,9 +128,9 @@ const jsonLd = {
             <span class="ref-word"><span class="ref-word__text">not</span><span class="ref-word__block" aria-hidden="true"></span><span class="ref-word__edge" aria-hidden="true"></span></span>
             <span class="ref-word"><span class="ref-word__text">magic.</span><span class="ref-word__block" aria-hidden="true"></span><span class="ref-word__edge" aria-hidden="true"></span></span>
           </p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="interactive">
+        <div class="ref-scene" data-scene="interactive">
           <div class="ref-interactive" aria-hidden="true">
             <div class="ref-select-frame">
               <span class="ref-select-frame__guide ref-select-frame__guide--h"></span>
@@ -199,9 +199,9 @@ const jsonLd = {
           </div>
         
           <p class="ref-scene__statement ref-interactive__statement">Built to be touched, tested, trusted.</p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="accessible">
+        <div class="ref-scene" data-scene="accessible">
           <div class="ref-a11y" aria-hidden="true">
             <svg class="ref-a11y__icon ref-a11y__icon--hand" viewBox="0 0 200 200" focusable="false" aria-hidden="true">
               <path class="ref-a11y__path" d="M67 178 L65 137 C64 127 60 119 53 112 L39 98 C33 92 34 83 40 79 C46 75 53 77 58 82 L75 99 L75 67 C75 58 82 52 91 52 C100 52 107 58 107 67 L107 96 L114 88 C120 82 130 83 135 90 C138 94 138 99 136 104 C142 99 151 100 156 106 C160 111 160 117 157 122 C164 119 172 123 174 130 C176 136 173 142 169 148 L157 164 C153 170 151 175 151 178" />
@@ -220,9 +220,9 @@ const jsonLd = {
             </svg>
           </div>
           <p class="ref-scene__statement ref-a11y__statement">Good engineering includes everyone.</p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="dimensions">
+        <div class="ref-scene" data-scene="dimensions">
           <div class="ref-dim" aria-hidden="true">
             {['top', 'bottom'].map((band) => (
               <>
@@ -281,9 +281,9 @@ const jsonLd = {
             ))}
           </div>
           <p class="ref-scene__statement ref-dim__statement">From sketch to silicon to steel.</p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="free-time">
+        <div class="ref-scene" data-scene="free-time">
           <div class="ref-freetime" aria-hidden="true">
             {freeTimePhotos.map((photo, index) => {
               const slot = freeTimeSlots[index] ?? freeTimeSlots[0];
@@ -302,22 +302,22 @@ const jsonLd = {
             })}
           </div>
           <p class="ref-scene__statement">Off the bench, I still build.</p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="photo-word">
+        <div class="ref-scene" data-scene="photo-word">
           <p class="ref-scene__statement ref-scene__statement--photo">
             <span class="ref-scene__giant" aria-hidden="true">TAHA</span>
             <span class="ref-scene__photo-caption">That's me. Taha Mohammed.</span>
           </p>
-        </article>
+        </div>
 
-        <article class="ref-scene" data-scene="finale">
+        <div class="ref-scene" data-scene="finale">
           <p class="ref-scene__statement">Let's build something real.</p>
           <div class="ref-finale__cta">
             <span class="ref-finale__cta-ghost" aria-hidden="true"></span>
             <a class="ref-finale__button" href={`mailto:${profile.email}`} aria-label={`Contact me — email ${profile.name}`}>Contact me</a>
           </div>
-        </article>
+        </div>
       </div>
     </section>
 
