@@ -1,5 +1,71 @@
 [
   {
+    "id": "fareshare",
+    "title": "FareShare",
+    "tagline": "Real-time ride-sharing and fare-splitting for university students",
+    "summary": "FareShare is a live ride-sharing PWA built for Heliopolis University students. Trips start at campus: students match instantly by destination and departure window, coordinate a meetup point, confirm boarding with a PIN, and split the fare — or drive and earn. Payments are cash-only, with a 10% platform fee on driver earnings collected manually.",
+    "body": "## Problem\n\nStudents leaving Heliopolis University at the end of the day mostly travel the same corridors home, but coordinating shared rides happened informally and unreliably — no matching, no agreed price, no record of who rode with whom. Drivers with empty seats and riders paying full fare were passing each other every day.\n\n## Product\n\nFareShare is a real-time ride-sharing and fare-splitting progressive web app, live at fare-share.me with an Arabic RTL interface. Every trip starts at the university. A student either rides and splits the fare, or drives and earns. The product includes:\n\n- Instant matching by destination zone and departure window\n- Departure rooms for groups leaving together\n- Meetup point coordination on campus\n- Boarding confirmation with a PIN the captain shares in person\n- Settlements between riders and driver, with a 10% platform fee on driver earnings\n- Cash-only payments — no in-app payment processing\n\n## How it works\n\n- A driver publishes a trip from campus with a destination, departure window, seat count and seat price — or a rider posts where they need to go and when.\n- Matching pairs riders with trips heading the same way in the same window; seats are reserved against live availability.\n- The group agrees a campus meetup point, and boarding is confirmed when each rider enters the captain's PIN — proof both sides were actually there.\n- After the ride, the fare split is settled in cash and recorded in the app; the platform fee is computed server-side so the numbers cannot be negotiated after the fact.\n\n## Engineering highlights\n\n- **Row Level Security as the security model.** The database enforces who can see and change what; the client is never trusted. Cross-user data is exposed only through narrowly-scoped server functions.\n- **Session-strict identity.** Every sensitive action re-reads the live session instead of trusting mount-time state, so an expired or switched account gets an honest \"session ended\" message instead of a misleading error.\n- **Cross-tab invalidation.** Signing out or switching accounts in another tab immediately clears the previous account's data — inbox, earnings, admin queues — so nothing private lingers on screen.\n- **Boarding PIN lockout.** Five wrong PIN attempts lock boarding confirmation for 15 minutes, enforced in the database.\n- **Server-side settlement guards.** Fare totals and the platform fee are computed by the database at insert time from the trip itself, not from numbers the client sends — closing off fee evasion and inflated earnings.\n- **Trust gates that fit the campus.** Google sign-in restricted to the university domain verifies students instantly; the email path goes through manual student-ID review before activation.\n\n## Delivery process\n\nFareShare is built and run by a small agent team under my direction: a Commander who reviews, merges, deploys and verifies live, and a squad shipping continuous small pull requests — one verified fix per PR, each with type-check and production build gates before review. Over 150 pull requests have been merged this way. A deliberate architecture decision keeps the whole platform on free tiers — GitHub, Supabase and Cloudflare Pages — instead of paid cloud infrastructure.\n\n## Status\n\nFareShare is live in production at fare-share.me as a 23-page PWA and in active use by its first cohort of students. The codebase is public on GitHub.",
+    "role": "Owner & product lead — directing a small agent team",
+    "startDate": "2026-12-09",
+    "status": "in-progress",
+    "category": "Software",
+    "tags": [
+      "PWA",
+      "Ride-sharing",
+      "Real-time",
+      "Arabic RTL"
+    ],
+    "stack": [
+      "Next.js",
+      "TypeScript",
+      "Supabase",
+      "PostgreSQL",
+      "Row Level Security",
+      "Cloudflare Pages"
+    ],
+    "cover": "/media/projects/fareshare-cover.webp",
+    "gallery": [],
+    "models": [],
+    "videos": [],
+    "links": [
+      {
+        "label": "Live site",
+        "url": "https://fare-share.me",
+        "kind": "demo"
+      },
+      {
+        "label": "GitHub repository",
+        "url": "https://github.com/Tahactw/FareShare",
+        "kind": "repo"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Status",
+        "value": "Live in production"
+      },
+      {
+        "label": "Pull requests merged",
+        "value": "150+"
+      },
+      {
+        "label": "PWA pages",
+        "value": "23"
+      }
+    ],
+    "highlights": [
+      "Live ride-sharing PWA for Heliopolis University students — matching, meetup coordination, PIN-confirmed boarding",
+      "Database-enforced security: Row Level Security, server-side settlement guards, PIN lockout",
+      "150+ reviewed pull requests merged through a Commander + squad delivery process",
+      "Deliberately free-tier architecture: GitHub + Supabase + Cloudflare Pages",
+      "Arabic RTL product with university-domain Google sign-in and manual student-ID trust gate"
+    ],
+    "featured": true,
+    "confidential": false,
+    "order": 0,
+    "published": false
+  },
+  {
     "id": "ball-beam",
     "title": "Ball & Beam",
     "tagline": "Control",
