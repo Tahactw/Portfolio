@@ -1,0 +1,64 @@
+---
+/* Experience — every published, non-sample role in one place, in the
+   reference site's chronological row style. Content-driven from the
+   validated accessor (published-only, newest first); sample-flagged
+   entries are dropped here too, so seed roles can never render as real.
+   Honest empty state until Taha publishes real experience in the admin. */
+import RefPage from '../components/RefPage.astro';
+import { profile, experience } from '../lib/content';
+import { withBase, dateSpan } from '../lib/paths';
+
+const roles = experience.filter((e) => e.sample !== true);
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `Experience — ${profile.name}`,
+  url: new URL(withBase('/experience'), site).href,
+  mainEntity: { '@type': 'Person', name: profile.name },
+};
+---
+
+<RefPage
+  title={`Experience — ${profile.name}`}
+  description={`Work experience of ${profile.name}.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">Experience</p>
+  <h1 class="ref-title">Where I have worked</h1>
+  <hr class="ref-rule" />
+
+  {roles.length === 0 ? (
+    <section class="ref-section">
+      <p class="ref-prose">
+        No roles published yet. The work itself is on the
+        <a href={withBase('/projects')}>projects page</a>, and the full
+        background is on the <a href={withBase('/about')}>about page</a>.
+      </p>
+    </section>
+  ) : (
+    <section class="ref-section">
+      <ul class="ref-rows">
+        {roles.map((e) => (
+          <li class="ref-row">
+            <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+            <div>
+              <h2 class="ref-row__title">{e.role} — {e.organisation}</h2>
+              {e.location && <p class="ref-row__meta">{e.location}</p>}
+              <p class="ref-row__body">{e.description}</p>
+              {e.highlights.length > 0 && (
+                <ul class="ref-row__highlights">
+                  {e.highlights.map((highlight) => (
+                    <li>{highlight}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</RefPage>
