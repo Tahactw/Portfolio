@@ -82,6 +82,13 @@ body:has(.ref-page) {
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ref-page__links li {
+  display: flex;
 }
 
 .ref-page__links a {
