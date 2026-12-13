@@ -60,6 +60,14 @@ const ambienceHref = withBase('/media/audio/ambience.mp3');
 const site = Astro.site ?? new URL('http://localhost:4321');
 const canonical = new URL(Astro.url.pathname, site);
 const ogImageUrl = new URL(ogImage ?? withBase('/og-default.png'), site);
+const ogImageType = ({
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+} as Record<string, string | undefined>)[
+  ogImageUrl.pathname.split('.').pop()?.toLowerCase() ?? ''
+];
 const socialUrls = Object.values(profile.socials).filter(
   (url): url is string => typeof url === 'string' && url.trim().length > 0,
 );
@@ -90,6 +98,7 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={ogImageUrl.href} />
+    {ogImageType && <meta property="og:image:type" content={ogImageType} />}
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt ?? title} />
