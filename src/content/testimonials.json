@@ -5,7 +5,7 @@
     "author": "Dr. A. Hassan",
     "title": "Capstone supervisor",
     "organisation": "Faculty of Engineering",
-    "published": true,
+    "published": false,
     "sample": true
   },
   {
@@ -14,7 +14,7 @@
     "author": "Eng. M. Farouk",
     "title": "Senior Automation Engineer",
     "organisation": "Delta Industrial Automation",
-    "published": true,
+    "published": false,
     "sample": true
   }
 ]

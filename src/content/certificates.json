@@ -12,7 +12,7 @@
       "GD&T"
     ],
     "featured": true,
-    "published": true,
+    "published": false,
     "sample": true
   },
   {
@@ -43,7 +43,7 @@
       "Robotics"
     ],
     "featured": false,
-    "published": true,
+    "published": false,
     "sample": true
   }
 ]
