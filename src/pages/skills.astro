@@ -1,0 +1,72 @@
+---
+/* Skills — every published skill group in one place. Content-driven from
+   the validated accessor, which already drops sample-flagged groups, so
+   seed skills can never render as real. Certificate skills come only from
+   published certificates. Honest empty state until Taha publishes real
+   skill groups in the admin. */
+import RefPage from '../components/RefPage.astro';
+import { profile, skillGroups, certificateSkills } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `Skills — ${profile.name}`,
+  url: new URL(withBase('/skills'), site).href,
+  mainEntity: { '@type': 'Person', name: profile.name },
+};
+---
+
+<RefPage
+  title={`Skills — ${profile.name}`}
+  description={`Skills and tools ${profile.name} works with.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">Skills</p>
+  <h1 class="ref-title">What I work with</h1>
+  <hr class="ref-rule" />
+
+  {skillGroups.length === 0 && certificateSkills.length === 0 ? (
+    <section class="ref-section">
+      <p class="ref-prose">
+        No skill groups published yet. The tools behind each build are
+        listed on the <a href={withBase('/projects')}>projects page</a>,
+        and credentials are on the
+        <a href={withBase('/certificates')}>certificates page</a>.
+      </p>
+    </section>
+  ) : (
+    <>
+      {skillGroups.length > 0 && (
+        <section class="ref-section">
+          <div class="ref-skills">
+            {skillGroups.map((group) => (
+              <div class="ref-skillgroup">
+                <h2>{group.label}</h2>
+                <ul>
+                  {group.skills.map((skill) => (
+                    <li>{skill}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {certificateSkills.length > 0 && (
+        <section class="ref-section">
+          <div class="ref-section__head">
+            <h2 class="ref-label">Certified skills</h2>
+          </div>
+          <ul class="ref-tags">
+            {certificateSkills.map((skill) => (
+              <li>{skill}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
+</RefPage>
