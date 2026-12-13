@@ -43,7 +43,7 @@ export const GET: APIRoute = ({ site }) => {
   const url = (p: string) => new URL(withBase(p), origin).href;
 
   const nameParts = profile.name.trim().split(/\s+/);
-  const family = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+  const family = nameParts.length > 1 ? (nameParts[nameParts.length - 1] ?? '') : '';
   const given = nameParts.slice(0, -1).join(' ') || profile.name;
 
   const lines: string[] = [
