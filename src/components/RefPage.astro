@@ -11,6 +11,7 @@ import '../styles/pages.css';
 interface Props {
   title: string;
   description: string;
+  ogType?: 'website' | 'article' | 'profile';
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
   /** Which nav link is the current page, for aria-current. */
@@ -18,13 +19,14 @@ interface Props {
   /** 760px document column instead of the 1360px container. */
   narrow?: boolean;
 }
-const { title, description, jsonLd, noindex = false, current, narrow = false } = Astro.props;
+const { title, description, ogType = 'website', jsonLd, noindex = false, current, narrow = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <BaseLayout
   title={title}
   description={description}
+  ogType={ogType}
   themeColor="#f7f7f7"
   jsonLd={jsonLd}
   noindex={noindex}

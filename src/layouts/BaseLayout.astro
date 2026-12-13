@@ -12,6 +12,8 @@ import { profile } from '../lib/content';
 interface Props {
   title: string;
   description: string;
+  /** Open Graph type; case studies pass article, about passes profile. */
+  ogType?: 'website' | 'article' | 'profile';
   /** Absolute-ready path for og:image; defaults to the generated card. */
   ogImage?: string;
   /** Alt text for og:image / twitter:image; defaults to the page title. */
@@ -29,6 +31,7 @@ interface Props {
 const {
   title,
   description,
+  ogType = 'website',
   ogImage,
   ogImageAlt,
   themeColor,
@@ -91,7 +94,7 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
       : <meta name="robots" content="index, follow, max-image-preview:large" />}
     {themeColor && <meta name="theme-color" content={themeColor} />}
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="Taha Mohammed" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
