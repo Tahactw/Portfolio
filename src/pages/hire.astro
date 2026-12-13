@@ -1,0 +1,69 @@
+---
+/* Hire — a single recruiter-facing landing page: availability up front,
+   featured work as proof, skill groups as scope, and one clear contact
+   route. Content-driven from the validated accessors only; sections
+   render only when their content exists, so nothing here can go stale
+   or invent a claim the content files do not make. */
+import RefPage from '../components/RefPage.astro';
+import { profile, featuredProjects, skillGroups } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `Hire ${profile.name}`,
+  url: new URL(withBase('/hire'), site).href,
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    description: profile.headline,
+    email: profile.email,
+    address: { '@type': 'PostalAddress', addressLocality: profile.location },
+    ...(profile.socials.github ? { sameAs: [profile.socials.github] } : {}),
+  },
+};
+---
+
+<RefPage
+  title={`Hire — ${profile.name}`}
+  description={`${profile.name} — ${profile.headline}. ${profile.availability}. Based in ${profile.location}.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">Hire</p>
+  <h1 class="ref-title">{profile.headline}</h1>
+  <p class="ref-lede">{profile.availability} · {profile.location}</p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <p class="ref-prose">{profile.shortBio}</p>
+    <p class="ref-prose">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+      {' · '}
+      <a href={withBase('/resume')}>Résumé</a>
+      {' · '}
+      <a href={withBase('/contact')}>Contact</a>
+    </p>
+  </section>
+
+  {featuredProjects.length > 0 && (
+    <section class="ref-section">
+      <h2 class="ref-heading">Featured work</h2>
+      {featuredProjects.map((p) => (
+        <p class="ref-prose">
+          <a href={withBase(`/projects/${p.id}`)}>{p.title}</a> — {p.tagline}
+        </p>
+      ))}
+    </section>
+  )}
+
+  {skillGroups.length > 0 && (
+    <section class="ref-section">
+      <h2 class="ref-heading">Scope</h2>
+      {skillGroups.map((g) => (
+        <p class="ref-prose"><strong>{g.label}:</strong> {g.skills.join(' · ')}</p>
+      ))}
+    </section>
+  )}
+</RefPage>
