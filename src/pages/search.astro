@@ -230,6 +230,12 @@ const haystack = (parts: (string | string[] | undefined)[]) =>
 </script>
 
 <style>
+  /* .ref-row is display:grid in pages.css, which overrides the UA
+     [hidden] rule — without this, filtered-out entries stay visible. */
+  .ref-row[hidden],
+  .ref-section[hidden] {
+    display: none;
+  }
   .sr-only {
     position: absolute;
     width: 1px;
