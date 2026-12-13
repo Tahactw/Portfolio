@@ -13,6 +13,10 @@ interface Props {
   description: string;
   /** Absolute-ready path for og:image; defaults to the generated card. */
   ogImage?: string;
+  /** Alt text for og:image / twitter:image. */
+  ogImageAlt?: string;
+  /** Browser chrome colour; homepage black stage passes #000000. */
+  themeColor?: string;
   /** JSON-LD object, rendered as-is when provided. */
   jsonLd?: Record<string, unknown>;
   /** Set on /admin so crawlers keep out. */
@@ -21,7 +25,16 @@ interface Props {
   bare?: boolean;
 }
 
-const { title, description, ogImage, jsonLd, noindex = false, bare = false } = Astro.props;
+const {
+  title,
+  description,
+  ogImage,
+  ogImageAlt,
+  themeColor,
+  jsonLd,
+  noindex = false,
+  bare = false,
+} = Astro.props;
 
 /* B3 asset override: woff2 files named display*.woff2 in public/fonts/
    become the display face, silently. Bold in the filename maps to 700. */
@@ -59,19 +72,26 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex
+      ? <meta name="robots" content="noindex, nofollow" />
+      : <meta name="robots" content="index, follow, max-image-preview:large" />}
+    {themeColor && <meta name="theme-color" content={themeColor} />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Taha Mohammed" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={ogImageUrl.href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl.href} />
+    {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={plexMono400Url} as="font" type="font/woff2" crossorigin />

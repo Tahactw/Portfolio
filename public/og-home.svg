@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Taha Mohammed — Mechatronics engineer</title>
+  <desc id="desc">Black portfolio card with white typography, an iridescent Mechatronics headline, receding hairlines, and a robotics, control, and embedded footer.</desc>
+  <defs>
+    <linearGradient id="iridescent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#59F3FF"/>
+      <stop offset="35%" stop-color="#4C6FFF"/>
+      <stop offset="68%" stop-color="#FF5DA2"/>
+      <stop offset="100%" stop-color="#38E8C6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#000000"/>
+
+  <text
+    x="80"
+    y="242"
+    fill="#FFFFFF"
+    font-family="Archivo, Inter, Helvetica, Arial, 'Noto Sans', sans-serif"
+    font-size="112"
+    font-weight="700"
+    letter-spacing="-3">Taha Mohammed</text>
+
+  <text
+    x="80"
+    y="340"
+    font-family="Archivo, Inter, Helvetica, Arial, 'Noto Sans', sans-serif"
+    font-size="64"
+    font-weight="500"
+    letter-spacing="-1.5"><tspan fill="url(#iridescent)">Mechatronics</tspan><tspan fill="#FFFFFF" dx="18">engineer</tspan></text>
+
+  <g stroke="#FFFFFF" stroke-width="1">
+    <line x1="80" y1="398" x2="1120" y2="398" opacity="0.38"/>
+    <line x1="80" y1="416" x2="960" y2="416" opacity="0.28"/>
+    <line x1="80" y1="434" x2="800" y2="434" opacity="0.20"/>
+    <line x1="80" y1="452" x2="640" y2="452" opacity="0.14"/>
+    <line x1="80" y1="470" x2="480" y2="470" opacity="0.08"/>
+  </g>
+
+  <text
+    x="80"
+    y="540"
+    fill="#8A8A8A"
+    font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace"
+    font-size="16"
+    font-weight="400"
+    letter-spacing="4">ROBOTICS · CONTROL · EMBEDDED</text>
+</svg>

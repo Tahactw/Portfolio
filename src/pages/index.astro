@@ -4,7 +4,10 @@ import { profile, projects } from '../lib/content';
 import { withBase } from '../lib/paths';
 import '../styles/reference.css';
 
-const title = `${profile.name} — ${profile.headline}`;
+// SEO copy matched to the reference homepage positioning; verified work only.
+const title = `${profile.name} | Robotics, Control & Embedded Systems`;
+const description =
+  'Taha Mohammed, mechatronics engineer in Cairo, Egypt: robotics, control, and embedded systems. Projects include FareShare, Delta X, and Prime Shorts.';
 const year = new Date().getFullYear();
 
 // Free-time scene: Taha's personal photos drop in via profile.freeTimePhotos;
@@ -22,22 +25,36 @@ const freeTimePhotos = (
     : projects.map((project) => project.cover)
 ).slice(0, freeTimeSlots.length);
 
+const siteUrl = new URL(withBase('/'), Astro.site ?? Astro.url).href;
+const [locality, country] = profile.location.split(',').map((part) => part.trim());
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   jobTitle: 'Mechatronics Engineer',
-  description: profile.headline,
+  description,
+  url: siteUrl,
+  image: new URL(withBase('/og-home.png'), Astro.site ?? Astro.url).href,
   email: `mailto:${profile.email}`,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: profile.location,
+    addressLocality: locality,
+    ...(country ? { addressCountry: country } : {}),
   },
+  knowsAbout: profile.categories,
   sameAs: Object.values(profile.socials ?? {}).filter(Boolean),
 };
 ---
 
-<BaseLayout title={title} description={profile.shortBio} jsonLd={jsonLd} bare>
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={withBase('/og-home.png')}
+  ogImageAlt="Taha Mohammed — Mechatronics engineer. Robotics, control, embedded."
+  themeColor="#000000"
+  jsonLd={jsonLd}
+  bare
+>
   <div class="ref-home">
     <nav class="ref-nav" aria-label="Primary">
       <a class="ref-nav__mark" href={withBase('/')} aria-label="Taha Mohammed — home">TM</a>
