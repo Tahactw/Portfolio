@@ -414,6 +414,37 @@ body:has(.ref-home) { background: #000; }
   margin: 0;
 }
 
+.ref-work__bench-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ref-work__bench-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #111;
+  animation: ref-bench-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes ref-bench-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-work__bench-dot {
+    animation: none;
+  }
+}
+
 .ref-work__empty-actions {
   display: flex;
   flex-wrap: wrap;

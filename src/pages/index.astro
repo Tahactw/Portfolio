@@ -339,11 +339,17 @@ const jsonLd = {
         </div>
       ) : (
         <div class="ref-work__empty">
+          <p class="ref-work__bench-status">
+            <span class="ref-work__bench-dot" aria-hidden="true"></span>
+            Bench status // active build
+          </p>
           <p class="ref-work__empty-note">
-            New work is on the bench. No projects are published here yet; in the
-            meantime, these links are the quickest way to learn more or get in touch.
+            New work is on the bench — documentation and CAD packages are being
+            validated before they are published here. In the meantime, these
+            links are the quickest way to learn more or get in touch.
           </p>
           <nav class="ref-work__empty-actions" aria-label="Next steps">
+            <a class="ref-work__empty-action" href={withBase('/projects')}>All projects</a>
             <a class="ref-work__empty-action" href={withBase('/resume')}>Resume</a>
             {profile.socials.github && (
               <a
