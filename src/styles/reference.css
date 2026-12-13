@@ -398,6 +398,37 @@ body:has(.ref-home) { background: #000; }
   text-transform: uppercase;
 }
 
+/* Homepage card meta: category + date span, then role (reference work
+   entries carry date/role). Scoped to .ref-work__cards so the projects
+   index ProjectCard, which shares .ref-card, is untouched. #595959 on
+   #ececec is 5.93:1. */
+.ref-work__cards .ref-card .ref-card__meta {
+  display: block;
+  margin-top: 18px;
+  color: #595959;
+  font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.ref-work__cards .ref-card .ref-card__meta-separator {
+  margin: 0 0.45em;
+}
+
+.ref-work__cards .ref-card .ref-card__role {
+  display: block;
+  margin-top: 8px;
+  color: #595959;
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
 .ref-work__empty {
   max-width: 760px;
   margin: 0 auto;
