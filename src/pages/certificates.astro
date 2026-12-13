@@ -74,7 +74,7 @@ const issuers = [...groups.keys()];
 
 <script>
   function initCertFilters() {
-  const facets = [...document.querySelectorAll<HTMLButtonElement>('#skill-facets .facet-chip:not([data-wired])')];
+  const facets = [...document.querySelectorAll<HTMLButtonElement>('#skill-facets .ref-chip:not([data-wired])')];
   facets.forEach((f) => f.setAttribute('data-wired', '1'));
   if (facets.length > 0) {
     const cards = [...document.querySelectorAll<HTMLElement>('[data-skills]')];

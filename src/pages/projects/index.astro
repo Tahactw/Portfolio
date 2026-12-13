@@ -122,8 +122,8 @@ const hasProjects = projects.length > 0;
     const clearBtn = document.getElementById('filter-clear');
     const count = document.getElementById('filter-count');
     const emptyBox = document.getElementById('filter-empty');
-    const catChips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet="category"] .facet-chip')];
-    const tagChips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet="tags"] .facet-chip')];
+    const catChips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet="category"] .ref-chip')];
+    const tagChips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet="tags"] .ref-chip')];
 
     const state = { q: '', cat: '', tags: new Set<string>() };
     const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
