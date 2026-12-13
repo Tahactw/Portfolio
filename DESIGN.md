@@ -1,8 +1,55 @@
 # Design & engineering decisions
 
 A record of the judgement calls in this build — what was decided and why — so future changes can
-be made with the reasoning in hand rather than against it. (v2: the world build. v1 was the
+be made with the reasoning in hand rather than against it. (Current: the reference rebuild,
+2026-12-12. Before it, v2 "The Lab" world build — kept below as superseded history. v1 was the
 engineering-drawing system; its bones — tokens, type, accessibility discipline — carry forward.)
+
+## Current direction: the reference rebuild (2026-12-12)
+
+**The order.** Taha set <https://cherupil.com/> as the reference: «عايزه زي ده بالضبط» + «بالحرف» — “exactly like it, literally” — using his own content. Match its structure, motion and design language. Never reuse the reference site’s text, assets or code.
+
+**The one idea.** A type-only opening leads into a pinned act where each claim is demonstrated by its own animation. The site then quietens into selected work and print-like documents. Motion must explain the statement, not merely decorate it.
+
+**Homepage anatomy.**
+
+- A pure-black `#000`, type-only stage. Absolute nav: TM monogram in a rounded-rectangle outline, long hairline, and Work / Resume / Contact links; it scrolls away.
+- A `100vh` hero with the two-line headline “Meet your next / mechatronics engineer.” at roughly `6.25vw`, clamped to `44–120px`. One word carries an iridescent, hue-cycling gradient; five hairlines recede under it. Scroll scrubs a vanishing-point exit.
+- A pinned, scroll-scrubbed statement act follows, using the eight scenes below.
+- After the act: a light-grey `#f7f7f7` **Selected work** section. Flat colour cards contain cover, title, tagline and category, and link to project detail pages. A tiny footer closes the page with the © line, GitHub and Contact.
+
+**Statement scenes.** Order is fixed; statement wording remains draft pending Taha’s approval.
+
+1. **Pixel lens — “Precision is my default setting.”** A dot grid and green lens circle reveal RGB sub-pixel blocks.
+2. **Easing — “Motion should feel like mass, not magic.”** An onion-skin ghost circle and red block-wipe word reveal demonstrate the motion.
+3. **Interactive — “Built to be touched, tested, trusted.”** A coral selection frame expands full-bleed around outline balloons.
+4. **Accessible — “Good engineering includes everyone.”** Huge outline hand, eye and ear icons are line-drawn.
+5. **Dimensions — “From sketch to silicon to steel.”** Squares become wireframe cubes, then tesseracts, alongside the 2D / 3D / 4D word progression.
+6. **Free-time — “Off the bench, I still build.”** Tilted photo cards drift. Owner photos are pending through `profile.freeTimePhotos`; existing project covers are the fallback.
+7. **Photo-word.** Giant “TAHA” uses a layered gradient fill until the real photo is available, then scroll-zooms past the viewport. Caption: “That’s me. Taha Mohammed.”
+8. **Finale — “Let’s build something real.”** The background morphs black → charcoal → white. A pale-blue Contact me button sits offset over a dashed-outline twin and slides into that outline on hover.
+
+**Motion and loading.** GSAP 3.15 + ScrollTrigger provide pinning and scrubbing; Lenis provides inertial scrolling. Scrubbed scenes are reversible and pure functions of scroll progress. Hero and nav render statically first. `reference-boot` defers the engine bundle, lazy-loading it at idle (`800ms`) or on first user intent. Reduced-motion and no-JS visitors receive static stacked statements with all content readable; reduced-motion visitors never download the engine. Initial hidden states are set by JavaScript only.
+
+**Type.** Archivo variable, self-hosted, is the neo-grotesque sans; the display-font swap slot remains wired in `BaseLayout`. Display copy uses sentence case, tight tracking and approximately `1.0–1.1` line-height. Scale stays dramatic: hero about `120px`, statements `110px`, giant word `320px`, section headings `64px`, body `17–18px`. Uppercase is for tiny letterspaced labels. Keep the default cursor; no marquee or custom cursor.
+
+**Palette.** Black/white for the opening stage, `#f7f7f7` for light sections and near-black `#111` text on light. Use one saturated accent per scene: green lens, blue/teal easing, coral frame, mint/cyan/blue dimensions, and pale blue `#a8c8dc` for the contact button. Work cards remain flat colour blocks without borders or shadows.
+
+**Light document pages.** Project detail, projects index, about, contact, certificates, resume (nav target; page lands in its own PR) and 404 use the `RefPage` shell. They are calm, print-like documents with hairline rules and letterspaced caps labels, speaking the same design language without reproducing the homepage act.
+
+**Honesty rules.** No fabricated projects, metrics or testimonials; sample content must never be
+presented as real (unpublish or remove it — the admin marks and purges samples). Placeholders
+are allowed only for pending owner assets: free-time photos, the TAHA photo fill, profile
+photo, résumé, LinkedIn and facts. Designed absence is preferable to fake content.
+
+**What carries over.** The Astro 5 static site, React admin island at `/admin`, GitHub Contents API workflow, JSON content in `src/content/`, media in `public/media/`, and GitHub Pages deployment remain unchanged. Project detail pages stay behind the work cards.
+
+**Superseded.** See **The Lab** section below. Its procedural maker-district skyline and day/night direction are retained as marked-superseded history, not deleted; they no longer govern the site.
+
+## Superseded history: The Lab (v2)
+
+Everything from here to the end of this file documents the previous direction. It is retained
+for the reasoning, not as current guidance — do not build against it.
 
 ## The one idea
 
