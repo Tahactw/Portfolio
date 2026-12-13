@@ -58,12 +58,12 @@ const jsonLd = {
   <div class="ref-home">
     <header>
       <nav class="ref-nav" aria-label="Primary">
-        <a class="ref-nav__mark" href={withBase('/')} aria-label="Taha Mohammed — home">TM</a>
+        <a class="ref-nav__mark" href={withBase('/')} aria-label="TM — Taha Mohammed, home">TM</a>
         <span class="ref-nav__rule" aria-hidden="true"></span>
         <ul class="ref-nav__links">
           <li><a href="#work">Work</a></li>
           <li><a href={withBase('/resume')}>Resume</a></li>
-          <li><a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a></li>
+          <li><a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (main navigation)`}>Contact</a></li>
         </ul>
       </nav>
     </header>
@@ -314,7 +314,7 @@ const jsonLd = {
           <p class="ref-scene__statement">Let's build something real.</p>
           <div class="ref-finale__cta">
             <span class="ref-finale__cta-ghost" aria-hidden="true"></span>
-            <a class="ref-finale__button" href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email`}>Contact me</a>
+            <a class="ref-finale__button" href={`mailto:${profile.email}`} aria-label={`Contact me — email ${profile.name}`}>Contact me</a>
           </div>
         </article>
       </div>
@@ -378,7 +378,7 @@ const jsonLd = {
                 GitHub
               </a>
             )}
-            <a class="ref-work__empty-action" href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} about working together`}>Contact</a>
+            <a class="ref-work__empty-action" href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email about working together`}>Contact</a>
           </nav>
         </div>
       )}
@@ -394,7 +394,7 @@ const jsonLd = {
           </>
         )}
         {' · '}
-        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the footer`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (footer)`}>Contact</a>
       </p>
     </footer>
   </div>
