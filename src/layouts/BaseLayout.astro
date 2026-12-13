@@ -7,6 +7,7 @@ import plexMono400Url from '../fonts/plex-mono-400-latin.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
+import { profile } from '../lib/content';
 
 interface Props {
   title: string;
@@ -59,6 +60,9 @@ const ambienceHref = withBase('/media/audio/ambience.mp3');
 const site = Astro.site ?? new URL('http://localhost:4321');
 const canonical = new URL(Astro.url.pathname, site);
 const ogImageUrl = new URL(ogImage ?? withBase('/og-default.png'), site);
+const socialUrls = Object.values(profile.socials).filter(
+  (url): url is string => typeof url === 'string' && url.trim().length > 0,
+);
 const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 ---
 
@@ -72,6 +76,7 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    {socialUrls.map((url) => <link rel="me" href={url} />)}
     {noindex
       ? <meta name="robots" content="noindex, nofollow" />
       : <meta name="robots" content="index, follow, max-image-preview:large" />}
