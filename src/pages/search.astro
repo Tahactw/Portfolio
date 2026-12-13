@@ -195,6 +195,7 @@ const haystack = (parts: (string | string[] | undefined)[]) =>
   const sections = [...document.querySelectorAll<HTMLElement>('[data-search-section]')];
 
   function apply() {
+    if (!input) return;
     const q = (input.value || '').trim().toLowerCase();
     const terms = q.split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -227,3 +228,14 @@ const haystack = (parts: (string | string[] | undefined)[]) =>
     apply();
   }
 </script>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
