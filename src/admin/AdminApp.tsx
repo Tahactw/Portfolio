@@ -97,6 +97,7 @@ export default function AdminApp() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mono text-[0.75rem] text-muted hover:text-text px-3 py-2.5 min-h-[44px] inline-flex items-center"
+                  aria-label="View site (opens in a new tab)"
                 >
                   View site ↗
                 </a>
