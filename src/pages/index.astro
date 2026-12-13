@@ -302,14 +302,15 @@ const jsonLd = {
     </section>
 
     <section id="work" class="ref-work">
-      <h2 class="ref-work__title">Selected work</h2>
+      <h2 class="ref-work__title" tabindex="-1">Selected work</h2>
       {projects.length > 0 ? (
         <div class="ref-work__cards">
           {projects.map((project) => (
             <a class="ref-card" href={withBase('/projects/' + project.id)}>
+              {/* alt="" — the card link text already names the project. */}
               <img
                 src={withBase(project.cover)}
-                alt={project.title}
+                alt=""
                 loading="lazy"
                 decoding="async"
               />
@@ -341,13 +342,7 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  import '../scripts/reference-engine';
-  import '../scripts/scenes/pixel-lens';
-  import '../scripts/scenes/easing';
-  import '../scripts/scenes/interactive';
-  import '../scripts/scenes/accessible';
-  import '../scripts/scenes/dimensions';
-  import '../scripts/scenes/free-time';
-  import '../scripts/scenes/photo-word';
-  import '../scripts/scenes/finale';
+  // Deferred: boot lazy-loads the engine+scenes bundle at idle / first
+  // intent, and never for reduced-motion visitors (static layout).
+  import '../scripts/reference-boot';
 </script>
