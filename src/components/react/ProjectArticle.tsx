@@ -6,6 +6,7 @@
  */
 import type { Project } from '../../lib/types';
 import { withBase, dateSpan } from '../../lib/paths';
+import { responsiveSrcSet, COVER_SIZES, GALLERY_SIZES } from '../../lib/responsive';
 
 const STATUS_LABEL: Record<Project['status'], string> = {
   completed: 'Completed',
@@ -20,6 +21,16 @@ const LINK_KIND_LABEL: Record<string, string> = {
   paper: 'Paper',
   other: 'Link',
 };
+
+/**
+ * React 18 renders srcSet/fetchPriority verbatim (camelCase) with a
+ * console warning; spreading the lowercase HTML names emits valid
+ * attributes in both the static build and the admin preview.
+ */
+interface ResponsiveImgAttrs extends React.ImgHTMLAttributes<HTMLImageElement> {
+  srcset?: string;
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
 
 export interface ProjectArticleProps {
   project: Project;
@@ -87,9 +98,12 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
       <figure className="mt-10 border hairline rounded overflow-hidden">
         <img
           src={withBase(p.cover)}
+          {...({ srcset: responsiveSrcSet(p.cover), fetchpriority: 'high' } as ResponsiveImgAttrs)}
+          sizes={COVER_SIZES}
           alt={`Cover image for ${p.title}`}
           width={1200}
           height={800}
+          decoding="async"
           className="w-full h-auto block"
           style={{ viewTransitionName: `cover-${p.id}` }}
         />
@@ -124,6 +138,8 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
               <figure key={g} className="border hairline rounded overflow-hidden">
                 <img
                   src={withBase(g)}
+                  {...({ srcset: responsiveSrcSet(g) } as ResponsiveImgAttrs)}
+                  sizes={GALLERY_SIZES}
                   alt={`${p.title} — figure ${i + 2}`}
                   width={1200}
                   height={800}
@@ -154,6 +170,8 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
                 {m.poster && (
                   <img
                     src={withBase(m.poster)}
+                    {...({ srcset: responsiveSrcSet(m.poster) } as ResponsiveImgAttrs)}
+                    sizes={COVER_SIZES}
                     alt=""
                     width={1200}
                     height={800}

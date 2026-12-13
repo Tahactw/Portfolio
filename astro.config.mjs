@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
+import responsiveImages from './integrations/responsive-images.mjs';
 
 /**
  * Site + base path are derived automatically so the owner never edits this file.
@@ -42,6 +43,9 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.includes('/admin'),
     }),
+    // srcset variants for public/media images, generated into dist at
+    // build time so admin uploads need no pre-generated files.
+    responsiveImages(),
   ],
   build: {
     inlineStylesheets: 'auto',
