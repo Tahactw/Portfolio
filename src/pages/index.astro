@@ -62,7 +62,7 @@ const jsonLd = {
       <div class="ref-nav__links">
         <a href="#work">Work</a>
         <a href={withBase('/resume')}>Resume</a>
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the main navigation`}>Contact</a>
       </div>
     </nav>
 
@@ -312,7 +312,7 @@ const jsonLd = {
           <h2 class="ref-scene__statement">Let's build something real.</h2>
           <div class="ref-finale__cta">
             <span class="ref-finale__cta-ghost" aria-hidden="true"></span>
-            <a class="ref-finale__button" href={`mailto:${profile.email}`}>Contact me</a>
+            <a class="ref-finale__button" href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email`}>Contact me</a>
           </div>
         </article>
       </div>
@@ -376,7 +376,7 @@ const jsonLd = {
                 GitHub
               </a>
             )}
-            <a class="ref-work__empty-action" href={`mailto:${profile.email}`}>Contact</a>
+            <a class="ref-work__empty-action" href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} about working together`}>Contact</a>
           </nav>
         </div>
       )}
@@ -392,7 +392,7 @@ const jsonLd = {
           </>
         )}
         {' · '}
-        <a href={`mailto:${profile.email}`}>Contact</a>
+        <a href={`mailto:${profile.email}`} aria-label={`Email ${profile.name} from the footer`}>Contact</a>
       </p>
     </footer>
   </div>
