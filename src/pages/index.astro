@@ -4,32 +4,64 @@ import { profile, projects } from '../lib/content';
 import { withBase } from '../lib/paths';
 import '../styles/reference.css';
 
-const title = `${profile.name} — ${profile.headline}`;
+// SEO copy matched to the reference homepage positioning; verified work only.
+const title = `${profile.name} | Robotics, Control & Embedded Systems`;
+const description =
+  'Taha Mohammed, mechatronics engineer in Cairo, Egypt: robotics, control, and embedded systems. Projects include FareShare, Delta X, and Prime Shorts.';
 const year = new Date().getFullYear();
 
+// Free-time scene: Taha's personal photos drop in via profile.freeTimePhotos;
+// until then the scene drifts existing project covers (designed fallback).
+const freeTimeSlots = [
+  { depth: 0.45, tilt: -4, x: -30, y: -22 },
+  { depth: 0.8, tilt: 3, x: 26, y: -26 },
+  { depth: 1, tilt: -2, x: -24, y: 24 },
+  { depth: 0.6, tilt: 5, x: 30, y: 20 },
+  { depth: 0.35, tilt: -5, x: 2, y: -32 },
+] as const;
+const freeTimePhotos = (
+  profile.freeTimePhotos && profile.freeTimePhotos.length > 0
+    ? profile.freeTimePhotos
+    : projects.map((project) => project.cover)
+).slice(0, freeTimeSlots.length);
+
+const siteUrl = new URL(withBase('/'), Astro.site ?? Astro.url).href;
+const [locality, country] = profile.location.split(',').map((part) => part.trim());
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: profile.name,
   jobTitle: 'Mechatronics Engineer',
-  description: profile.headline,
+  description,
+  url: siteUrl,
+  image: new URL(withBase('/og-home.png'), Astro.site ?? Astro.url).href,
   email: `mailto:${profile.email}`,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: profile.location,
+    addressLocality: locality,
+    ...(country ? { addressCountry: country } : {}),
   },
+  knowsAbout: profile.categories,
   sameAs: Object.values(profile.socials ?? {}).filter(Boolean),
 };
 ---
 
-<BaseLayout title={title} description={profile.shortBio} jsonLd={jsonLd} bare>
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={withBase('/og-home.png')}
+  ogImageAlt="Taha Mohammed — Mechatronics engineer. Robotics, control, embedded."
+  themeColor="#000000"
+  jsonLd={jsonLd}
+  bare
+>
   <div class="ref-home">
     <nav class="ref-nav" aria-label="Primary">
       <a class="ref-nav__mark" href={withBase('/')} aria-label="Taha Mohammed — home">TM</a>
       <span class="ref-nav__rule" aria-hidden="true"></span>
       <div class="ref-nav__links">
         <a href="#work">Work</a>
-        <a href={withBase('/about')}>Resume</a>
+        <a href={withBase('/resume')}>Resume</a>
         <a href={`mailto:${profile.email}`}>Contact</a>
       </div>
     </nav>
@@ -55,32 +87,220 @@ const jsonLd = {
           <h2 class="ref-scene__statement">Precision is my default setting.</h2>
         </article>
 
-        <!-- TODO scene: easing — scrub a mass-and-spring typographic study with weighty, physics-based movement. -->
         <article class="ref-scene" data-scene="easing">
-          <h2 class="ref-scene__statement">Motion should feel like mass, not magic.</h2>
+          <div class="ref-easing" aria-hidden="true">
+            <div class="ref-easing__track">
+              <span class="ref-easing__rail"></span>
+              <span class="ref-easing__ghost" style="--x:0.0000"></span>
+              <span class="ref-easing__ghost" style="--x:0.0010"></span>
+              <span class="ref-easing__ghost" style="--x:0.0078"></span>
+              <span class="ref-easing__ghost" style="--x:0.0264"></span>
+              <span class="ref-easing__ghost" style="--x:0.0625"></span>
+              <span class="ref-easing__ghost" style="--x:0.1221"></span>
+              <span class="ref-easing__ghost" style="--x:0.2109"></span>
+              <span class="ref-easing__ghost" style="--x:0.3350"></span>
+              <span class="ref-easing__ghost" style="--x:0.5000"></span>
+              <span class="ref-easing__ghost" style="--x:0.6650"></span>
+              <span class="ref-easing__ghost" style="--x:0.7891"></span>
+              <span class="ref-easing__ghost" style="--x:0.8779"></span>
+              <span class="ref-easing__ghost" style="--x:0.9375"></span>
+              <span class="ref-easing__ghost" style="--x:0.9736"></span>
+              <span class="ref-easing__ghost" style="--x:0.9922"></span>
+              <span class="ref-easing__ghost" style="--x:0.9990"></span>
+              <span class="ref-easing__ghost" style="--x:1.0000"></span>
+              <span class="ref-easing__circle"></span>
+              <span class="ref-easing__tick ref-easing__tick--start"></span>
+              <span class="ref-easing__tick ref-easing__tick--end"></span>
+              <span class="ref-easing__label ref-easing__label--start">0</span>
+              <span class="ref-easing__label ref-easing__label--center">ease-in-out</span>
+              <span class="ref-easing__label ref-easing__label--end">1</span>
+            </div>
+          </div>
+          <h2 class="ref-scene__statement ref-easing__statement" aria-label="Motion should feel like mass, not magic.">
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">Motion</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">should</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">feel</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">like</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">mass,</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">not</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+            <span class="ref-word" aria-hidden="true"><span class="ref-word__text">magic.</span><span class="ref-word__block"></span><span class="ref-word__edge"></span></span>
+          </h2>
         </article>
 
-        <!-- TODO scene: interactive — add pointer-driven mechanisms and tactile responses that invite testing. -->
         <article class="ref-scene" data-scene="interactive">
-          <h2 class="ref-scene__statement">Built to be touched, tested, trusted.</h2>
+          <div class="ref-interactive" aria-hidden="true">
+            <div class="ref-select-frame">
+              <span class="ref-select-frame__guide ref-select-frame__guide--h"></span>
+              <span class="ref-select-frame__guide ref-select-frame__guide--v"></span>
+        
+              <svg class="ref-balloons" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false">
+                <g class="ref-balloon" data-depth="0.35" data-drift="8">
+                  <ellipse cx="110" cy="385" rx="46" ry="60" />
+                  <path d="M110 445 L101 458 L119 458 Z" />
+                  <path d="M110 458 C91 493 128 522 108 557 C91 587 121 618 105 660" />
+                </g>
+                <g class="ref-balloon" data-depth="0.5" data-drift="12">
+                  <ellipse cx="315" cy="205" rx="55" ry="72" />
+                  <path d="M315 277 L305 291 L325 291 Z" />
+                  <path d="M315 291 C289 333 342 365 313 410 C288 449 335 487 309 541" />
+                </g>
+                <g class="ref-balloon" data-depth="0.7" data-drift="18">
+                  <ellipse cx="528" cy="438" rx="43" ry="58" />
+                  <path d="M528 496 L519 509 L537 509 Z" />
+                  <path d="M528 509 C506 539 547 564 525 597 C507 624 541 650 526 686" />
+                </g>
+                <g class="ref-balloon" data-depth="0.85" data-drift="24">
+                  <ellipse cx="738" cy="172" rx="61" ry="79" />
+                  <path d="M738 251 L727 266 L749 266 Z" />
+                  <path d="M738 266 C709 309 768 345 736 391 C709 430 758 464 734 517" />
+                </g>
+                <g class="ref-balloon" data-depth="1" data-drift="30">
+                  <ellipse cx="1065" cy="375" rx="52" ry="69" />
+                  <path d="M1065 444 L1055 458 L1075 458 Z" />
+                  <path d="M1065 458 C1037 496 1092 530 1062 572 C1038 607 1082 639 1064 686" />
+                </g>
+                <g class="ref-balloon" data-depth="0.45" data-drift="10">
+                  <ellipse cx="1005" cy="108" rx="35" ry="47" />
+                  <path d="M1005 155 L997 167 L1013 167 Z" />
+                  <path d="M1005 167 C986 200 1023 225 1003 257 C987 284 1017 308 1004 341" />
+                </g>
+                <g class="ref-balloon" data-depth="0.6" data-drift="16">
+                  <ellipse cx="82" cy="128" rx="37" ry="50" />
+                  <path d="M82 178 L73 191 L91 191 Z" />
+                  <path d="M82 191 C61 228 103 254 79 292 C61 322 96 350 80 390" />
+                </g>
+                <g class="ref-balloon" data-depth="0.8" data-drift="22">
+                  <ellipse cx="560" cy="92" rx="34" ry="46" />
+                  <path d="M560 138 L551 150 L569 150 Z" />
+                  <path d="M560 150 C539 184 579 210 557 244 C539 272 574 299 558 334" />
+                </g>
+                <g class="ref-balloon" data-depth="0.9" data-drift="26">
+                  <ellipse cx="914" cy="512" rx="40" ry="55" />
+                  <path d="M914 567 L905 580 L923 580 Z" />
+                  <path d="M914 580 C894 607 932 630 912 657 C901 672 907 684 914 695" />
+                </g>
+              </svg>
+        
+              <span class="ref-select-frame__handle ref-select-frame__handle--tl"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--tr"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--bl"></span>
+              <span class="ref-select-frame__handle ref-select-frame__handle--br"></span>
+        
+              <span class="ref-select-frame__move">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ff5a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                  <path d="M12 3v18M3 12h18" />
+                  <path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        
+          <h2 class="ref-scene__statement ref-interactive__statement">Built to be touched, tested, trusted.</h2>
         </article>
 
-        <!-- TODO scene: accessible — demonstrate keyboard, contrast, and assistive-technology-friendly states. -->
         <article class="ref-scene" data-scene="accessible">
-          <h2 class="ref-scene__statement">Good engineering includes everyone.</h2>
+          <div class="ref-a11y" aria-hidden="true">
+            <svg class="ref-a11y__icon ref-a11y__icon--hand" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M67 178 L65 137 C64 127 60 119 53 112 L39 98 C33 92 34 83 40 79 C46 75 53 77 58 82 L75 99 L75 67 C75 58 82 52 91 52 C100 52 107 58 107 67 L107 96 L114 88 C120 82 130 83 135 90 C138 94 138 99 136 104 C142 99 151 100 156 106 C160 111 160 117 157 122 C164 119 172 123 174 130 C176 136 173 142 169 148 L157 164 C153 170 151 175 151 178" />
+              <path class="ref-a11y__path" d="M107 113 C119 108 132 113 138 124" />
+              <path class="ref-a11y__path" d="M69 44 C80 31 101 31 113 44" />
+              <path class="ref-a11y__path" d="M55 35 C72 12 110 12 127 35" />
+            </svg>
+            <svg class="ref-a11y__icon ref-a11y__icon--eye" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M20 100 C43 66 70 48 100 48 C130 48 157 66 180 100 C157 134 130 152 100 152 C70 152 43 134 20 100 Z" />
+              <circle class="ref-a11y__path" cx="100" cy="100" r="32" />
+              <circle class="ref-a11y__path" cx="100" cy="100" r="13" />
+            </svg>
+            <svg class="ref-a11y__icon ref-a11y__icon--ear" viewBox="0 0 200 200" focusable="false">
+              <path class="ref-a11y__path" d="M102 169 C91 169 85 161 87 150 C89 139 85 132 75 124 C59 111 51 94 52 73 C53 43 76 22 105 22 C135 22 158 44 158 73 C158 92 149 104 137 115 C128 123 125 132 127 143 C130 158 120 169 102 169 Z" />
+              <path class="ref-a11y__path" d="M82 85 C80 68 91 55 107 55 C124 55 136 66 136 81 C136 94 128 101 119 108 C110 115 108 123 111 132 C114 141 109 148 101 148 C94 148 90 143 91 136 M91 102 C96 96 104 94 111 98" />
+            </svg>
+          </div>
+          <h2 class="ref-scene__statement ref-a11y__statement">Good engineering includes everyone.</h2>
         </article>
 
-        <!-- TODO scene: dimensions — transition from a 2D sketch through circuitry to a 3D mechanical assembly. -->
         <article class="ref-scene" data-scene="dimensions">
-          <h2 class="ref-scene__statement">From sketch to silicon to steel.</h2>
+          <div class="ref-dim" aria-hidden="true">
+            {['top', 'bottom'].map((band) => (
+              <>
+                <div class={`ref-dim__band ref-dim__band--${band}`}>
+                  {Array.from({ length: 7 }).map(() => (
+                    <svg class="ref-dim__cell" viewBox="0 0 100 100" focusable="false">
+                      <g class="ref-dim__shape ref-dim__shape--square">
+                        <rect x="22" y="22" width="56" height="56" />
+                      </g>
+                      <g class="ref-dim__shape ref-dim__shape--cube">
+                        <rect x="16" y="16" width="48" height="48" />
+                        <rect x="36" y="36" width="48" height="48" />
+                        <line x1="16" y1="16" x2="36" y2="36" />
+                        <line x1="64" y1="16" x2="84" y2="36" />
+                        <line x1="64" y1="64" x2="84" y2="84" />
+                        <line x1="16" y1="64" x2="36" y2="84" />
+                      </g>
+                      <g class="ref-dim__shape ref-dim__shape--tesseract">
+                        <rect x="16" y="16" width="48" height="48" />
+                        <rect x="36" y="36" width="48" height="48" />
+                        <rect x="34.7" y="34.7" width="21.6" height="21.6" />
+                        <rect x="43.7" y="43.7" width="21.6" height="21.6" />
+                        <line x1="16" y1="16" x2="36" y2="36" />
+                        <line x1="64" y1="16" x2="84" y2="36" />
+                        <line x1="64" y1="64" x2="84" y2="84" />
+                        <line x1="16" y1="64" x2="36" y2="84" />
+                        <line x1="34.7" y1="34.7" x2="43.7" y2="43.7" />
+                        <line x1="56.3" y1="34.7" x2="65.3" y2="43.7" />
+                        <line x1="56.3" y1="56.3" x2="65.3" y2="65.3" />
+                        <line x1="34.7" y1="56.3" x2="43.7" y2="65.3" />
+                        <line x1="16" y1="16" x2="34.7" y2="34.7" />
+                        <line x1="64" y1="16" x2="56.3" y2="34.7" />
+                        <line x1="64" y1="64" x2="56.3" y2="56.3" />
+                        <line x1="16" y1="64" x2="34.7" y2="56.3" />
+                        <line x1="36" y1="36" x2="43.7" y2="43.7" />
+                        <line x1="84" y1="36" x2="65.3" y2="43.7" />
+                        <line x1="84" y1="84" x2="65.3" y2="65.3" />
+                        <line x1="36" y1="84" x2="43.7" y2="65.3" />
+                      </g>
+                    </svg>
+                  ))}
+                </div>
+                {band === 'top' && (
+                  <div class="ref-dim__word">
+                    <span class="ref-dim__word-item" data-dim="2D">2D</span>
+                    <span class="ref-dim__word-item" data-dim="3D">3D</span>
+                    <span class="ref-dim__word-item" data-dim="4D">4D</span>
+                    <div class="ref-dim__caption">
+                      <span class="ref-dim__caption-item" data-dim="2D">sketch</span>
+                      <span class="ref-dim__caption-item" data-dim="3D">CAD</span>
+                      <span class="ref-dim__caption-item" data-dim="4D">motion</span>
+                    </div>
+                  </div>
+                )}
+              </>
+            ))}
+          </div>
+          <h2 class="ref-scene__statement ref-dim__statement">From sketch to silicon to steel.</h2>
         </article>
 
-        <!-- TODO scene: free-time — reveal a playful bench of personal experiments and interactive prototypes. -->
         <article class="ref-scene" data-scene="free-time">
+          <div class="ref-freetime" aria-hidden="true">
+            {freeTimePhotos.map((photo, index) => {
+              const slot = freeTimeSlots[index] ?? freeTimeSlots[0];
+              return (
+                <figure
+                  class="ref-freetime__card"
+                  data-depth={slot.depth}
+                  data-tilt={slot.tilt}
+                  data-x={slot.x}
+                  data-y={slot.y}
+                  style={`left:${50 + slot.x}%;top:${50 + slot.y}%;transform:translate(-50%,-50%) rotate(${slot.tilt}deg)`}
+                >
+                  <img src={withBase(photo)} alt="" loading="lazy" decoding="async" />
+                </figure>
+              );
+            })}
+          </div>
           <h2 class="ref-scene__statement">Off the bench, I still build.</h2>
         </article>
 
-        <!-- TODO scene: photo-word — fill the giant letterforms with a scroll-masked portrait sequence. -->
         <article class="ref-scene" data-scene="photo-word">
           <h2 class="ref-scene__statement ref-scene__statement--photo">
             <span class="ref-scene__giant">TAHA</span>
@@ -90,20 +310,24 @@ const jsonLd = {
 
         <article class="ref-scene" data-scene="finale">
           <h2 class="ref-scene__statement">Let's build something real.</h2>
-          <a class="ref-finale__button" href={`mailto:${profile.email}`}>Get in touch</a>
+          <div class="ref-finale__cta">
+            <span class="ref-finale__cta-ghost" aria-hidden="true"></span>
+            <a class="ref-finale__button" href={`mailto:${profile.email}`}>Contact me</a>
+          </div>
         </article>
       </div>
     </section>
 
     <section id="work" class="ref-work">
-      <h2 class="ref-work__title">Selected work</h2>
+      <h2 class="ref-work__title" tabindex="-1">Selected work</h2>
       {projects.length > 0 ? (
         <div class="ref-work__cards">
           {projects.map((project) => (
             <a class="ref-card" href={withBase('/projects/' + project.id)}>
+              {/* alt="" — the card link text already names the project. */}
               <img
                 src={withBase(project.cover)}
-                alt={project.title}
+                alt=""
                 loading="lazy"
                 decoding="async"
               />
@@ -135,6 +359,7 @@ const jsonLd = {
 </BaseLayout>
 
 <script>
-  import '../scripts/reference-engine';
-  import '../scripts/scenes/pixel-lens';
+  // Deferred: boot lazy-loads the engine+scenes bundle at idle / first
+  // intent, and never for reduced-motion visitors (static layout).
+  import '../scripts/reference-boot';
 </script>

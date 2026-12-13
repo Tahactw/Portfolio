@@ -66,16 +66,46 @@
     "published": false
   },
   {
+    "id": "delta-x",
+    "title": "Delta X — Delta Robot",
+    "tagline": "A parallel-kinematics delta robot, built as my graduation project.",
+    "summary": "Delta X is my graduation project: a delta robot whose three base-mounted actuators drive a single moving platform through parallel linkages. Full design, control and results write-up in progress.",
+    "body": "## Overview\n\nDelta X is my graduation project: a delta robot — a parallel-kinematics machine where three actuated arms drive one moving platform.\n\n[TODO: team size and my exact role]\n\n## Why a delta architecture\n\nIn a delta robot, the motors sit on a fixed base and reach the moving platform through lightweight parallel linkages. Because the heavy actuation stays stationary, the moving mass is small, which is why this architecture is associated with fast, precise pick-and-place motion. The trade-off is a workspace shaped by the linkage geometry rather than by independent axis travel, so the mechanical design and the kinematics have to be solved together.\n\n[TODO: confirmed rationale for choosing a delta architecture for this project]\n\n## Design\n\n[TODO: workspace dimensions and payload]\n\n[TODO: motors — type, model, drive electronics]\n\n[TODO: linkages, joints, materials and fabrication]\n\n[TODO: CAD tool and design process]\n\n## Control\n\nDelta-robot control rests on the kinematics: given a target platform position, inverse kinematics produces the three actuator angles; forward kinematics recovers the platform position from measured angles. Everything else — trajectory generation, homing, limits — builds on that mapping.\n\n[TODO: controller hardware and firmware/software stack]\n\n[TODO: kinematics implementation and trajectory approach]\n\n[TODO: homing, calibration and safety limits]\n\n## Status\n\n[TODO: timeline and current status]\n\n[TODO: measured results — speed, repeatability, payload]\n\n[TODO: photos, video and CAD renders]",
+    "role": "[TODO: role]",
+    "startDate": "2026-01-01",
+    "status": "in-progress",
+    "category": "Robotics",
+    "tags": [
+      "robotics",
+      "parallel-kinematics",
+      "graduation-project"
+    ],
+    "stack": [],
+    "cover": "/media/projects/delta-x-cover.webp",
+    "gallery": [],
+    "models": [],
+    "videos": [],
+    "links": [],
+    "metrics": [],
+    "highlights": [],
+    "featured": true,
+    "confidential": false,
+    "order": 1,
+    "published": false
+  },
+  {
     "id": "ball-beam",
     "title": "Ball & Beam",
-    "tagline": "Control",
-    "summary": "dsa",
-    "body": "dsafdas",
+    "tagline": "Balancing a ball on an actuated beam — a feedback-control project.",
+    "summary": "A ball-and-beam control project: sensing the ball's position along the beam and closing the loop on beam angle to hold or move it to a target. Full hardware and tuning write-up in progress.",
+    "body": "## Overview\n\nBall & Beam is a control project built around the classic ball-and-beam system: a ball free to roll along a beam whose angle can be actuated.\n\n[TODO: confirm my role — existing entry lists Lead, team of 2]\n\n## The control problem\n\nThe ball-and-beam is a textbook unstable system. The ball's position is driven indirectly — the controller commands beam angle, angle produces acceleration along the beam, and acceleration integrates twice into position. Small angle errors compound quickly, so holding or moving the ball to a target position demands continuous feedback and careful tuning rather than a fixed command.\n\n## Approach\n\n[TODO: controller type and where it runs]\n\n[TODO: position sensing — sensor type and measured variable]\n\n[TODO: actuator — motor/servo and linkage]\n\n[TODO: control law and tuning method]\n\n[TODO: modelling/simulation done before or alongside the build]\n\n## Status\n\n[TODO: dates and current status]\n\n[TODO: measured results — settling behaviour, disturbance response]\n\n[TODO: photos and video of the rig]",
     "role": "Lead",
     "startDate": "2026-07-30",
     "status": "completed",
     "category": "Robotics",
     "tags": [
+      "control",
+      "feedback",
       "embedded"
     ],
     "stack": [],
@@ -91,7 +121,7 @@
     "highlights": [],
     "featured": false,
     "confidential": false,
-    "order": 1,
+    "order": 2,
     "published": false,
     "teamSize": 2
   },
@@ -164,7 +194,7 @@
     ],
     "featured": true,
     "confidential": false,
-    "order": 2,
+    "order": 3,
     "published": false,
     "sample": true
   },
@@ -231,7 +261,7 @@
     ],
     "featured": true,
     "confidential": false,
-    "order": 3,
+    "order": 4,
     "published": false,
     "sample": true
   },
@@ -293,7 +323,7 @@
     ],
     "featured": true,
     "confidential": false,
-    "order": 4,
+    "order": 5,
     "published": false,
     "sample": true
   }

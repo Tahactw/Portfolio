@@ -117,6 +117,12 @@ export function initReferenceEngine(): () => void {
     lenis.scrollTo('#work', {
       duration: 1.2,
       offset: 0,
+      // Move keyboard/screen-reader focus with the visual scroll.
+      onComplete: (): void => {
+        document
+          .querySelector<HTMLElement>('.ref-work__title')
+          ?.focus({ preventScroll: true });
+      },
     });
   };
 

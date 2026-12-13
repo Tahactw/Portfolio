@@ -1,0 +1,62 @@
+---
+/* Reference-language shell for the remaining public pages: TM monogram nav,
+   hairline, Work/Resume/Contact, tiny footer — same shell the homepage and
+   project detail pages carry inline, extracted here so about/contact/
+   certificates/projects/404 share one copy. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+import '../styles/pages.css';
+
+interface Props {
+  title: string;
+  description: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+  /** Which nav link is the current page, for aria-current. */
+  current?: 'resume' | 'work';
+  /** 760px document column instead of the 1360px container. */
+  narrow?: boolean;
+}
+const { title, description, jsonLd, noindex = false, current, narrow = false } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  themeColor="#f7f7f7"
+  jsonLd={jsonLd}
+  noindex={noindex}
+  bare
+>
+  <div class="ref-page">
+    <nav class="ref-page__nav" aria-label="Primary">
+      <a class="ref-page__mark" href={withBase('/')} aria-label={`${profile.name} — home`}>TM</a>
+      <span class="ref-page__rule" aria-hidden="true"></span>
+      <div class="ref-page__links">
+        <a href={`${withBase('/')}#work`} aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+        <a href={withBase('/resume')} aria-current={current === 'resume' ? 'page' : undefined}>Resume</a>
+        <a href={`mailto:${profile.email}`}>Contact</a>
+      </div>
+    </nav>
+
+    <div class:list={['ref-page__main', narrow && 'ref-page__main--narrow']}>
+      <slot />
+    </div>
+
+    <footer class="ref-page__footer">
+      <p>
+        © {year} {profile.name} · {profile.location}
+        {profile.socials.github && (
+          <>
+            {' · '}
+            <a href={profile.socials.github} target="_blank" rel="me noreferrer">GitHub</a>
+          </>
+        )}
+        {' · '}
+        <a href={`mailto:${profile.email}`}>Contact</a>
+      </p>
+    </footer>
+  </div>
+</BaseLayout>
