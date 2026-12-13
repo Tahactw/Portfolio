@@ -135,7 +135,7 @@ const jsonLd = {
               <span class="ref-select-frame__guide ref-select-frame__guide--h"></span>
               <span class="ref-select-frame__guide ref-select-frame__guide--v"></span>
         
-              <svg class="ref-balloons" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false">
+              <svg class="ref-balloons" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true">
                 <g class="ref-balloon" data-depth="0.35" data-drift="8">
                   <ellipse cx="110" cy="385" rx="46" ry="60" />
                   <path d="M110 445 L101 458 L119 458 Z" />
@@ -189,7 +189,7 @@ const jsonLd = {
               <span class="ref-select-frame__handle ref-select-frame__handle--br"></span>
         
               <span class="ref-select-frame__move">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#ff5a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#ff5a4e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">
                   <path d="M12 3v18M3 12h18" />
                   <path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
                 </svg>
@@ -202,18 +202,18 @@ const jsonLd = {
 
         <article class="ref-scene" data-scene="accessible">
           <div class="ref-a11y" aria-hidden="true">
-            <svg class="ref-a11y__icon ref-a11y__icon--hand" viewBox="0 0 200 200" focusable="false">
+            <svg class="ref-a11y__icon ref-a11y__icon--hand" viewBox="0 0 200 200" focusable="false" aria-hidden="true">
               <path class="ref-a11y__path" d="M67 178 L65 137 C64 127 60 119 53 112 L39 98 C33 92 34 83 40 79 C46 75 53 77 58 82 L75 99 L75 67 C75 58 82 52 91 52 C100 52 107 58 107 67 L107 96 L114 88 C120 82 130 83 135 90 C138 94 138 99 136 104 C142 99 151 100 156 106 C160 111 160 117 157 122 C164 119 172 123 174 130 C176 136 173 142 169 148 L157 164 C153 170 151 175 151 178" />
               <path class="ref-a11y__path" d="M107 113 C119 108 132 113 138 124" />
               <path class="ref-a11y__path" d="M69 44 C80 31 101 31 113 44" />
               <path class="ref-a11y__path" d="M55 35 C72 12 110 12 127 35" />
             </svg>
-            <svg class="ref-a11y__icon ref-a11y__icon--eye" viewBox="0 0 200 200" focusable="false">
+            <svg class="ref-a11y__icon ref-a11y__icon--eye" viewBox="0 0 200 200" focusable="false" aria-hidden="true">
               <path class="ref-a11y__path" d="M20 100 C43 66 70 48 100 48 C130 48 157 66 180 100 C157 134 130 152 100 152 C70 152 43 134 20 100 Z" />
               <circle class="ref-a11y__path" cx="100" cy="100" r="32" />
               <circle class="ref-a11y__path" cx="100" cy="100" r="13" />
             </svg>
-            <svg class="ref-a11y__icon ref-a11y__icon--ear" viewBox="0 0 200 200" focusable="false">
+            <svg class="ref-a11y__icon ref-a11y__icon--ear" viewBox="0 0 200 200" focusable="false" aria-hidden="true">
               <path class="ref-a11y__path" d="M102 169 C91 169 85 161 87 150 C89 139 85 132 75 124 C59 111 51 94 52 73 C53 43 76 22 105 22 C135 22 158 44 158 73 C158 92 149 104 137 115 C128 123 125 132 127 143 C130 158 120 169 102 169 Z" />
               <path class="ref-a11y__path" d="M82 85 C80 68 91 55 107 55 C124 55 136 66 136 81 C136 94 128 101 119 108 C110 115 108 123 111 132 C114 141 109 148 101 148 C94 148 90 143 91 136 M91 102 C96 96 104 94 111 98" />
             </svg>
@@ -227,7 +227,7 @@ const jsonLd = {
               <>
                 <div class={`ref-dim__band ref-dim__band--${band}`}>
                   {Array.from({ length: 7 }).map(() => (
-                    <svg class="ref-dim__cell" viewBox="0 0 100 100" focusable="false">
+                    <svg class="ref-dim__cell" viewBox="0 0 100 100" focusable="false" aria-hidden="true">
                       <g class="ref-dim__shape ref-dim__shape--square">
                         <rect x="22" y="22" width="56" height="56" />
                       </g>
