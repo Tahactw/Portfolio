@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile, projects } from '../lib/content';
 import { formatDate, withBase } from '../lib/paths';
+import { responsiveSrcSet, HOME_WORK_SIZES, FREETIME_SIZES } from '../lib/responsive';
 import '../styles/reference.css';
 
 // SEO copy matched to the reference homepage positioning; verified work only.
@@ -296,7 +297,16 @@ const jsonLd = {
                   data-y={slot.y}
                   style={`left:${50 + slot.x}%;top:${50 + slot.y}%;transform:translate(-50%,-50%) rotate(${slot.tilt}deg)`}
                 >
-                  <img src={withBase(photo)} alt="" loading="lazy" decoding="async" />
+                  <img
+                    src={withBase(photo)}
+                    srcset={responsiveSrcSet(photo)}
+                    sizes={FREETIME_SIZES}
+                    alt=""
+                    width="1200"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </figure>
               );
             })}
@@ -334,7 +344,11 @@ const jsonLd = {
                 {/* alt="" — the card link text already names the project. */}
                 <img
                   src={withBase(project.cover)}
+                  srcset={responsiveSrcSet(project.cover)}
+                  sizes={HOME_WORK_SIZES}
                   alt=""
+                  width="1600"
+                  height="1000"
                   loading="lazy"
                   decoding="async"
                 />

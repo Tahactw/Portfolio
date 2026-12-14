@@ -36,3 +36,10 @@ export const GALLERY_SIZES =
 export const PORTRAIT_SIZES =
   '(min-width: 1232px) 336px, (min-width: 1024px) calc((100vw - 9rem) / 3), ' +
   'calc(100vw - 2.5rem)';
+
+/** Homepage work cards: single column, max 760px, 28px card padding. */
+export const HOME_WORK_SIZES = '(min-width: 816px) 704px, calc(100vw - 3.5rem)';
+
+/** Homepage free-time cards: clamp(220px, 30vw, 480px); 62vw on small screens. */
+export const FREETIME_SIZES =
+  '(min-width: 1600px) 480px, (min-width: 768px) 30vw, (min-width: 485px) 300px, 62vw';
