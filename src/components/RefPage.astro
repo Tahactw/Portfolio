@@ -16,7 +16,7 @@ interface Props {
   jsonLd?: JsonLd | JsonLd[];
   noindex?: boolean;
   /** Which nav link is the current page, for aria-current. */
-  current?: 'resume' | 'work';
+  current?: 'resume' | 'work' | 'contact';
   /** 760px document column instead of the 1360px container. */
   narrow?: boolean;
 }
@@ -41,7 +41,7 @@ const year = new Date().getFullYear();
       <ul class="ref-page__links">
         <li><a href={`${withBase('/')}#work`} aria-current={current === 'work' ? 'location' : undefined}>Work</a></li>
         <li><a href={withBase('/resume')} aria-current={current === 'resume' ? 'page' : undefined}>Resume</a></li>
-        <li><a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (main navigation)`}>Contact</a></li>
+        <li><a href={withBase('/contact')} aria-current={current === 'contact' ? 'page' : undefined}>Contact</a></li>
       </ul>
     </nav>
     </header>
