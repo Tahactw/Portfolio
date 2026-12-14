@@ -61,6 +61,27 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     if (endpoint && !/^https?:\/\//.test(endpoint)) {
       errs['formspreeEndpoint'] = 'The Formspree address must start with https://';
     }
+    const categoryValue = value['categories'];
+    if (Array.isArray(categoryValue)) {
+      const names = categoryValue.map((c) => (typeof c === 'string' ? c : ''));
+      if (names.some((c) => !c.trim())) {
+        errs['categories'] = 'Remove blank categories — every category needs a name.';
+      } else if (new Set(names).size !== names.length) {
+        errs['categories'] = 'Remove duplicate categories — each category name must be unique.';
+      }
+    }
+    const socials = (value['socials'] as Record<string, unknown> | undefined) ?? {};
+    for (const k of ['github', 'linkedin', 'x'] as const) {
+      const link = socials[k];
+      if (
+        link !== undefined &&
+        link !== null &&
+        link !== '' &&
+        (typeof link !== 'string' || !/^https:\/\//.test(link))
+      ) {
+        errs[`socials.${k}`] = 'Enter the full address, starting with https://, or leave it empty.';
+      }
+    }
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       toast({ kind: 'error', text: 'Not saved yet — a few fields need attention below.' });
@@ -137,6 +158,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
           <legend className="mono text-[0.8rem] text-text mb-2">Social links</legend>
           {(['github', 'linkedin', 'x'] as const).map((k) => {
             const socials = (value['socials'] as Record<string, string>) ?? {};
+            const error = errors[`socials.${k}`];
             return (
               <div key={k} className="mb-3">
                 <label htmlFor={`social-${k}`} className="mono text-[0.72rem] text-muted block mb-1.5 uppercase">
@@ -159,7 +181,14 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
                     })
                   }
                   className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[1rem]"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? `social-${k}-err` : undefined}
                 />
+                {error && (
+                  <p id={`social-${k}-err`} className="text-[0.85rem] text-accent-text mt-1.5">
+                    {error}
+                  </p>
+                )}
               </div>
             );
           })}

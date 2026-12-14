@@ -99,16 +99,24 @@ export default function ItemEditor({
   }, [value, baseline, draftKey]);
 
   /* ------------------------------------------------------ field logic */
+  const currentCategory =
+    typeof value?.['category'] === 'string' ? String(value?.['category']) : '';
+
   const specWithOptions = useMemo(() => {
+    const categoryOptions = categories.map((c) => ({ value: c, label: c }));
+    if (currentCategory && !categories.includes(currentCategory)) {
+      categoryOptions.push({
+        value: currentCategory,
+        label: `${currentCategory} (removed from profile categories)`,
+      });
+    }
     return {
       ...spec,
       fields: spec.fields.map((f) =>
-        f.key === 'category'
-          ? { ...f, options: categories.map((c) => ({ value: c, label: c })) }
-          : f,
+        f.key === 'category' ? { ...f, options: categoryOptions } : f,
       ),
     };
-  }, [spec, categories]);
+  }, [spec, categories, currentCategory]);
 
   const suggestions = useMemo(() => {
     const pools: Record<string, string[]> = {};
@@ -172,6 +180,7 @@ export default function ItemEditor({
 
     const title = String(candidate[spec.titleKey] ?? candidate['id']);
     // editing strips the sample flag: it is your item now
+    candidate = { ...candidate };
     delete candidate['sample'];
     let nextItems: Item[];
     if (itemId) {
@@ -461,4 +470,3 @@ export default function ItemEditor({
     </div>
   );
 }
-

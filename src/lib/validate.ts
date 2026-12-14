@@ -113,6 +113,14 @@ export function validateProjects(data: unknown): Project[] {
     str(o, 'summary', where);
     str(o, 'body', where);
     str(o, 'role', where);
+    const teamSize = o['teamSize'];
+    if (
+      teamSize !== undefined &&
+      teamSize !== null &&
+      (typeof teamSize !== 'number' || !Number.isFinite(teamSize) || teamSize <= 0)
+    ) {
+      fail(where, '"teamSize" must be a finite positive number');
+    }
     date(o, 'startDate', where);
     date(o, 'endDate', where, false);
     dateOrder(o, where);
@@ -146,6 +154,9 @@ export function validateProjects(data: unknown): Project[] {
       str(l, 'label', `${where} › link`);
       const url = str(l, 'url', `${where} › link`);
       if (!/^https?:\/\//.test(url)) fail(where, `link "${url}" must start with http:// or https://`);
+      const kind = str(l, 'kind', `${where} › link`);
+      if (!['repo', 'demo', 'paper', 'other'].includes(kind))
+        fail(where, 'link kind must be repo, demo, paper or other');
     }
     for (const m of o['metrics'] as Record<string, unknown>[]) {
       str(m, 'label', `${where} › metric`);
@@ -165,6 +176,17 @@ export function validateCertificates(data: unknown): Certificate[] {
     str(o, 'issuer', where);
     date(o, 'issueDate', where);
     date(o, 'expiryDate', where, false);
+    const issueDate = o['issueDate'];
+    const expiryDate = o['expiryDate'];
+    if (
+      typeof issueDate === 'string' &&
+      typeof expiryDate === 'string' &&
+      expiryDate !== '' &&
+      expiryDate < issueDate
+    ) {
+      fail(where, `expiry date (${expiryDate}) is before issue date (${issueDate})`);
+    }
+    str(o, 'credentialId', where, false);
     str(o, 'image', where);
     strArr(o, 'skills', where);
     bool(o, 'featured', where);
@@ -181,6 +203,7 @@ export function validateExperience(data: unknown): ExperienceItem[] {
     slug(o, where);
     str(o, 'role', where);
     str(o, 'organisation', where);
+    str(o, 'location', where, false);
     date(o, 'startDate', where);
     date(o, 'endDate', where, false);
     dateOrder(o, where);
@@ -199,9 +222,11 @@ export function validateEducation(data: unknown): EducationItem[] {
     slug(o, where);
     str(o, 'qualification', where);
     str(o, 'institution', where);
+    str(o, 'location', where, false);
     date(o, 'startDate', where);
     date(o, 'endDate', where, false);
     dateOrder(o, where);
+    str(o, 'description', where, false);
     strArr(o, 'coursework', where);
     bool(o, 'published', where);
   }
@@ -230,6 +255,10 @@ export function validateTestimonials(data: unknown): Testimonial[] {
     str(o, 'quote', where);
     str(o, 'author', where);
     str(o, 'title', where);
+    str(o, 'organisation', where, false);
+    const link = str(o, 'link', where, false);
+    if (link && !/^https?:\/\//.test(link))
+      fail(where, `link "${link}" must start with http:// or https://`);
     bool(o, 'published', where);
   }
   uniqueIds(items as unknown as { id: string }[], 'testimonials.json');
@@ -245,9 +274,29 @@ export function validateProfile(data: unknown): Profile {
   str(data, 'availability', where);
   str(data, 'shortBio', where);
   str(data, 'longBio', where);
+  str(data, 'photo', where, false);
+  str(data, 'resumeFile', where, false);
+  str(data, 'formspreeEndpoint', where, false);
+  const freeTimePhotos = data['freeTimePhotos'];
+  if (
+    freeTimePhotos !== undefined &&
+    (!Array.isArray(freeTimePhotos) || freeTimePhotos.some((p) => typeof p !== 'string'))
+  ) {
+    fail(where, '"freeTimePhotos" must be a list of text values');
+  }
   const email = str(data, 'email', where);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(where, `"${email}" is not a valid email`);
-  if (!isObj(data['socials'])) fail(where, '"socials" must be an object');
-  strArr(data, 'categories', where);
+  const socials = data['socials'];
+  if (!isObj(socials)) fail(where, '"socials" must be an object');
+  for (const [key, link] of Object.entries(socials)) {
+    if (link === undefined || link === '') continue;
+    if (typeof link !== 'string') fail(where, `"socials.${key}" must be text`);
+    if (!/^https?:\/\//.test(link))
+      fail(where, `"socials.${key}" must start with http:// or https://`);
+  }
+  const categories = strArr(data, 'categories', where);
+  if (categories.some((c) => !c.trim())) fail(where, '"categories" entries must not be blank');
+  if (new Set(categories).size !== categories.length)
+    fail(where, '"categories" must not contain duplicate entries');
   return data as unknown as Profile;
 }
