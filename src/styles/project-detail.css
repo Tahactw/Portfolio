@@ -548,10 +548,19 @@ body:has(.ref-detail) { background: #f7f7f7; }
 }
 
 .ref-detail a:focus-visible,
+.ref-detail button:focus-visible,
+.ref-detail input:focus-visible,
+.ref-detail textarea:focus-visible,
+.ref-detail select:focus-visible,
+.ref-detail [tabindex]:focus-visible,
 .ref-project a:focus-visible,
-.ref-project button:focus-visible {
-  outline: 3px solid #111;
-  outline-offset: 3px;
+.ref-project button:focus-visible,
+.ref-project input:focus-visible,
+.ref-project textarea:focus-visible,
+.ref-project select:focus-visible,
+.ref-project [tabindex]:focus-visible {
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 @media (max-width: 720px) {
@@ -586,6 +595,20 @@ body:has(.ref-detail) { background: #f7f7f7; }
 }
 
 @media (forced-colors: active) {
+  .ref-detail a:focus-visible,
+  .ref-detail button:focus-visible,
+  .ref-detail input:focus-visible,
+  .ref-detail textarea:focus-visible,
+  .ref-detail select:focus-visible,
+  .ref-detail [tabindex]:focus-visible,
+  .ref-project a:focus-visible,
+  .ref-project button:focus-visible,
+  .ref-project input:focus-visible,
+  .ref-project textarea:focus-visible,
+  .ref-project select:focus-visible,
+  .ref-project [tabindex]:focus-visible {
+    outline-color: Highlight;
+  }
   .ref-detail__mark { border-color: CanvasText; }
   .ref-project__pill-button,
   .ref-project__link-pill { border: 1px solid ButtonText; }

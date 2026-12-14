@@ -40,8 +40,8 @@ body:has(.ref-page) {
 .ref-page textarea:focus-visible,
 .ref-page select:focus-visible,
 .ref-page [tabindex]:focus-visible {
-  outline: 3px solid #1a1a1a;
-  outline-offset: 3px;
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 .ref-page__nav {
@@ -526,8 +526,8 @@ body:has(.ref-page) {
 /* Focus ring wraps the whole card, matching the homepage card; the
    title-only ring would undersell the actual link target. */
 .ref-card:focus-within {
-  outline: 3px solid #1a1a1a;
-  outline-offset: 3px;
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 .ref-card__title a:focus-visible {
