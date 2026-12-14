@@ -15,7 +15,7 @@ const { heading, message, actionHref, actionLabel } = Astro.props;
     actionHref && (
       <p>
         <a class="ref-pill ref-pill--light" href={actionHref}>
-          {actionLabel} →
+          {actionLabel} <span aria-hidden="true">→</span>
         </a>
       </p>
     )

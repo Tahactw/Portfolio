@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 className="mono text-[0.75rem] text-accent-text hover:underline underline-offset-4 inline-block mt-2"
                 aria-label={`${t.linkLabel ?? 'Open'} (opens in a new tab)`}
               >
-                {t.linkLabel ?? 'Open'} ↗
+                {t.linkLabel ?? 'Open'} <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>

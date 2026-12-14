@@ -61,7 +61,7 @@ const jsonLd = {
 
     <main id="main" tabindex="-1" class="ref-detail__main outline-none">
       <nav class="ref-detail__breadcrumb" aria-label="Breadcrumb">
-        <a href={withBase('/projects')}>← All projects</a>
+        <a href={withBase('/projects')}><span aria-hidden="true">←</span> All projects</a>
       </nav>
 
       <ProjectArticle project={p} bodyHtml={bodyHtml} />
@@ -69,7 +69,7 @@ const jsonLd = {
       {next && (
         <a class="ref-detail__next" href={withBase(`/projects/${next.id}`)}>
           <span class="ref-detail__next-label">Next project</span>
-          <span class="ref-detail__next-title">{next.title} →</span>
+          <span class="ref-detail__next-title">{next.title} <span aria-hidden="true">→</span></span>
         </a>
       )}
     </main>

@@ -241,7 +241,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
                     className="ref-project__link-pill"
                     aria-label={`${LINK_KIND_LABEL[l.kind] ?? 'Link'}: ${l.label} (opens in a new tab)`}
                   >
-                    {l.label} ↗
+                    {l.label} <span aria-hidden="true">↗</span>
                   </a>
                 </li>
               ))}

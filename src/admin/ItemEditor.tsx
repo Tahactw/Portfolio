@@ -249,7 +249,7 @@ export default function ItemEditor({
           onClick={onDone}
           className="mono text-[0.8rem] text-muted hover:text-text mt-4 min-h-[44px]"
         >
-          ← Back to {spec.label}
+          <span aria-hidden="true">←</span> Back to {spec.label}
         </button>
       </div>
     );
@@ -268,7 +268,7 @@ export default function ItemEditor({
         onClick={cancel}
         className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
       >
-        ← {spec.label}
+        <span aria-hidden="true">←</span> {spec.label}
       </button>
 
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">

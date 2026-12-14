@@ -106,7 +106,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
         onClick={onDone}
         className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
       >
-        ← Dashboard
+        <span aria-hidden="true">←</span> Dashboard
       </button>
       <h1 className="h2 mt-2">Profile &amp; site settings</h1>
       <p className="text-muted text-[0.95rem] mt-2 max-w-xl">
