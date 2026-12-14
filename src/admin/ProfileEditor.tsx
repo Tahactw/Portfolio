@@ -153,7 +153,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
                       socials: { ...socials, [k]: e.target.value || undefined },
                     })
                   }
-                  className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[0.95rem]"
+                  className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[1rem]"
                 />
               </div>
             );
