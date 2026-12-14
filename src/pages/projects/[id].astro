@@ -28,7 +28,7 @@ const jsonLd = {
   '@type': 'CreativeWork',
   name: p.title,
   description: p.summary,
-  author: { '@type': 'Person', name: profile.name },
+  author: { '@type': 'Person', '@id': new URL('#person', new URL(withBase('/'), site)).href, name: profile.name },
   dateCreated: p.startDate,
   ...(p.endDate ? { dateModified: p.endDate } : {}),
   keywords: [...p.tags, ...p.stack].join(', '),

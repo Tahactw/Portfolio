@@ -31,6 +31,7 @@ const [locality, country] = profile.location.split(',').map((part) => part.trim(
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': new URL('#person', siteUrl).href,
   name: profile.name,
   jobTitle: 'Mechatronics Engineer',
   description,
