@@ -667,11 +667,13 @@ export function initReferenceEngine(): () => void {
 // ignored, while a swap always disposes the previous page's engine first.
 let autoEngineCleanup: (() => void) | null = null;
 let autoEngineRoot: HTMLElement | null = null;
+let autoEngineReduced = false;
 
 const destroyAutoEngine = (): void => {
   autoEngineCleanup?.();
   autoEngineCleanup = null;
   autoEngineRoot = null;
+  autoEngineReduced = false;
 };
 
 const mountAutoEngine = (): void => {
@@ -682,10 +684,26 @@ const mountAutoEngine = (): void => {
     return;
   }
 
-  if (autoEngineCleanup && autoEngineRoot === root) return;
+  const reducedNow = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+  // Same root normally means already mounted. The exception: it mounted
+  // in reduced-motion mode (.ref-static only) and the preference has
+  // since flipped to allow motion — remount the full engine instead of
+  // stranding the static layout until reload. The reverse flip still
+  // takes effect on next navigation (see reference-boot).
+  if (
+    autoEngineCleanup &&
+    autoEngineRoot === root &&
+    !(autoEngineReduced && !reducedNow)
+  ) {
+    return;
+  }
 
   destroyAutoEngine();
   autoEngineRoot = root;
+  autoEngineReduced = reducedNow;
   autoEngineCleanup = initReferenceEngine();
 };
 
