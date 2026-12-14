@@ -145,6 +145,11 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
                 <input
                   id={`social-${k}`}
                   type="url"
+                  inputMode="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="off"
                   placeholder={`https://${k === 'x' ? 'x' : k}.com/…`}
                   value={socials[k] ?? ''}
                   onChange={(e) =>
