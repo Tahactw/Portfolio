@@ -8,6 +8,7 @@
  * the fly by its dev-server middleware), using this naming scheme:
  *
  *   /media/projects/argos-cover.webp
+ *     -> /media/projects/argos-cover-360w.webp
  *     -> /media/projects/argos-cover-480w.webp
  *     -> /media/projects/argos-cover-768w.webp
  *     -> /media/projects/argos-cover-1200w.webp
@@ -21,7 +22,7 @@
  * TypeScript components can import the same constants.
  */
 
-export const VARIANT_WIDTHS = [480, 768, 1200, 1600];
+export const VARIANT_WIDTHS = [360, 480, 768, 1200, 1600];
 
 const MEDIA_IMAGE_RE = /^\/media\/.+\.(?:webp|jpe?g|png)$/i;
 
