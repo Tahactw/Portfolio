@@ -80,6 +80,24 @@ function date(o: Record<string, unknown>, key: string, where: string, required =
   }
   if (typeof v !== 'string' || !ISO_DATE.test(v))
     fail(where, `"${key}" must be a date like 2026-03-14 (got ${JSON.stringify(v)})`);
+  // Shape alone is not a date: 2026-02-30 rolls over to March when
+  // rendered and 2026-13-40 renders as raw ISO text, so require a real
+  // calendar day (UTC round-trip must reproduce the components).
+  const [y = 0, m = 0, d = 0] = v.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d)
+    fail(where, `"${key}" is not a real calendar date (got "${v}")`);
+}
+
+/* Filter vocabularies ride in separator-joined encodings: card
+   data-tags/data-skills join on "|" and the projects ?tags= param joins
+   on ",". An entry containing its separator silently splits into two
+   phantom values, so its chip can never match its own card. */
+function filterTokens(values: string[], key: string, where: string, separators: string): void {
+  for (const v of values) {
+    if ([...separators].some((s) => v.includes(s)))
+      fail(where, `"${key}" entry "${v}" must not contain ${[...separators].map((s) => `"${s}"`).join(' or ')}`);
+  }
 }
 
 function dateOrder(o: Record<string, unknown>, where: string): void {
@@ -139,7 +157,7 @@ export function validateProjects(data: unknown): Project[] {
     if (!['completed', 'in-progress', 'planned', 'archived'].includes(status))
       fail(where, `"status" must be completed, in-progress, planned or archived`);
     str(o, 'category', where);
-    strArr(o, 'tags', where);
+    filterTokens(strArr(o, 'tags', where), 'tags', where, ',|');
     strArr(o, 'stack', where);
     str(o, 'cover', where);
     strArr(o, 'gallery', where);
@@ -199,7 +217,7 @@ export function validateCertificates(data: unknown): Certificate[] {
     }
     str(o, 'credentialId', where, false);
     str(o, 'image', where);
-    strArr(o, 'skills', where);
+    filterTokens(strArr(o, 'skills', where), 'skills', where, '|');
     bool(o, 'featured', where);
     bool(o, 'published', where);
   }
