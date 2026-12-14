@@ -116,7 +116,7 @@ a {
   transform: translateY(-300%);
   background: var(--c-accent);
   color: var(--c-accent-ink);
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: var(--fs-mono);
   padding: 0.5rem 1rem;
   border-radius: var(--radius);
@@ -128,7 +128,7 @@ a {
 
 /* Mono eyebrow label — the drawing annotation voice */
 .eyebrow {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: var(--fs-mono);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -154,11 +154,11 @@ a {
 }
 
 .mono {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: var(--fs-mono);
 }
 .mono-nums {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -207,7 +207,7 @@ html.no-js .reveal {
   --hero-quiet-text: #1e2e36;
 }
 .eyebrow-sky {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: var(--fs-mono);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -354,7 +354,7 @@ html.no-js .reveal {
   color: var(--c-muted);
 }
 .prose code {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: 0.86em;
   background: var(--c-panel);
   border: 1px solid var(--c-line);
@@ -397,7 +397,7 @@ html.no-js .reveal {
   text-align: left;
 }
 .prose th {
-  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+  font-family: var(--f-mono);
   font-size: var(--fs-mono);
   font-weight: 500;
   text-transform: uppercase;
@@ -441,7 +441,7 @@ html.no-js .reveal {
   }
   a[href^='http']::after {
     content: ' (' attr(href) ')';
-    font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+    font-family: var(--f-mono);
     font-size: 8pt;
     color: #333;
   }

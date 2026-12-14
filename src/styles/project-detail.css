@@ -303,7 +303,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   padding: .15em .35em;
   border-radius: 6px;
   background: #ececec;
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family: var(--f-mono);
   font-size: .88em;
   overflow-wrap: anywhere;
 }

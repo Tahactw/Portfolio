@@ -33,6 +33,10 @@
   --dur-base: 240ms;
   --dur-slow: 420ms;
 
+  /* Mono stack: one token so every label/code surface uses the
+     preloaded IBM Plex Mono (400/500) instead of per-file system stacks */
+  --f-mono: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
+
   /* Type scale: 1.333 on a 17px body, display clamped */
   --fs-display: clamp(2.4rem, 1.2rem + 5.2vw, 4rem);
   --fs-h2: clamp(1.55rem, 1.2rem + 1.4vw, 2.02rem);
