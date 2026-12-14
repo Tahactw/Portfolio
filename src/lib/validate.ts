@@ -69,7 +69,33 @@ function strArr(o: Record<string, unknown>, key: string, where: string): string[
     fail(where, `"${key}" must be a list of text values`);
   if ((v as string[]).some((x) => !x.trim()))
     fail(where, `"${key}" entries must not be blank`);
+  // A repeated entry renders twice (duplicate gallery figure, doubled
+  // pill) and collides as a React key in ProjectArticle/Preview, where
+  // list items are keyed by their own text. Categories already rejected
+  // duplicates; every text list gets the same guard.
+  const seen = new Set<string>();
+  for (const x of v as string[]) {
+    if (seen.has(x)) fail(where, `"${key}" contains "${x}" twice — entries must be unique`);
+    seen.add(x);
+  }
   return v as string[];
+}
+
+/* Object lists in ProjectArticle are keyed by one identifying field
+   (model src, video provider+id, link url, metric label), so a repeat
+   of that field is the same duplicate-render/key collision as above. */
+function uniqueKeys(
+  items: Record<string, unknown>[],
+  keyOf: (item: Record<string, unknown>) => string,
+  key: string,
+  where: string,
+): void {
+  const seen = new Set<string>();
+  for (const item of items) {
+    const k = keyOf(item);
+    if (seen.has(k)) fail(where, `"${key}" contains "${k}" twice — entries must be unique`);
+    seen.add(k);
+  }
 }
 
 function date(o: Record<string, unknown>, key: string, where: string, required = true): void {
@@ -191,6 +217,20 @@ export function validateProjects(data: unknown): Project[] {
       str(m, 'label', `${where} › metric`);
       str(m, 'value', `${where} › metric`);
     }
+    uniqueKeys(o['models'] as Record<string, unknown>[], (m) => String(m['src']), 'models', where);
+    uniqueKeys(
+      o['videos'] as Record<string, unknown>[],
+      (v) => `${String(v['provider'])}-${String(v['id'])}`,
+      'videos',
+      where,
+    );
+    uniqueKeys(o['links'] as Record<string, unknown>[], (l) => String(l['url']), 'links', where);
+    uniqueKeys(
+      o['metrics'] as Record<string, unknown>[],
+      (m) => String(m['label']),
+      'metrics',
+      where,
+    );
   }
   uniqueIds(items as unknown as { id: string }[], 'projects.json');
   return items as unknown as Project[];
@@ -317,6 +357,11 @@ export function validateProfile(data: unknown): Profile {
   }
   if (Array.isArray(freeTimePhotos) && freeTimePhotos.some((p) => !(p as string).trim()))
     fail(where, '"freeTimePhotos" entries must not be blank');
+  if (
+    Array.isArray(freeTimePhotos) &&
+    new Set(freeTimePhotos as string[]).size !== freeTimePhotos.length
+  )
+    fail(where, '"freeTimePhotos" must not contain duplicate entries');
   const email = str(data, 'email', where);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(where, `"${email}" is not a valid email`);
   const socials = data['socials'];
@@ -327,9 +372,6 @@ export function validateProfile(data: unknown): Profile {
     if (!/^https:\/\//.test(link))
       fail(where, `"socials.${key}" must start with https://`);
   }
-  const categories = strArr(data, 'categories', where);
-  if (categories.some((c) => !c.trim())) fail(where, '"categories" entries must not be blank');
-  if (new Set(categories).size !== categories.length)
-    fail(where, '"categories" must not contain duplicate entries');
+  strArr(data, 'categories', where);
   return data as unknown as Profile;
 }
