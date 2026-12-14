@@ -37,6 +37,12 @@
      preloaded IBM Plex Mono (400/500) instead of per-file system stacks */
   --f-mono: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
 
+  /* Focus ring geometry: one width/offset on every surface (colour
+     stays per-surface: accent globally, near-black on light pages,
+     currentColor on the dark homepage nav, Highlight in forced-colors) */
+  --focus-w: 3px;
+  --focus-offset: 3px;
+
   /* Type scale: 1.333 on a 17px body, display clamped */
   --fs-display: clamp(2.4rem, 1.2rem + 5.2vw, 4rem);
   --fs-h2: clamp(1.55rem, 1.2rem + 1.4vw, 2.02rem);

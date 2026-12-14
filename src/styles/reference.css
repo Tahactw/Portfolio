@@ -106,8 +106,8 @@ body:has(.ref-home) { background: #000; }
 
 .ref-nav a:focus-visible,
 .ref-finale__button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline: var(--focus-w) solid currentColor;
+  outline-offset: var(--focus-offset);
 }
 
 /* Hero */
@@ -378,8 +378,8 @@ body:has(.ref-home) { background: #000; }
 }
 
 .ref-card:focus-visible {
-  outline: 3px solid #111;
-  outline-offset: 4px;
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 .ref-card img {
@@ -535,8 +535,8 @@ body:has(.ref-home) { background: #000; }
 }
 
 .ref-work__empty-action:focus-visible {
-  outline: 3px solid #111;
-  outline-offset: 4px;
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1453,8 +1453,8 @@ body:has(.ref-home) { background: #000; }
 }
 
 .ref-finale__button:focus-visible {
-  outline: 3px solid #14506e;
-  outline-offset: 4px;
+  outline: var(--focus-w) solid #14506e;
+  outline-offset: var(--focus-offset);
 }
 
 .ref-home.ref-static .ref-scene[data-scene="free-time"] {
@@ -1587,8 +1587,8 @@ body:has(.ref-home) { background: #000; }
 }
 
 .ref-footer a:focus-visible {
-  outline: 3px solid #111;
-  outline-offset: 3px;
+  outline: var(--focus-w) solid #1a1a1a;
+  outline-offset: var(--focus-offset);
 }
 
 .ref-card__category {
@@ -1637,5 +1637,13 @@ body:has(.ref-home) { background: #000; }
 
   .ref-nav__mark {
     border-color: CanvasText;
+  }
+
+  .ref-nav a:focus-visible,
+  .ref-card:focus-visible,
+  .ref-work__empty-action:focus-visible,
+  .ref-finale__button:focus-visible,
+  .ref-footer a:focus-visible {
+    outline-color: Highlight;
   }
 }
