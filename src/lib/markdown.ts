@@ -54,6 +54,11 @@ function baseRelative(href: string): string {
 
 function safeLinkHref(value: string): LinkTarget | null {
   let href = normalizeHref(value);
+  // An empty destination ([text]() or whitespace-only) would render
+  // <a href="">, which reloads the current page on click; a bare scheme
+  // (mailto:, https://) is equally dead. Both lose the anchor like any
+  // other unsafe destination, keeping the link text.
+  if (!href || /^[a-z][a-z\d+.-]*:(\/\/)?$/i.test(href)) return null;
   if (href.startsWith('//')) href = `https:${href}`;
 
   const scheme = schemePattern.exec(href)?.[1]?.toLowerCase();
@@ -72,6 +77,10 @@ function safeLinkHref(value: string): LinkTarget | null {
 
 function safeImageHref(value: string): string | null {
   let href = normalizeHref(value);
+  // Same empty-destination guard as links: <img src=""> resolves to the
+  // page URL, firing a wasted request and showing a broken-image icon;
+  // the alt text renders instead.
+  if (!href || /^[a-z][a-z\d+.-]*:(\/\/)?$/i.test(href)) return null;
   if (href.startsWith('//')) href = `https:${href}`;
 
   const scheme = schemePattern.exec(href)?.[1]?.toLowerCase();
