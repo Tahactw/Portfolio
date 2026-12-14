@@ -84,10 +84,18 @@ export const testimonials: Testimonial[] = allTestimonials.filter((t) => t.publi
 /** Every tag in use across published projects, for the filter facets. */
 export const allProjectTags: string[] = [...new Set(projects.flatMap((p) => p.tags))].sort();
 
-/** Categories that actually contain published projects. */
-export const activeCategories: string[] = profile.categories.filter((c) =>
-  projects.some((p) => p.category === c),
-);
+/**
+ * Categories that actually contain published projects: the profile
+ * vocabulary first (in its order), then any orphan category a published
+ * project still uses — renaming or removing a category in the profile
+ * must never make its projects unfilterable.
+ */
+export const activeCategories: string[] = [
+  ...profile.categories.filter((c) => projects.some((p) => p.category === c)),
+  ...[...new Set(projects.map((p) => p.category))].filter(
+    (c) => c && !profile.categories.includes(c),
+  ),
+];
 
 /** Every skill referenced by published certificates, for the filter chips. */
 export const certificateSkills: string[] = [...new Set(certificates.flatMap((c) => c.skills))].sort();

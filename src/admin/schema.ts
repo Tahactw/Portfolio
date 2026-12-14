@@ -246,6 +246,7 @@ export const profileFields: FieldSpec[] = [
   { key: 'shortBio', label: 'Short bio', type: 'textarea', required: true, requiredMessage: 'Two sentences for the home page hero.' },
   { key: 'longBio', label: 'Long bio', type: 'markdown', required: true, requiredMessage: 'The About page text. Markdown works here.' },
   { key: 'photo', label: 'Photo', type: 'media', mediaKind: 'image', mediaDir: 'profile', help: 'Optional. Shown on the About page.' },
+  { key: 'freeTimePhotos', label: 'Free-time photos', type: 'medialist', mediaKind: 'image', mediaDir: 'profile', help: 'Optional. These photos appear in the free-time scene on the home page. Leave empty to use the placeholder photos.' },
   { key: 'resumeFile', label: 'Résumé (PDF)', type: 'media', mediaKind: 'doc', mediaDir: 'profile', help: 'Optional. Adds a download button to the home and About pages.' },
   { key: 'email', label: 'Email', type: 'text', required: true, requiredMessage: 'Where contact messages should go.' },
   { key: 'categories', label: 'Project categories', type: 'tags', help: 'The category list projects choose from.' },
@@ -305,10 +306,35 @@ export function validateItem(
     if (f.type === 'date' && typeof v === 'string' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
       errors[f.key] = 'Use the date picker — the date must look like 2026-03-14.';
     }
-    if (f.key === 'url' || (f.type === 'text' && typeof v === 'string' && f.key.toLowerCase().includes('endpoint') && v)) {
-      if (typeof v === 'string' && v && !/^https?:\/\//.test(v)) {
-        errors[f.key] = 'The address must start with https://';
-      }
+    if (
+      f.type === 'select' &&
+      f.options &&
+      f.options.length > 0 &&
+      v !== undefined &&
+      v !== null &&
+      v !== '' &&
+      !f.options.some((option) => option.value === v)
+    ) {
+      errors[f.key] = `${f.label} must be one of: ${f.options.map((option) => option.label).join(', ')}.`;
+    }
+    if (
+      f.type === 'number' &&
+      v !== undefined &&
+      v !== null &&
+      v !== '' &&
+      (typeof v !== 'number' || !Number.isFinite(v) || !Number.isInteger(v) || v <= 0)
+    ) {
+      errors[f.key] = `${f.label} must be a whole number greater than zero.`;
+    }
+    if (
+      typeof v === 'string' &&
+      v &&
+      (f.key === 'url' ||
+        f.key === 'link' ||
+        (f.type === 'text' && f.key.toLowerCase().includes('endpoint'))) &&
+      !/^https?:\/\//.test(v)
+    ) {
+      errors[f.key] = 'The address must start with https:// or http://';
     }
     if (f.type === 'repeat' && Array.isArray(v) && f.fields) {
       v.forEach((entry, i) => {
@@ -318,8 +344,25 @@ export function validateItem(
             errors[`${f.key}.${i}.${sub.key}`] =
               sub.requiredMessage ?? `${sub.label} is required.`;
           }
-          if (sub.key === 'url' && typeof sv === 'string' && sv && !/^https?:\/\//.test(sv)) {
-            errors[`${f.key}.${i}.${sub.key}`] = 'The address must start with https://';
+          if (
+            sub.type === 'select' &&
+            sub.options &&
+            sub.options.length > 0 &&
+            sv !== undefined &&
+            sv !== null &&
+            sv !== '' &&
+            !sub.options.some((option) => option.value === sv)
+          ) {
+            errors[`${f.key}.${i}.${sub.key}`] =
+              `${sub.label} must be one of: ${sub.options.map((option) => option.label).join(', ')}.`;
+          }
+          if (
+            (sub.key === 'url' || sub.key === 'link') &&
+            typeof sv === 'string' &&
+            sv &&
+            !/^https?:\/\//.test(sv)
+          ) {
+            errors[`${f.key}.${i}.${sub.key}`] = 'The address must start with https:// or http://';
           }
         }
       });

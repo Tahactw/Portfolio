@@ -40,7 +40,7 @@ export default function CollectionView({
     setBusy(true);
     try {
       await store.saveCollection(spec, next, message);
-      setItems(next);
+      setItems(sortForList(spec, next));
       toast({
         kind: 'ok',
         text: 'Saved. Your site updates in about a minute.',
@@ -55,7 +55,7 @@ export default function CollectionView({
         if (retry) {
           try {
             await store.forceSaveCollection(spec, next, message);
-            setItems(next);
+            setItems(sortForList(spec, next));
             toast({ kind: 'ok', text: 'Saved over the newer version. Your site updates in about a minute.' });
           } catch (e2) {
             toast({ kind: 'error', text: e2 instanceof Error ? e2.message : 'Save failed.' });
@@ -77,11 +77,9 @@ export default function CollectionView({
     const a = next[idx]!;
     next[idx] = next[j]!;
     next[j] = a;
-    // renumber the manual order field
-    next.forEach((it, i) => {
-      it['order'] = i + 1;
-    });
-    void persist(next, `Reorder ${spec.label.toLowerCase()}`);
+    // renumber the manual order field without mutating the loaded items
+    const renumbered = next.map((it, i) => ({ ...it, order: i + 1 }));
+    void persist(renumbered, `Reorder ${spec.label.toLowerCase()}`);
   }
 
   function togglePublished(idx: number) {
@@ -250,11 +248,17 @@ export default function CollectionView({
   );
 }
 
-/** Presentation order: manual `order` where the collection has it, else date. */
+/** Presentation order: manual `order` where the collection has it, else date.
+    Projects break order ties by start date, newest first. */
 function sortForList(spec: CollectionSpec, items: Item[]): Item[] {
   const copy = [...items];
   if (spec.orderable) {
-    copy.sort((a, b) => Number(a['order'] ?? 0) - Number(b['order'] ?? 0));
+    const tieByStartDate = spec.fields.some((f) => f.key === 'startDate');
+    copy.sort((a, b) => {
+      const byOrder = Number(a['order'] ?? 0) - Number(b['order'] ?? 0);
+      if (byOrder !== 0 || !tieByStartDate) return byOrder;
+      return String(b['startDate'] ?? '').localeCompare(String(a['startDate'] ?? ''));
+    });
   } else if (copy.some((i) => typeof i['startDate'] === 'string')) {
     copy.sort((a, b) => String(b['startDate'] ?? '').localeCompare(String(a['startDate'] ?? '')));
   } else if (copy.some((i) => typeof i['issueDate'] === 'string')) {
@@ -262,4 +266,3 @@ function sortForList(spec: CollectionSpec, items: Item[]): Item[] {
   }
   return copy;
 }
-
