@@ -36,7 +36,7 @@ const x = profile.socials.x;
         autocomplete="name"
         aria-describedby="cf-name-err"
       />
-      <p id="cf-name-err" class="ref-error hidden">Add your name so I know who I'm replying to.</p>
+      <p id="cf-name-err" class="ref-error hidden" role="alert">Add your name so I know who I'm replying to.</p>
     </div>
 
     <div class="ref-field">
@@ -49,7 +49,7 @@ const x = profile.socials.x;
         autocomplete="email"
         aria-describedby="cf-email-err"
       />
-      <p id="cf-email-err" class="ref-error hidden">That email doesn't look complete — check it and try again.</p>
+      <p id="cf-email-err" class="ref-error hidden" role="alert">That email doesn't look complete — check it and try again.</p>
     </div>
 
     <div class="ref-field">
@@ -61,7 +61,7 @@ const x = profile.socials.x;
         required
         aria-describedby="cf-message-err"
       ></textarea>
-      <p id="cf-message-err" class="ref-error hidden">The message is empty — write a line or two.</p>
+      <p id="cf-message-err" class="ref-error hidden" role="alert">The message is empty — write a line or two.</p>
     </div>
 
     <input
@@ -70,7 +70,6 @@ const x = profile.socials.x;
       tabindex="-1"
       autocomplete="off"
       class="hidden"
-      aria-hidden="true"
     />
 
     <div>
@@ -142,6 +141,11 @@ const x = profile.socials.x;
         const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement;
         const err = document.getElementById(f.err);
         const valid = input.checkValidity();
+        if (f.input === 'cf-email' && err && !valid) {
+          err.textContent = input.value.trim()
+            ? "That email doesn't look complete — check it and try again."
+            : 'Add your email so I can reply.';
+        }
         err?.classList.toggle('hidden', valid);
         input.setAttribute('aria-invalid', String(!valid));
         if (!valid && ok) {

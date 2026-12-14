@@ -175,6 +175,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
                 <p className="ref-project__media-label">{m.label}</p>
                 <button
                   type="button"
+                  aria-label={`Power on 3D model: ${m.label}`}
                   data-load-model
                   className="ref-project__pill-button"
                 >
@@ -205,6 +206,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
                 <p className="ref-project__media-label">{v.label}</p>
                 <button
                   type="button"
+                  aria-label={`Play video: ${v.label}`}
                   data-load-video
                   className="ref-project__pill-button"
                 >

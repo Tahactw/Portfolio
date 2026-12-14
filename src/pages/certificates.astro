@@ -29,6 +29,8 @@ const issuers = [...groups.keys()];
   />
 ) : (
   <>
+    <p id="cert-filter-status" class="ref-sr-only" role="status" aria-live="polite"></p>
+
     {certificateSkills.length > 1 && (
       <fieldset class="ref-facet">
         <legend class="ref-legend">Filter by skill</legend>
@@ -80,6 +82,7 @@ const issuers = [...groups.keys()];
     const cards = [...document.querySelectorAll<HTMLElement>('[data-skills]')];
     const groups = [...document.querySelectorAll<HTMLElement>('[data-issuer-group]')];
     const emptyBox = document.getElementById('cert-empty');
+    const status = document.getElementById('cert-filter-status');
     let active = '';
 
     function apply() {
@@ -99,6 +102,12 @@ const issuers = [...groups.keys()];
       }
       emptyBox?.classList.toggle('hidden', shown > 0);
       for (const f of facets) f.setAttribute('aria-pressed', String(f.dataset.value === active));
+      if (status) {
+        status.textContent =
+          shown > 0
+            ? `Showing ${shown} certificate${shown === 1 ? '' : 's'}`
+            : 'No certificates match this filter.';
+      }
     }
 
     for (const f of facets)
