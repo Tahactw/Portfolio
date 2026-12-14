@@ -134,8 +134,8 @@ const jsonLd = {
       </figure>
     )}
 
-    <div class="ref-block">
-      <h2>Résumé</h2>
+    <section class="ref-block" aria-labelledby="about-resume">
+      <h2 id="about-resume">Résumé</h2>
       {profile.resumeFile && (
         <>
           <p>
@@ -154,13 +154,13 @@ const jsonLd = {
         <p>Prefer paper? Print this page — it's formatted to come out as a clean resume.</p>
       )}
       <button class="ref-pill ref-pill--light" type="button" onclick="window.print()">Print this page</button>
-    </div>
+    </section>
 
-    <div class="ref-block ref-block--sky">
-      <h2>Contact</h2>
+    <section class="ref-block ref-block--sky" aria-labelledby="about-contact">
+      <h2 id="about-contact">Contact</h2>
       <p><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
       <p>{profile.availability}</p>
-    </div>
+    </section>
   </aside>
 </div>
 </RefPage>
