@@ -198,6 +198,7 @@ const x = profile.socials.x;
       if (!ok || !status) return;
 
       sending = true;
+      form.setAttribute('aria-busy', 'true');
       submitBtn?.setAttribute('aria-disabled', 'true');
       status.textContent = 'Sending…';
       try {
@@ -216,6 +217,7 @@ const x = profile.socials.x;
         status.textContent = 'No connection. Try again, or email me directly instead.';
       } finally {
         sending = false;
+        form.removeAttribute('aria-busy');
         submitBtn?.removeAttribute('aria-disabled');
       }
     });
