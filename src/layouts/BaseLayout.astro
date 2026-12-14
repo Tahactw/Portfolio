@@ -7,6 +7,7 @@ import plexMono400Url from '../fonts/plex-mono-400-latin.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
+import { PUBLIC_CSP } from '../lib/security';
 import { profile } from '../lib/content';
 import { websiteLd, type JsonLd } from '../lib/seo';
 
@@ -100,6 +101,7 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
 <html lang="en" data-theme="dark" class="no-js">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={PUBLIC_CSP} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />

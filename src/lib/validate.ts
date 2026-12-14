@@ -153,7 +153,7 @@ export function validateProjects(data: unknown): Project[] {
     for (const l of o['links'] as Record<string, unknown>[]) {
       str(l, 'label', `${where} › link`);
       const url = str(l, 'url', `${where} › link`);
-      if (!/^https?:\/\//.test(url)) fail(where, `link "${url}" must start with http:// or https://`);
+      if (!/^https:\/\//.test(url)) fail(where, `link "${url}" must start with https://`);
       const kind = str(l, 'kind', `${where} › link`);
       if (!['repo', 'demo', 'paper', 'other'].includes(kind))
         fail(where, 'link kind must be repo, demo, paper or other');
@@ -257,8 +257,8 @@ export function validateTestimonials(data: unknown): Testimonial[] {
     str(o, 'title', where);
     str(o, 'organisation', where, false);
     const link = str(o, 'link', where, false);
-    if (link && !/^https?:\/\//.test(link))
-      fail(where, `link "${link}" must start with http:// or https://`);
+    if (link && !/^https:\/\//.test(link))
+      fail(where, `link "${link}" must start with https://`);
     bool(o, 'published', where);
   }
   uniqueIds(items as unknown as { id: string }[], 'testimonials.json');
@@ -276,7 +276,9 @@ export function validateProfile(data: unknown): Profile {
   str(data, 'longBio', where);
   str(data, 'photo', where, false);
   str(data, 'resumeFile', where, false);
-  str(data, 'formspreeEndpoint', where, false);
+  const formspreeEndpoint = str(data, 'formspreeEndpoint', where, false);
+  if (formspreeEndpoint && !/^https:\/\/formspree\.io\//.test(formspreeEndpoint))
+    fail(where, 'formspreeEndpoint must start with https://formspree.io/');
   const freeTimePhotos = data['freeTimePhotos'];
   if (
     freeTimePhotos !== undefined &&
@@ -291,8 +293,8 @@ export function validateProfile(data: unknown): Profile {
   for (const [key, link] of Object.entries(socials)) {
     if (link === undefined || link === '') continue;
     if (typeof link !== 'string') fail(where, `"socials.${key}" must be text`);
-    if (!/^https?:\/\//.test(link))
-      fail(where, `"socials.${key}" must start with http:// or https://`);
+    if (!/^https:\/\//.test(link))
+      fail(where, `"socials.${key}" must start with https://`);
   }
   const categories = strArr(data, 'categories', where);
   if (categories.some((c) => !c.trim())) fail(where, '"categories" entries must not be blank');
