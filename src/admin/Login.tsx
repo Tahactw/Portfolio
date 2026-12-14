@@ -56,6 +56,8 @@ export default function Login({
               value={token}
               onChange={(e) => setToken(e.target.value)}
               autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
               spellCheck={false}
               className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text mono text-[1rem]"
               aria-describedby={error ? 'token-error' : 'token-help'}

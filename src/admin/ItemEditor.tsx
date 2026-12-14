@@ -390,6 +390,10 @@ export default function ItemEditor({
             <input
               id="item-slug"
               type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              autoComplete="off"
               value={String(value['id'] ?? '')}
               onChange={(e) => {
                 slugTouched.current = true;
