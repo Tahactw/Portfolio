@@ -316,6 +316,7 @@ export default function MediaPicker({
                   <img
                     src={URL.createObjectURL(pendingImage.blob)}
                     alt="Preview of the processed upload"
+                    decoding="async"
                     className="max-h-56 mx-auto border hairline rounded"
                   />
                   <p className="mono text-[0.75rem] text-muted text-center mt-3">
@@ -383,6 +384,7 @@ export default function MediaPicker({
                               src={store.client.rawUrl(entry.path)}
                               alt=""
                               loading="lazy"
+                              decoding="async"
                               className="w-full h-24 object-cover"
                             />
                           ) : (

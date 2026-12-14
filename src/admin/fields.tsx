@@ -412,6 +412,7 @@ function MediaThumb({ path }: { path: string }) {
       width={96}
       height={64}
       loading="lazy"
+      decoding="async"
       className="w-24 h-16 object-cover border hairline rounded"
     />
   );
