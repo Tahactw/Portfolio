@@ -118,11 +118,11 @@ export default function Dashboard({
         <div className="border border-accent rounded p-4 sm:p-5 mt-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[0.95rem] font-semibold">
-              This site is showing {totalSamples} sample item{totalSamples === 1 ? '' : 's'}.
+              Your content still contains {totalSamples} sample item{totalSamples === 1 ? '' : 's'}.
             </p>
             <p className="text-muted text-[0.85rem] mt-1">
-              They exist so the site looks finished on day one. Replace them with your own work,
-              then remove them here in one go.
+              Sample items are hidden from the public site. Replace them with your own work
+              (editing an item makes it yours), or remove them here in one go.
             </p>
           </div>
           <button

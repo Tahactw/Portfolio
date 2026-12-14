@@ -56,7 +56,7 @@ export interface Project {
   confidential: boolean; // suppresses links, shows NDA notice
   order: number; // manual sort; ties broken by startDate desc
   published: boolean;
-  sample?: boolean; // seed content flag — admin shows a banner, site ignores
+  sample?: boolean; // seed flag — content.ts keeps it off the public site; admin shows a banner
 }
 
 export interface Certificate {

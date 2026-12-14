@@ -24,17 +24,10 @@ const jsonLd = [
   ]),
 ];
 
-// Honesty rule (Portfolio PLAN.md, truth first): never present sample or
-// placeholder content as real. Entries flagged `sample` in the content
-// JSON, and projects without a real summary, are excluded here even
-// while they are still published elsewhere pending the sample purge.
-const real = <T,>(items: T[]): T[] =>
-  items.filter((item) => (item as { sample?: boolean }).sample !== true);
-
-const realExperience = real(experience);
-const realEducation = real(education);
-const realSkills = real(skillGroups);
-const realProjects = real(projects).filter((p) => p.summary.trim().length >= 20);
+// Sample/seed content is excluded for every page in src/lib/content.ts.
+// The resume additionally drops projects without a real summary, so a
+// stub entry never reads as finished work on the one-pager.
+const realProjects = projects.filter((p) => p.summary.trim().length >= 20);
 
 const contact = [profile.location, profile.email, profile.socials.github]
   .filter(Boolean)
@@ -64,10 +57,10 @@ const contact = [profile.location, profile.email, profile.socials.github]
     </section>
 
     {
-      realExperience.length > 0 && (
+      experience.length > 0 && (
         <section aria-labelledby="resume-experience">
           <h2 id="resume-experience">Experience</h2>
-          {realExperience.map((e) => (
+          {experience.map((e) => (
             <article>
               <div class="row">
                 <h3>
@@ -111,10 +104,10 @@ const contact = [profile.location, profile.email, profile.socials.github]
     }
 
     {
-      realEducation.length > 0 && (
+      education.length > 0 && (
         <section aria-labelledby="resume-education">
           <h2 id="resume-education">Education</h2>
-          {realEducation.map((e) => (
+          {education.map((e) => (
             <article>
               <div class="row">
                 <h3>
@@ -131,10 +124,10 @@ const contact = [profile.location, profile.email, profile.socials.github]
     }
 
     {
-      realSkills.length > 0 && (
+      skillGroups.length > 0 && (
         <section aria-labelledby="resume-skills">
           <h2 id="resume-skills">Skills</h2>
-          {realSkills.map((g) => (
+          {skillGroups.map((g) => (
             <p>
               <strong>{g.label}:</strong> {g.skills.join(', ')}
             </p>
