@@ -64,4 +64,17 @@ const year = new Date().getFullYear();
       </p>
     </footer>
   </div>
+  <script>
+    // Print triggers (Resume, About) wired here once instead of inline
+    // onclick attributes, so no page carries an inline event handler and
+    // the wiring survives ClientRouter swaps like every other control.
+    function wirePrintTriggers() {
+      for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-print-trigger]')) {
+        if (btn.dataset.wired) continue;
+        btn.dataset.wired = '1';
+        btn.addEventListener('click', () => window.print());
+      }
+    }
+    document.addEventListener('astro:page-load', wirePrintTriggers);
+  </script>
 </BaseLayout>
