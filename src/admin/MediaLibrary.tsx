@@ -148,6 +148,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
                     src={store.client.rawUrl(row.path)}
                     alt=""
                     loading="lazy"
+                    decoding="async"
                     className="w-full h-28 object-cover border-b hairline"
                   />
                 ) : (
