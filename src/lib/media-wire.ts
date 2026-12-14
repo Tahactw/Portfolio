@@ -35,7 +35,10 @@ export function wireModelViewers(root: ParentNode = document): void {
         }
         if (host.dataset.poster) mv.setAttribute('poster', host.dataset.poster);
         mv.className = 'model-viewer-el';
+        mv.setAttribute('tabindex', '-1');
         host.replaceChildren(mv);
+        // The clicked button is gone; land keyboard/SR focus on the viewer.
+        mv.focus({ preventScroll: true });
       } catch {
         btn.disabled = false;
         btn.textContent = 'The viewer failed to load — tap to power on again';
@@ -55,7 +58,7 @@ export function wireVideos(root: ParentNode = document): void {
       const id = host.dataset.vid ?? '';
       const src =
         provider === 'vimeo'
-          ? `https://player.vimeo.com/video/${encodeURIComponent(id)}`
+          ? `https://player.vimeo.com/video/${encodeURIComponent(id)}?autoplay=1`
           : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`;
       const iframe = document.createElement('iframe');
       iframe.src = src;
@@ -63,9 +66,12 @@ export function wireVideos(root: ParentNode = document): void {
       iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.loading = 'lazy';
+      // No loading="lazy": the iframe exists only after an explicit play
+      // click, so it should load (and autoplay) immediately.
       iframe.className = 'video-iframe';
       host.replaceChildren(iframe);
+      // The clicked button is gone; land keyboard/SR focus on the player.
+      iframe.focus({ preventScroll: true });
     });
   }
 }
