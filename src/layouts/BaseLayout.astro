@@ -124,6 +124,7 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl.href} />
+    {ogImageType && <meta name="twitter:image:type" content={ogImageType} />}
     <meta name="twitter:image:alt" content={ogImageAlt ?? title} />
 
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin fetchpriority="high" />
