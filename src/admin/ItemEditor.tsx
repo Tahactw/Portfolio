@@ -395,7 +395,7 @@ export default function ItemEditor({
                 slugTouched.current = true;
                 setField('id', e.target.value);
               }}
-              className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text mono text-[0.85rem]"
+              className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text mono text-[1rem]"
               aria-invalid={errors['id'] ? true : undefined}
               aria-describedby={errors['id'] ? 'item-slug-err' : 'item-slug-help'}
             />
