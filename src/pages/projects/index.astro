@@ -230,21 +230,32 @@ const hasProjects = projects.length > 0;
       for (const c of tagChips) c.setAttribute('aria-pressed', String(state.tags.has(c.dataset.value ?? '')));
 
       if (pushUrl) {
-        const p = new URLSearchParams();
+        // Mutate only our keys so unrelated params (utm_*, …) survive,
+        // mirroring the certificates filter sync.
+        const p = new URLSearchParams(location.search);
         if (state.q) p.set('q', state.q);
+        else p.delete('q');
         if (state.cat) p.set('cat', state.cat);
+        else p.delete('cat');
         if (state.tags.size) p.set('tags', [...state.tags].join(','));
+        else p.delete('tags');
         const qs = p.toString();
         history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
       }
     }
 
-    function readUrl() {
+    // Validate cat/tags against the rendered chips so a stale shared link
+    // shows everything instead of an empty grid with no chip pressed
+    // (mirrors certificates). Returns true if anything stale was dropped.
+    function readUrl(): boolean {
       const p = new URLSearchParams(location.search);
       state.q = (p.get('q') ?? '').toLowerCase();
-      state.cat = p.get('cat') ?? '';
-      state.tags = new Set((p.get('tags') ?? '').split(',').filter(Boolean));
+      const cat = p.get('cat') ?? '';
+      state.cat = catChips.some((c) => c.dataset.value === cat) ? cat : '';
+      const wanted = (p.get('tags') ?? '').split(',').filter(Boolean);
+      state.tags = new Set(wanted.filter((t) => tagChips.some((c) => c.dataset.value === t)));
       if (search) search.value = p.get('q') ?? '';
+      return (cat !== '' && state.cat === '') || wanted.length !== state.tags.size;
     }
 
     search?.addEventListener('input', () => {
@@ -272,8 +283,8 @@ const hasProjects = projects.length > 0;
       search?.focus();
     });
 
-    readUrl();
-    apply(false);
+    // Clean stale params from the URL immediately, like certificates.
+    apply(readUrl());
   }
   }
   document.addEventListener('astro:page-load', initProjectFilters);
