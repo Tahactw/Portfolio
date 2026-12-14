@@ -4,23 +4,34 @@ import { profile, experience, education, skillGroups } from '../lib/content';
 import { renderMarkdown } from '../lib/markdown';
 import { withBase, formatDate } from '../lib/paths';
 import { responsiveSrcSet, PORTRAIT_SIZES } from '../lib/responsive';
+import { abs, breadcrumbLd, personLd, personRef, websiteId } from '../lib/seo';
 
 const bioHtml = renderMarkdown(profile.longBio);
 
 const site = Astro.site ?? new URL('http://localhost:4321');
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': new URL('#person', new URL(withBase('/'), site)).href,
-  name: profile.name,
-  jobTitle: 'Mechatronics Engineer',
-  description: profile.headline,
-  email: profile.email,
-  address: { '@type': 'PostalAddress', addressLocality: profile.location },
-  url: new URL(withBase('/about'), site).href,
-  sameAs: Object.values(profile.socials).filter(Boolean),
-  alumniOf: education.map((e) => ({ '@type': 'EducationalOrganization', name: e.institution })),
-};
+const aboutUrl = abs(site, '/about/');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${aboutUrl}#webpage`,
+    url: aboutUrl,
+    name: `About — ${profile.name}`,
+    isPartOf: { '@id': websiteId(site) },
+    mainEntity: personRef(site),
+  },
+  personLd(site, {
+    description: profile.headline,
+    alumniOf: education.map((e) => ({
+      '@type': 'EducationalOrganization' as const,
+      name: e.institution,
+    })),
+  }),
+  breadcrumbLd(site, [
+    ['Home', '/'],
+    ['About', '/about/'],
+  ]),
+];
 ---
 
 <RefPage

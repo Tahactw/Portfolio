@@ -4,6 +4,7 @@ import ProjectArticle from '../../components/react/ProjectArticle.tsx';
 import { projects, profile } from '../../lib/content';
 import { renderMarkdown } from '../../lib/markdown';
 import { withBase } from '../../lib/paths';
+import { abs, breadcrumbLd, personRef, websiteId } from '../../lib/seo';
 import '../../styles/project-detail.css';
 
 export function getStaticPaths() {
@@ -23,17 +24,30 @@ const site = Astro.site ?? new URL('http://localhost:4321');
 /* Generated 1200×630 card (src/pages/og/projects/[id].png.ts) — scrapers
    render this reliably, unlike the raw WebP cover. */
 const ogImage = withBase(`/og/projects/${p.id}.png`);
-const jsonLd = {
+const projectUrl = abs(site, `/projects/${p.id}/`);
+const creativeWork = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
+  '@id': projectUrl,
+  url: projectUrl,
   name: p.title,
   description: p.summary,
-  author: { '@type': 'Person', '@id': new URL('#person', new URL(withBase('/'), site)).href, name: profile.name },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': projectUrl },
+  isPartOf: { '@id': websiteId(site) },
+  author: personRef(site),
   dateCreated: p.startDate,
   ...(p.endDate ? { dateModified: p.endDate } : {}),
   keywords: [...p.tags, ...p.stack].join(', '),
   image: new URL(ogImage, site).href,
 };
+const jsonLd = [
+  creativeWork,
+  breadcrumbLd(site, [
+    ['Home', '/'],
+    ['Work', '/projects/'],
+    [p.title, `/projects/${p.id}/`],
+  ]),
+];
 ---
 
 <BaseLayout
@@ -42,6 +56,9 @@ const jsonLd = {
   ogImage={ogImage}
   ogImageAlt={`${p.title} — ${p.tagline}`}
   ogType="article"
+  articlePublishedTime={p.startDate}
+  articleModifiedTime={p.endDate}
+  articleTags={[...p.tags, p.category].filter(Boolean)}
   themeColor="#f7f7f7"
   jsonLd={jsonLd}
   bare

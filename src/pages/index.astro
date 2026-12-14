@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile, projects } from '../lib/content';
 import { formatDate, withBase } from '../lib/paths';
+import { personLd } from '../lib/seo';
 import { responsiveSrcSet, HOME_WORK_SIZES, FREETIME_SIZES } from '../lib/responsive';
 import '../styles/reference.css';
 
@@ -26,26 +27,7 @@ const freeTimePhotos = (
     : projects.map((project) => project.cover)
 ).slice(0, freeTimeSlots.length);
 
-const siteUrl = new URL(withBase('/'), Astro.site ?? Astro.url).href;
-const [locality, country] = profile.location.split(',').map((part) => part.trim());
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  '@id': new URL('#person', siteUrl).href,
-  name: profile.name,
-  jobTitle: 'Mechatronics Engineer',
-  description,
-  url: siteUrl,
-  image: new URL(withBase('/og-home.png'), Astro.site ?? Astro.url).href,
-  email: profile.email,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: locality,
-    ...(country ? { addressCountry: country } : {}),
-  },
-  knowsAbout: profile.categories,
-  sameAs: Object.values(profile.socials ?? {}).filter(Boolean),
-};
+const jsonLd = personLd(Astro.site ?? Astro.url, { description });
 ---
 
 <BaseLayout
