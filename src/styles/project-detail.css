@@ -70,7 +70,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   color: #1a1a1a; background: transparent;
   font-size: 16px; font-weight: 500; line-height: 1.2;
   text-decoration: none;
-  transition: background-color 180ms ease;
+  transition: background-color var(--dur-fast) var(--ease-settle);
 }
 
 .ref-detail__links a:hover { background: #ececec; }
@@ -94,7 +94,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   border-radius: 999px;
   color: #1a1a1a; text-decoration: none;
   overflow-wrap: anywhere;
-  transition: background-color 180ms ease;
+  transition: background-color var(--dur-fast) var(--ease-settle);
 }
 
 .ref-detail__breadcrumb a:hover { background: #ececec; }
@@ -271,7 +271,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   overflow-wrap: anywhere;
-  transition: background-color 180ms ease;
+  transition: background-color var(--dur-fast) var(--ease-settle);
 }
 
 .ref-project__body a:hover { background: #ececec; }
@@ -458,7 +458,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   text-align: center; text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition: background-color var(--dur-fast) var(--ease-settle);
 }
 
 .ref-project__pill-button:hover,
