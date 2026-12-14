@@ -22,7 +22,7 @@ interface FieldProps {
 }
 
 const inputCls =
-  'w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[0.95rem]';
+  'w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[1rem]';
 const labelCls = 'mono text-[0.8rem] text-text block mb-2';
 const helpCls = 'mono text-[0.72rem] text-muted mt-1.5';
 const errCls = 'text-[0.85rem] text-accent-text mt-1.5';
@@ -161,7 +161,7 @@ function MarkdownField({ spec, value, onChange, error }: FieldProps) {
           rows={14}
           value={String(value ?? '')}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputCls} font-mono text-[0.85rem] leading-relaxed`}
+          className={`${inputCls} font-mono text-[1rem] leading-relaxed`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, spec, error)}
         />

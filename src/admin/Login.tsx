@@ -57,7 +57,7 @@ export default function Login({
               onChange={(e) => setToken(e.target.value)}
               autoComplete="off"
               spellCheck={false}
-              className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text mono text-[0.85rem]"
+              className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text mono text-[1rem]"
               aria-describedby={error ? 'token-error' : 'token-help'}
               aria-invalid={error ? true : undefined}
             />
