@@ -23,7 +23,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   min-height: 100svh;
   overflow-x: hidden; overflow-x: clip;
   background: #f7f7f7; color: #1a1a1a;
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-size: 18px; line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -105,7 +105,7 @@ body:has(.ref-detail) { background: #f7f7f7; }
   margin: 0 auto;
   padding: 28px clamp(20px, 4vw, 32px) 8px;
   background: #f7f7f7; color: #1a1a1a;
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-size: 18px; line-height: 1.65;
 }
 
