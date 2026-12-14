@@ -27,16 +27,32 @@ function loadEntry(): void {
   loadStarted = true;
   removeIntentListeners();
 
-  void import('./reference-entry').then(() => {
-    entryLoaded = true;
-    // The engine subscribed too late for the original page-load event;
-    // replay it once so it mounts on the current page. Boot's own
-    // handler early-returns because loadStarted is already true.
-    if (!mountEventDispatched && document.querySelector('.ref-home')) {
-      mountEventDispatched = true;
-      document.dispatchEvent(new Event('astro:page-load'));
-    }
-  });
+  void import('./reference-entry')
+    .then(() => {
+      entryLoaded = true;
+      // The engine subscribed too late for the original page-load event;
+      // replay it once so it mounts on the current page. Boot's own
+      // handler early-returns because loadStarted is already true.
+      if (!mountEventDispatched && document.querySelector('.ref-home')) {
+        mountEventDispatched = true;
+        document.dispatchEvent(new Event('astro:page-load'));
+      }
+    })
+    .catch(() => {
+      // Transient network failure or a stale hashed chunk after a deploy:
+      // without this, loadStarted stays true and the homepage is stranded
+      // without motion for the whole session. Reset and re-arm intent
+      // listeners only (no idle retry, so a permanently missing chunk
+      // cannot loop); the next scroll/tap/keypress retries the import,
+      // and a later navigation retries via onPageLoad.
+      loadStarted = false;
+      if (
+        document.querySelector('.ref-home') &&
+        !window.matchMedia(reduceMotionQuery).matches
+      ) {
+        addIntentListeners();
+      }
+    });
 }
 
 function onUserIntent(): void {
