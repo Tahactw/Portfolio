@@ -43,9 +43,9 @@ const jsonLd = {
     <div class="ref-prose" set:html={bioHtml}></div>
 
     {experience.length > 0 && (
-      <section class="ref-section">
+      <section class="ref-section" aria-labelledby="about-work">
         <div class="ref-section__head">
-          <h2 class="ref-label">Work</h2>
+          <h2 class="ref-label" id="about-work">Work</h2>
         </div>
         <ul class="ref-rows">
           {experience.map((e) => (
@@ -70,9 +70,9 @@ const jsonLd = {
     )}
 
     {education.length > 0 && (
-      <section class="ref-section">
+      <section class="ref-section" aria-labelledby="about-education">
         <div class="ref-section__head">
-          <h2 class="ref-label">Education</h2>
+          <h2 class="ref-label" id="about-education">Education</h2>
         </div>
         <ul class="ref-rows">
           {education.map((e) => (
@@ -97,9 +97,9 @@ const jsonLd = {
     )}
 
     {skillGroups.length > 0 && (
-      <section class="ref-section">
+      <section class="ref-section" aria-labelledby="about-skills">
         <div class="ref-section__head">
-          <h2 class="ref-label">Skills</h2>
+          <h2 class="ref-label" id="about-skills">Skills</h2>
         </div>
         <div class="ref-skills">
           {skillGroups.map((group) => (

@@ -48,10 +48,10 @@ const issuers = [...groups.keys()];
     )}
 
     <div id="cert-groups">
-      {issuers.map((issuer) => (
-        <section class="ref-section" data-issuer-group>
+      {issuers.map((issuer, i) => (
+        <section class="ref-section" data-issuer-group aria-labelledby={`cert-issuer-${i}`}>
           <div class="ref-section__head">
-            <h2 class="ref-label">{issuer}</h2>
+            <h2 class="ref-label" id={`cert-issuer-${i}`}>{issuer}</h2>
           </div>
           <div class="ref-cert-grid">
             {(groups.get(issuer) ?? []).map((c) => (

@@ -36,15 +36,15 @@ const contact = [profile.location, profile.email, profile.socials.github]
       </button>
     </header>
 
-    <section>
-      <h2>Summary</h2>
+    <section aria-labelledby="resume-summary">
+      <h2 id="resume-summary">Summary</h2>
       <p>{profile.shortBio}</p>
     </section>
 
     {
       realExperience.length > 0 && (
-        <section>
-          <h2>Experience</h2>
+        <section aria-labelledby="resume-experience">
+          <h2 id="resume-experience">Experience</h2>
           {realExperience.map((e) => (
             <article>
               <div class="row">
@@ -70,8 +70,8 @@ const contact = [profile.location, profile.email, profile.socials.github]
 
     {
       realProjects.length > 0 && (
-        <section>
-          <h2>Selected projects</h2>
+        <section aria-labelledby="resume-projects">
+          <h2 id="resume-projects">Selected projects</h2>
           {realProjects.map((p) => (
             <article>
               <div class="row">
@@ -90,8 +90,8 @@ const contact = [profile.location, profile.email, profile.socials.github]
 
     {
       realEducation.length > 0 && (
-        <section>
-          <h2>Education</h2>
+        <section aria-labelledby="resume-education">
+          <h2 id="resume-education">Education</h2>
           {realEducation.map((e) => (
             <article>
               <div class="row">
@@ -110,8 +110,8 @@ const contact = [profile.location, profile.email, profile.socials.github]
 
     {
       realSkills.length > 0 && (
-        <section>
-          <h2>Skills</h2>
+        <section aria-labelledby="resume-skills">
+          <h2 id="resume-skills">Skills</h2>
           {realSkills.map((g) => (
             <p>
               <strong>{g.label}:</strong> {g.skills.join(', ')}
