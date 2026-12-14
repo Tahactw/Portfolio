@@ -328,7 +328,14 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
     <script>
       // Scroll reveals: one fade-and-rise per element, triggered once.
       // Re-initialised after every client-side navigation.
+      // One observer at a time: disconnect the previous page's before
+      // observing the new DOM, so repeated ClientRouter navigations (and
+      // the synthetic page-load reference-boot dispatches) never stack
+      // orphaned observers holding detached elements.
+      let revealIO: IntersectionObserver | null = null;
       function initReveals() {
+        revealIO?.disconnect();
+        revealIO = null;
         const els = document.querySelectorAll<HTMLElement>('.reveal:not(.is-in)');
         if (els.length === 0) return;
         const io = new IntersectionObserver(
@@ -347,6 +354,7 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
           },
           { rootMargin: '0px 0px -8% 0px' },
         );
+        revealIO = io;
         for (const el of els) io.observe(el);
       }
       document.addEventListener('astro:page-load', initReveals);
