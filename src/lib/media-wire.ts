@@ -62,6 +62,8 @@ export function wireVideos(root: ParentNode = document): void {
       iframe.title = host.dataset.label ?? 'Video';
       iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
       iframe.allowFullscreen = true;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.loading = 'lazy';
       iframe.className = 'video-iframe';
       host.replaceChildren(iframe);
     });

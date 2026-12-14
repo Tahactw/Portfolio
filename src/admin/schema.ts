@@ -332,9 +332,9 @@ export function validateItem(
       (f.key === 'url' ||
         f.key === 'link' ||
         (f.type === 'text' && f.key.toLowerCase().includes('endpoint'))) &&
-      !/^https?:\/\//.test(v)
+      !/^https:\/\//.test(v)
     ) {
-      errors[f.key] = 'The address must start with https:// or http://';
+      errors[f.key] = 'The address must start with https://';
     }
     if (f.type === 'repeat' && Array.isArray(v) && f.fields) {
       v.forEach((entry, i) => {
@@ -360,9 +360,9 @@ export function validateItem(
             (sub.key === 'url' || sub.key === 'link') &&
             typeof sv === 'string' &&
             sv &&
-            !/^https?:\/\//.test(sv)
+            !/^https:\/\//.test(sv)
           ) {
-            errors[`${f.key}.${i}.${sub.key}`] = 'The address must start with https:// or http://';
+            errors[`${f.key}.${i}.${sub.key}`] = 'The address must start with https://';
           }
         }
       });

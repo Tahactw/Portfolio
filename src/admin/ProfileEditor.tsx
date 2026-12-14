@@ -58,8 +58,8 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       errs['email'] = 'That email address does not look complete — check it.';
     }
     const endpoint = String(value['formspreeEndpoint'] ?? '');
-    if (endpoint && !/^https?:\/\//.test(endpoint)) {
-      errs['formspreeEndpoint'] = 'The Formspree address must start with https://';
+    if (endpoint && !/^https:\/\/formspree\.io\//.test(endpoint)) {
+      errs['formspreeEndpoint'] = 'The Formspree address must start with https://formspree.io/';
     }
     const categoryValue = value['categories'];
     if (Array.isArray(categoryValue)) {
