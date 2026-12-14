@@ -257,17 +257,22 @@ const hasProjects = projects.length > 0;
     // (mirrors certificates). Returns true if anything stale was dropped.
     function readUrl(): boolean {
       const p = new URLSearchParams(location.search);
-      state.q = (p.get('q') ?? '').toLowerCase();
+      // Normalize like the input handler (trim + collapse runs of spaces) so
+      // a shared ?q=%20robot%20 link filters exactly like typing "robot"
+      // instead of matching nothing; whitespace-only q is no filter at all.
+      const rawQ = p.get('q') ?? '';
+      const q = rawQ.trim().replace(/\s+/g, ' ');
+      state.q = q.toLowerCase();
       const cat = p.get('cat') ?? '';
       state.cat = catChips.some((c) => c.dataset.value === cat) ? cat : '';
       const wanted = (p.get('tags') ?? '').split(',').filter(Boolean);
       state.tags = new Set(wanted.filter((t) => tagChips.some((c) => c.dataset.value === t)));
-      if (search) search.value = p.get('q') ?? '';
-      return (cat !== '' && state.cat === '') || wanted.length !== state.tags.size;
+      if (search) search.value = q;
+      return rawQ !== q || (cat !== '' && state.cat === '') || wanted.length !== state.tags.size;
     }
 
     search?.addEventListener('input', () => {
-      state.q = search.value.trim().toLowerCase();
+      state.q = search.value.trim().replace(/\s+/g, ' ').toLowerCase();
       apply(true);
     });
     for (const chip of catChips)
