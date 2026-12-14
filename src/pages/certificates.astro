@@ -129,7 +129,7 @@ const issuers = [...groups.keys()];
       if (active) p.set('skill', active);
       else p.delete('skill');
       const qs = p.toString();
-      history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
+      history.replaceState(history.state, '', (qs ? `?${qs}` : location.pathname) + location.hash);
     }
 
     function apply(pushUrl: boolean) {
