@@ -46,10 +46,10 @@ function baseRelative(href: string): string {
   if (!href.startsWith('/') || href.startsWith('//')) return href;
   const cut = href.search(/[?#]/);
   const path = cut === -1 ? href : href.slice(0, cut);
-  const suffix = cut === -1 ? '' : href.slice(cut);
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
   if (base && (path === base || path.startsWith(`${base}/`))) return href;
-  return `${withBase(path)}${suffix}`;
+  // withBase is suffix-aware, so the whole href goes through as-is.
+  return withBase(href);
 }
 
 function safeLinkHref(value: string): LinkTarget | null {
