@@ -335,8 +335,9 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
                   height="1000"
                   loading="lazy"
                   decoding="async"
+                  style={`view-transition-name: cover-${project.id}`}
                 />
-                <h3>{project.title}</h3>
+                <h3 style={`view-transition-name: ptitle-${project.id}`}>{project.title}</h3>
                 <p>{project.tagline}</p>
                 <span class="ref-card__meta">
                   <span>{project.category}</span>

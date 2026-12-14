@@ -36,7 +36,7 @@ const statusLabel: Record<Project['status'], string> = {
   <p class="ref-card__meta">
     {p.category} · {year} · {statusLabel[p.status]}
   </p>
-  <Heading class="ref-card__title">
+  <Heading class="ref-card__title" style={`view-transition-name: ptitle-${p.id}`}>
     <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
   </Heading>
   <hr class="ref-card__rule" />
