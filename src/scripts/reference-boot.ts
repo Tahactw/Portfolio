@@ -24,6 +24,15 @@ function removeIntentListeners(): void {
 
 function loadEntry(): void {
   if (loadStarted || entryLoaded) return;
+  // A flip to reduced motion after the intent listeners were armed must
+  // not let a scroll/tap/keypress download the engine bundle: the boot
+  // contract is that reduced-motion visitors never fetch it. The motion
+  // change handler also disarms the listeners; this guard covers any
+  // intent event already queued when the preference flipped.
+  if (window.matchMedia(reduceMotionQuery).matches) {
+    removeIntentListeners();
+    return;
+  }
   loadStarted = true;
   removeIntentListeners();
 
@@ -102,6 +111,10 @@ function onMotionChange(event: MediaQueryListEvent): void {
     // already running, .ref-static would fight the pin spacer. A flip to
     // reduce mid-session takes effect on next navigation (pre-existing).
     if (!entryLoaded) home.classList.add('ref-static');
+    // Disarm the intent listeners too, matching onPageLoad's reduced
+    // branch — otherwise the next scroll/tap would still load the
+    // engine bundle for a now-reduced-motion visitor.
+    removeIntentListeners();
     return;
   }
 
