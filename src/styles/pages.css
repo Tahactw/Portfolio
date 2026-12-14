@@ -18,6 +18,7 @@ body:has(.ref-page) {
 
 .ref-page {
   min-height: 100vh;
+  min-height: 100svh;
   overflow-x: clip;
   background: #f7f7f7;
   color: #1a1a1a;
