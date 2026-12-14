@@ -91,6 +91,11 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
     <link rel="icon" type="image/png" sizes="32x32" href={withBase('/favicon-32.png')} />
     <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
     <link rel="manifest" href={withBase('/site.webmanifest')} />
+    {/* iOS Safari ignores the manifest for home-screen installs; these
+        mirror its display:standalone + short_name there. */}
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Taha Mohammed" />
     <link rel="sitemap" type="application/xml" href={withBase('/sitemap-index.xml')} />
     {socialUrls.map((url) => <link rel="me" href={url} />)}
     {noindex
