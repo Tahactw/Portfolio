@@ -177,9 +177,15 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
   <body class="min-h-screen flex flex-col">
     <a href="#main" class="skip-link">Skip to content</a>
     {!bare && <Header />}
-    <main id="main" tabindex="-1" class="flex-1 outline-none">
+    {/* Bare shells own their header/main/footer landmarks; wrapping them
+        in <main> here would scope banner/contentinfo inside main. */}
+    {bare ? (
       <slot />
-    </main>
+    ) : (
+      <main id="main" tabindex="-1" class="flex-1 outline-none">
+        <slot />
+      </main>
+    )}
     {!bare && <Footer />}
 
     {ambienceFile && (

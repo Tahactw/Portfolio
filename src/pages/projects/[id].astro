@@ -47,6 +47,7 @@ const jsonLd = {
   bare
 >
   <div class="ref-detail">
+    <header>
     <nav class="ref-detail__nav" aria-label="Primary">
       <a class="ref-detail__mark" href={withBase('/')} aria-label={`TM — ${profile.name}, home`}>TM</a>
       <span class="ref-detail__rule" aria-hidden="true"></span>
@@ -56,8 +57,9 @@ const jsonLd = {
         <li><a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (main navigation)`}>Contact</a></li>
       </ul>
     </nav>
+    </header>
 
-    <div class="ref-detail__main">
+    <main id="main" tabindex="-1" class="ref-detail__main outline-none">
       <nav class="ref-detail__breadcrumb" aria-label="Breadcrumb">
         <a href={withBase('/projects')}>← All projects</a>
       </nav>
@@ -70,7 +72,7 @@ const jsonLd = {
           <span class="ref-detail__next-title">{next.title} →</span>
         </a>
       )}
-    </div>
+    </main>
 
     <footer class="ref-detail__footer">
       <p>
