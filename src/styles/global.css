@@ -35,6 +35,28 @@
   src: url('../fonts/plex-mono-500-latin.woff2') format('woff2');
 }
 
+/* Swap fallbacks: local fonts re-metriced to the webfonts' vertical metrics
+   (Archivo asc 878/desc 210, Plex Mono asc 1025/desc 275, both 1000 upem,
+   line-gap 0) so text does not jump vertically while the woff2 loads.
+   No size-adjust: fallback x-heights vary by platform, guessing one could
+   worsen wrapping (and would break mono advance widths). */
+@font-face {
+  font-family: 'Archivo Fallback';
+  font-style: normal;
+  src: local('Arial');
+  ascent-override: 87.8%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Plex Mono Fallback';
+  font-style: normal;
+  src: local('Courier New');
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
 /* ------------------------------------------------------------------- base */
 html {
   background: var(--c-ink);
@@ -49,7 +71,7 @@ html {
 body {
   background: var(--c-ink);
   color: var(--c-text);
-  font-family: 'Archivo', system-ui, sans-serif;
+  font-family: 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-size: var(--fs-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -93,7 +115,7 @@ a {
   transform: translateY(-300%);
   background: var(--c-accent);
   color: var(--c-accent-ink);
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: var(--fs-mono);
   padding: 0.5rem 1rem;
   border-radius: var(--radius);
@@ -105,7 +127,7 @@ a {
 
 /* Mono eyebrow label — the drawing annotation voice */
 .eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: var(--fs-mono);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -114,7 +136,7 @@ a {
 }
 
 .display {
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-stretch: 112%;
   font-weight: 640;
   letter-spacing: -0.015em;
@@ -122,7 +144,7 @@ a {
 }
 
 .h2 {
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-stretch: 108%;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -131,11 +153,11 @@ a {
 }
 
 .mono {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: var(--fs-mono);
 }
 .mono-nums {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -184,7 +206,7 @@ html.no-js .reveal {
   --hero-quiet-text: #1e2e36;
 }
 .eyebrow-sky {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: var(--fs-mono);
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -331,7 +353,7 @@ html.no-js .reveal {
   color: var(--c-muted);
 }
 .prose code {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: 0.86em;
   background: var(--c-panel);
   border: 1px solid var(--c-line);
@@ -374,7 +396,7 @@ html.no-js .reveal {
   text-align: left;
 }
 .prose th {
-  font-family: 'IBM Plex Mono', monospace;
+  font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
   font-size: var(--fs-mono);
   font-weight: 500;
   text-transform: uppercase;
@@ -417,7 +439,7 @@ html.no-js .reveal {
   }
   a[href^='http']::after {
     content: ' (' attr(href) ')';
-    font-family: 'IBM Plex Mono', monospace;
+    font-family: 'IBM Plex Mono', 'Plex Mono Fallback', monospace;
     font-size: 8pt;
     color: #333;
   }
