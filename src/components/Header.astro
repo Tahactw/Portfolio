@@ -19,7 +19,7 @@ const isActive = (href: string) => {
   <div class="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
     <a
       href={withBase('/')}
-      class="mono font-medium tracking-widest text-text hover:text-accent-text transition-colors duration-150"
+      class="mono font-medium tracking-widest text-text hover:text-accent-text transition-colors duration-150 min-h-[44px] inline-flex items-center"
     >
       TAHA<span class="text-accent">·</span>MOHAMMED
     </a>
@@ -34,7 +34,7 @@ const isActive = (href: string) => {
                   href={l.href}
                   aria-current={isActive(l.href) ? 'page' : undefined}
                   class:list={[
-                    'mono py-2 inline-block transition-colors duration-150',
+                    'mono py-2 min-h-[44px] inline-flex items-center transition-colors duration-150',
                     isActive(l.href)
                       ? 'text-accent-text'
                       : 'text-muted hover:text-text',
@@ -51,7 +51,7 @@ const isActive = (href: string) => {
       <button
         id="theme-toggle"
         type="button"
-        class="p-2.5 -m-1 border hairline rounded text-muted hover:text-text hover:border-line-strong transition-colors duration-150"
+        class="p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center border hairline rounded text-muted hover:text-text hover:border-line-strong transition-colors duration-150"
         aria-label="Switch to light theme"
       >
         <svg
