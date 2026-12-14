@@ -69,7 +69,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
                 <span class="period"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</span>
               </div>
               {e.location && <p class="meta">{e.location}</p>}
-              <p>{e.description}</p>
+              {e.description?.trim() && <p>{e.description}</p>}
               {e.highlights.length > 0 && (
                 <ul>
                   {e.highlights.map((h) => (
@@ -116,7 +116,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
                 <span class="period"><time datetime={e.startDate}>{formatDate(e.startDate)}</time> — {e.endDate ? <time datetime={e.endDate}>{formatDate(e.endDate)}</time> : 'present'}</span>
               </div>
               {e.location && <p class="meta">{e.location}</p>}
-              <p>{e.description}</p>
+              {e.description?.trim() && <p>{e.description}</p>}
             </article>
           ))}
         </section>
