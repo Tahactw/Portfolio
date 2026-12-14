@@ -90,7 +90,17 @@ function onMotionChange(event: MediaQueryListEvent): void {
   }
 
   home.classList.remove('ref-static');
-  loadEntry();
+  if (entryLoaded) {
+    // The bundle is already here but the engine mounted in
+    // reduced-motion mode (flip during the lazy import, or arriving
+    // home with reduce on): loadEntry() would early-return and strand
+    // the static layout. Replay page-load — the same synthetic event
+    // loadEntry dispatches after import — so the engine remounts in
+    // full mode now that motion is allowed.
+    document.dispatchEvent(new Event('astro:page-load'));
+  } else {
+    loadEntry();
+  }
 }
 
 function getMotionQuery(): MediaQueryList {
