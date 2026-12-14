@@ -120,7 +120,15 @@ const issuers = [...groups.keys()];
     const status = document.getElementById('cert-filter-status');
     let active = '';
 
-    function apply() {
+    function syncUrl() {
+      const p = new URLSearchParams(location.search);
+      if (active) p.set('skill', active);
+      else p.delete('skill');
+      const qs = p.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+
+    function apply(pushUrl: boolean) {
       let shown = 0;
       for (const card of cards) {
         const skills = (card.dataset.skills ?? '').split('|');
@@ -143,13 +151,21 @@ const issuers = [...groups.keys()];
             ? `Showing ${shown} certificate${shown === 1 ? '' : 's'}`
             : 'No certificates match this filter.';
       }
+      if (pushUrl) syncUrl();
     }
 
     for (const f of facets)
       f.addEventListener('click', () => {
         active = active === f.dataset.value ? '' : (f.dataset.value ?? '');
-        apply();
+        apply(true);
       });
+
+    // Shareable/bookmarkable filter, mirroring projects: ?skill= on load,
+    // validated against the rendered chips so a stale link shows everything.
+    const requested = new URLSearchParams(location.search).get('skill') ?? '';
+    active = facets.some((f) => f.dataset.value === requested) ? requested : '';
+    apply(false);
+    if (requested && !active) syncUrl();
   }
   }
   document.addEventListener('astro:page-load', initCertFilters);
