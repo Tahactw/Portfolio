@@ -39,7 +39,7 @@ const year = new Date().getFullYear();
       <a class="ref-page__mark" href={withBase('/')} aria-label={`TM — ${profile.name}, home`}>TM</a>
       <span class="ref-page__rule" aria-hidden="true"></span>
       <ul class="ref-page__links">
-        <li><a href={`${withBase('/')}#work`} aria-current={current === 'work' ? 'page' : undefined}>Work</a></li>
+        <li><a href={`${withBase('/')}#work`} aria-current={current === 'work' ? 'location' : undefined}>Work</a></li>
         <li><a href={withBase('/resume')} aria-current={current === 'resume' ? 'page' : undefined}>Resume</a></li>
         <li><a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (main navigation)`}>Contact</a></li>
       </ul>

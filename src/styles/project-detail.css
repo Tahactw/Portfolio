@@ -75,6 +75,11 @@ body:has(.ref-detail) { background: #f7f7f7; }
 
 .ref-detail__links a:hover { background: #ececec; }
 
+.ref-detail__links a[aria-current] {
+  background: #ececec;
+  font-weight: 600;
+}
+
 .ref-detail__main {
   display: block; width: 100%; min-width: 0;
 }
