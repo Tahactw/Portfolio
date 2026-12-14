@@ -878,7 +878,7 @@ body:has(.ref-home) { background: #000; }
     linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 48%),
     rgba(7, 7, 9, 0.78);
   box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.32);
-  will-change: width, height;
+  /* No will-change: frame size is layout-driven (width/height never composite). */
 }
 
 .ref-select-frame__guide {
@@ -1037,7 +1037,6 @@ body:has(.ref-home) { background: #000; }
 
   .ref-select-frame {
     --frame-progress: 0.45 !important;
-    will-change: auto;
   }
 
   .ref-select-frame__guide {
@@ -1113,7 +1112,7 @@ body:has(.ref-home) { background: #000; }
 
 .ref-a11y__path {
   fill: none;
-  will-change: stroke-dashoffset;
+  /* No will-change: stroke-dashoffset is a paint property, not compositable. */
 }
 
 .ref-a11y__statement {
@@ -1136,8 +1135,7 @@ body:has(.ref-home) { background: #000; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ref-a11y__icon,
-  .ref-a11y__path {
+  .ref-a11y__icon {
     will-change: auto;
   }
 }
