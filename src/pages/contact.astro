@@ -170,8 +170,14 @@ const x = profile.socials.x;
       });
     }
 
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    let sending = false;
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
+      // One message at a time: a double-click / repeated Enter while the
+      // POST is in flight would otherwise send duplicates. aria-disabled
+      // (not disabled) keeps focus on the button instead of dropping it.
+      if (sending) return;
       let ok = true;
       for (const f of fields) {
         const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement;
@@ -191,6 +197,8 @@ const x = profile.socials.x;
       }
       if (!ok || !status) return;
 
+      sending = true;
+      submitBtn?.setAttribute('aria-disabled', 'true');
       status.textContent = 'Sending…';
       try {
         const res = await fetch(form.action, {
@@ -206,6 +214,9 @@ const x = profile.socials.x;
         }
       } catch {
         status.textContent = 'No connection. Try again, or email me directly instead.';
+      } finally {
+        sending = false;
+        submitBtn?.removeAttribute('aria-disabled');
       }
     });
   }

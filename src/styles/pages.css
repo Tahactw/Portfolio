@@ -626,6 +626,13 @@ body:has(.ref-page) {
   color: #fff;
 }
 
+/* Contact submit while its POST is in flight (aria-disabled, not disabled,
+   so keyboard focus stays put): visibly busy and not re-clickable-looking. */
+.ref-pill[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: wait;
+}
+
 .ref-pill--light {
   border-color: rgba(0, 0, 0, 0.3);
   background: transparent;
