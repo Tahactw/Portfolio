@@ -12,7 +12,7 @@ const { heading, message, actionHref, actionLabel } = Astro.props;
   <h2>{heading}</h2>
   <p>{message}</p>
   {
-    actionHref && (
+    actionHref && actionLabel?.trim() && (
       <p>
         <a class="ref-pill ref-pill--light" href={actionHref}>
           {actionLabel} <span aria-hidden="true">→</span>
