@@ -21,7 +21,6 @@ const hasProjects = projects.length > 0;
   <>
     <form
       id="filter-form"
-      role="search"
       aria-label="Filter projects"
       onsubmit="return false;"
     >
@@ -126,7 +125,6 @@ const hasProjects = projects.length > 0;
     const tagChips = [...document.querySelectorAll<HTMLButtonElement>('[data-facet="tags"] .ref-chip')];
 
     const state = { q: '', cat: '', tags: new Set<string>() };
-    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
     const POP = 'linear(0, 0.194 12.2%, 0.526 24.1%, 0.825 36%, 1.014 48.4%, 1.085 61.3%, 1.076 74.5%, 1.026 89.6%, 1)';
 
     function decide(card: HTMLElement): boolean {
@@ -143,7 +141,7 @@ const hasProjects = projects.length > 0;
       let shown = 0;
       for (const v of target.values()) if (v) shown += 1;
 
-      if (REDUCED.matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         for (const [card, show] of target) card.classList.toggle('hidden', !show);
       } else {
         // FLIP: departing machines power down, survivors travel, arrivals rise
