@@ -243,39 +243,83 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
 
     <script>
       // Ambient sound: only if the owner supplied a file; never autoplays.
+      // Playback state lives on window, not in a per-button closure:
+      // ClientRouter swaps the button on every navigation, and a closure
+      // would orphan the playing audio while the new button said "off"
+      // (and could start a second overlapping instance).
+      type AmbienceState = { audio: HTMLAudioElement | null; on: boolean; pref: boolean };
+      const ambienceWindow = window as unknown as { __ambience?: AmbienceState };
+      if (!ambienceWindow.__ambience) {
+        let pref = false;
+        try {
+          pref = localStorage.getItem('ambience-on') === 'true';
+        } catch { /* fine */ }
+        ambienceWindow.__ambience = { audio: null, on: false, pref };
+      }
+      const ambience = ambienceWindow.__ambience;
+      const persistAmbience = () => {
+        try {
+          localStorage.setItem('ambience-on', String(ambience.pref));
+        } catch { /* fine */ }
+      };
+
       function initAmbience() {
         const btn = document.getElementById('ambience-toggle');
-        if (!btn || btn.dataset.wired) return;
-        btn.dataset.wired = '1';
-        let audio: HTMLAudioElement | null = null;
-        let on = false;
+        if (!btn) return;
+        // A remembered ON preference still needs a tap to start (autoplay
+        // rules), so it shows as "resume" with aria-pressed false until
+        // playback actually begins; aria-pressed only ever means playing.
         const label = () => {
-          btn.textContent = on ? 'Sound: on' : 'Sound: off';
-          btn.setAttribute('aria-pressed', String(on));
-          btn.setAttribute('aria-label', on ? 'Turn ambient sound off' : 'Turn ambient sound on');
+          btn.textContent = ambience.on
+            ? 'Sound: on'
+            : ambience.pref
+              ? 'Sound: resume'
+              : 'Sound: off';
+          btn.setAttribute('aria-pressed', String(ambience.on));
+          btn.setAttribute(
+            'aria-label',
+            ambience.on
+              ? 'Turn ambient sound off'
+              : ambience.pref
+                ? 'Resume ambient sound'
+                : 'Turn ambient sound on',
+          );
         };
-        btn.addEventListener('click', () => {
-          on = !on;
-          if (on) {
-            if (!audio) {
-              audio = new Audio(btn.dataset.src ?? '');
-              audio.loop = true;
-              audio.volume = 0.3;
-            }
-            void audio.play().catch(() => {
-              on = false;
+        if (!btn.dataset.wired) {
+          btn.dataset.wired = '1';
+          btn.addEventListener('click', () => {
+            if (ambience.on) {
+              ambience.on = false;
+              ambience.pref = false;
+              ambience.audio?.pause();
+              persistAmbience();
               label();
-            });
-          } else {
-            audio?.pause();
-          }
-          try {
-            localStorage.setItem('ambience-on', String(on));
-          } catch { /* fine */ }
-          label();
-        });
-        // remembered ON state still needs a tap to actually start (autoplay rules);
-        // reflect the stored preference in the label only.
+              return;
+            }
+            if (!ambience.audio) {
+              ambience.audio = new Audio(btn.dataset.src ?? '');
+              ambience.audio.loop = true;
+              ambience.audio.volume = 0.3;
+            }
+            // Persist only once playback really starts (or clear the
+            // preference when it fails) so storage, label and the actual
+            // audio element can never disagree.
+            void ambience.audio
+              .play()
+              .then(() => {
+                ambience.on = true;
+                ambience.pref = true;
+                persistAmbience();
+                label();
+              })
+              .catch(() => {
+                ambience.on = false;
+                ambience.pref = false;
+                persistAmbience();
+                label();
+              });
+          });
+        }
         label();
       }
       document.addEventListener('astro:page-load', initAmbience);
