@@ -11,6 +11,7 @@ const site = Astro.site ?? new URL('http://localhost:4321');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': new URL('#person', new URL(withBase('/'), site)).href,
   name: profile.name,
   jobTitle: 'Mechatronics Engineer',
   description: profile.headline,
