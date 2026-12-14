@@ -23,6 +23,19 @@ export const PROJECT_STATUS_LABEL: Record<Project['status'], string> = {
 export function withBase(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
   if (!p) return p;
+  // Absolute-scheme (https:, data:, blob:, mailto:), protocol-relative
+  // (//host/...) and hash-only references are not site paths: prefixing
+  // them mangles the URL (/Portfolio/https://...), so they pass through
+  // untouched — responsive.ts already promises external/blob media
+  // "render exactly as before", and the CSP allows https:/blob: images.
+  if (/^[a-z][a-z\d+.-]*:/i.test(p) || p.startsWith('//') || p.startsWith('#')) return p;
+  // Already base-prefixed paths must not double-prefix
+  // (/Portfolio/media/x.webp -> /Portfolio/Portfolio/media/x.webp);
+  // markdown.ts guarded this for authored links, every caller gets it
+  // now. Strip the base and let the normal path below re-add it, so the
+  // page-route trailing slash still lands (/Portfolio/resume -> .../resume/).
+  if (base && (p === base || p.startsWith(`${base}/`) || p.startsWith(`${base}?`) || p.startsWith(`${base}#`)))
+    p = p.slice(base.length) || '/';
   // Query/hash suffixes ride along untouched: the page-route trailing
   // slash must land before them (/resume#top -> /Portfolio/resume/#top),
   // never after, where it would corrupt the anchor/query value.
