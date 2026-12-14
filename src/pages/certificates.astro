@@ -81,6 +81,9 @@ const issuers = [...groups.keys()];
             </button>
           ))}
         </div>
+        <button id="cert-clear" class="ref-clear hidden" type="button">
+          Clear filter
+        </button>
       </fieldset>
     )}
 
@@ -118,6 +121,7 @@ const issuers = [...groups.keys()];
     const groups = [...document.querySelectorAll<HTMLElement>('[data-issuer-group]')];
     const emptyBox = document.getElementById('cert-empty');
     const status = document.getElementById('cert-filter-status');
+    const clearBtn = document.getElementById('cert-clear');
     let active = '';
 
     function syncUrl() {
@@ -144,6 +148,7 @@ const issuers = [...groups.keys()];
         g.classList.toggle('hidden', !any);
       }
       emptyBox?.classList.toggle('hidden', shown > 0);
+      clearBtn?.classList.toggle('hidden', !active);
       for (const f of facets) f.setAttribute('aria-pressed', String(f.dataset.value === active));
       if (status) {
         status.textContent =
@@ -153,6 +158,11 @@ const issuers = [...groups.keys()];
       }
       if (pushUrl) syncUrl();
     }
+
+    clearBtn?.addEventListener('click', () => {
+      active = '';
+      apply(true);
+    });
 
     for (const f of facets)
       f.addEventListener('click', () => {

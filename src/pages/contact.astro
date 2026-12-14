@@ -156,6 +156,19 @@ const x = profile.socials.x;
       { input: 'cf-message', err: 'cf-message-err' },
     ];
 
+    // Clear stale status/errors as the visitor fixes the form, instead of
+    // leaving a previous failure banner up while they type.
+    for (const f of fields) {
+      const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement | null;
+      input?.addEventListener('input', () => {
+        if (status && status.textContent !== 'Sending…') status.textContent = '';
+        if (input.checkValidity()) {
+          document.getElementById(f.err)?.classList.add('hidden');
+          input.setAttribute('aria-invalid', 'false');
+        }
+      });
+    }
+
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       let ok = true;
