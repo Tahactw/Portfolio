@@ -17,7 +17,7 @@ let context: CanvasRenderingContext2D | null = null;
 
 function refreshRefs(): void {
   scene = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="pixel-lens"]',
+    '.ref-scene[data-scene="pixel-lens"]',
   );
   canvas =
     scene?.querySelector<HTMLCanvasElement>('canvas.ref-pixel-canvas') ?? null;

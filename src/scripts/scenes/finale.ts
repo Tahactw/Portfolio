@@ -18,7 +18,7 @@ function smootherstep(value: number): number {
 
 function refreshRefs(): void {
   scene = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="finale"]',
+    '.ref-scene[data-scene="finale"]',
   );
   cta = scene?.querySelector<HTMLElement>('.ref-finale__cta') ?? null;
 }

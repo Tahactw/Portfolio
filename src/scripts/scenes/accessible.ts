@@ -89,7 +89,7 @@ function renderCurrent(): void {
 
 function refreshRefs(): void {
   const scene = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="accessible"]',
+    '.ref-scene[data-scene="accessible"]',
   );
   const container = scene?.querySelector<HTMLElement>('.ref-a11y') ?? null;
   const nextIcons: IconRef[] = [];

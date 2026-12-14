@@ -73,7 +73,7 @@ export function initReferenceEngine(): () => void {
   const act = root.querySelector<HTMLElement>('.ref-act');
   const stage = root.querySelector<HTMLElement>('.ref-act__stage');
   const scenes = act
-    ? Array.from(act.querySelectorAll<HTMLElement>('article.ref-scene'))
+    ? Array.from(act.querySelectorAll<HTMLElement>('.ref-scene'))
     : [];
   const statements = scenes.map((scene) =>
     scene.querySelector<HTMLElement>('.ref-scene__statement'),

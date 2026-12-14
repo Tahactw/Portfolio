@@ -158,7 +158,7 @@ function render(progress: number): void {
 
 function refreshRefs(): void {
   const root = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="easing"]',
+    '.ref-scene[data-scene="easing"]',
   );
 
   if (!root) {

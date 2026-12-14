@@ -119,7 +119,7 @@ function renderCurrentProgress(): void {
 
 function refreshRefs(): void {
   const root = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="interactive"]',
+    '.ref-scene[data-scene="interactive"]',
   );
 
   frame =

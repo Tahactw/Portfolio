@@ -18,7 +18,7 @@ const smootherstep = (value: number): number => {
 
 function refreshRefs(): void {
   const root = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="photo-word"]',
+    '.ref-scene[data-scene="photo-word"]',
   );
 
   if (!root) {
