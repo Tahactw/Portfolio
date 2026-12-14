@@ -33,7 +33,7 @@ body:has(.ref-home) { background: #000; }
   overflow-x: clip;
   background: var(--ref-black);
   color: var(--ref-white);
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
 }
 
 /* Navigation */
