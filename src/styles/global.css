@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Page shells: svh (not dvh) stays stable while the mobile URL bar
+   collapses, matching the homepage reference stage. 100vh fallback first. */
+.min-h-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
 /* ------------------------------------------------------------------ fonts */
 @font-face {
   font-family: 'Archivo';
