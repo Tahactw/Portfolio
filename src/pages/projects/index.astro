@@ -296,6 +296,14 @@ const hasProjects = projects.length > 0;
       search?.focus();
     });
 
+    // A pending FLIP must not fire after ClientRouter swaps this grid out:
+    // it would animate detached cards mid-transition for nothing.
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.clearTimeout(flipTimer),
+      { once: true },
+    );
+
     // Clean stale params from the URL immediately, like certificates.
     // No FLIP on first paint: land directly on the filtered state.
     apply(readUrl(), false);
