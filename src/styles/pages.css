@@ -22,7 +22,7 @@ body:has(.ref-page) {
   overflow-x: clip;
   background: #f7f7f7;
   color: #1a1a1a;
-  font-family: var(--f-display, 'Archivo'), 'Archivo', system-ui, sans-serif;
+  font-family: var(--f-display, 'Archivo'), 'Archivo', 'Archivo Fallback', system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
