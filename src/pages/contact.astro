@@ -163,7 +163,9 @@ const x = profile.socials.x;
       const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement | null;
       input?.addEventListener('input', () => {
         if (status && status.textContent !== 'Sending…') status.textContent = '';
-        if (input.checkValidity()) {
+        // checkValidity alone passes whitespace-only text/textarea values
+        // ("   " satisfies required), so blank counts as invalid too.
+        if (input.checkValidity() && input.value.trim()) {
           document.getElementById(f.err)?.classList.add('hidden');
           input.setAttribute('aria-invalid', 'false');
         }
@@ -182,7 +184,7 @@ const x = profile.socials.x;
       for (const f of fields) {
         const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement;
         const err = document.getElementById(f.err);
-        const valid = input.checkValidity();
+        const valid = input.checkValidity() && !!input.value.trim();
         if (f.input === 'cf-email' && err && !valid) {
           err.textContent = input.value.trim()
             ? "That email doesn't look complete — check it and try again."
