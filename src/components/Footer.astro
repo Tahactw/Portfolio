@@ -14,31 +14,31 @@ const x = profile.socials.x;
     <!-- Drawing title block -->
     <div class="border hairline mono text-[0.72rem] leading-relaxed max-w-3xl" role="group" aria-label="Site information">
       <div class="grid grid-cols-2 sm:grid-cols-4">
-        <div class="col-span-2 border-b sm:border-r hairline p-3">
+        <div class="col-span-2 border-b sm:border-r hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Title</div>
-          <div class="text-text uppercase tracking-wider">Portfolio — {profile.name}</div>
+          <div class="text-text uppercase tracking-wider break-words">Portfolio — {profile.name}</div>
         </div>
-        <div class="border-b border-r sm:border-r hairline p-3">
+        <div class="border-b border-r sm:border-r hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Drawn</div>
           <div class="text-text uppercase">{profile.name.split(' ').map((w) => w[0]).join('.')}.</div>
         </div>
-        <div class="border-b hairline p-3">
+        <div class="border-b hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Rev</div>
           <div class="text-text mono-nums">{rev}</div>
         </div>
-        <div class="border-b sm:border-b-0 border-r hairline p-3">
+        <div class="border-b sm:border-b-0 border-r hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Scale</div>
           <div class="text-text">1 : 1</div>
         </div>
-        <div class="border-b sm:border-b-0 sm:border-r hairline p-3">
+        <div class="border-b sm:border-b-0 sm:border-r hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Units</div>
           <div class="text-text">mm</div>
         </div>
-        <div class="border-r hairline p-3">
+        <div class="border-r hairline p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Location</div>
           <div class="text-text">{profile.location}</div>
         </div>
-        <div class="p-3">
+        <div class="p-3 min-w-0">
           <div class="text-muted uppercase tracking-widest text-[0.62rem]">Status</div>
           <div class="text-accent-text uppercase tracking-wider">{profile.availability.split('·')[0]?.trim()}</div>
         </div>
@@ -48,30 +48,30 @@ const x = profile.socials.x;
     <div class="flex flex-wrap items-center justify-between gap-4 mt-8">
       <nav aria-label="Footer">
         <ul class="flex flex-wrap gap-x-5 gap-y-1">
-          <li><a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={withBase('/projects')}>Projects</a></li>
-          <li><a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={withBase('/certificates')}>Certificates</a></li>
-          <li><a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={withBase('/about')}>About</a></li>
-          <li><a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={withBase('/contact')}>Contact</a></li>
+          <li><a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={withBase('/projects')}>Projects</a></li>
+          <li><a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={withBase('/certificates')}>Certificates</a></li>
+          <li><a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={withBase('/about')}>About</a></li>
+          <li><a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={withBase('/contact')}>Contact</a></li>
         </ul>
       </nav>
       <ul class="flex flex-wrap gap-x-5 gap-y-1">
         {gh && (
           <li>
-            <a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={gh} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={gh} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
           </li>
         )}
         {li && (
           <li>
-            <a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={li} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>
+            <a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={li} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)">LinkedIn <span aria-hidden="true">↗</span></a>
           </li>
         )}
         {x && (
           <li>
-            <a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={x} target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)">X <span aria-hidden="true">↗</span></a>
+            <a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={x} target="_blank" rel="noopener noreferrer" aria-label="X (opens in a new tab)">X <span aria-hidden="true">↗</span></a>
           </li>
         )}
         <li>
-          <a class="mono text-muted hover:text-text py-2 inline-block transition-colors duration-150" href={`mailto:${profile.email}`}>{profile.email}</a>
+          <a class="mono text-muted hover:text-text py-2 min-h-[44px] inline-flex items-center transition-colors duration-150" href={`mailto:${profile.email}`}><span class="break-all">{profile.email}</span></a>
         </li>
       </ul>
     </div>

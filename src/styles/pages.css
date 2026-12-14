@@ -93,6 +93,10 @@ body:has(.ref-page) {
 }
 
 .ref-page__links a {
+  display: inline-flex;
+  align-items: center;
+  /* <=820px padding drops to 8px: keep the 44px tap target at phone/tablet. */
+  min-height: 44px;
   padding: 10px 18px;
   border-radius: 999px;
   color: #1a1a1a;
