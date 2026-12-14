@@ -425,3 +425,13 @@ html.no-js .reveal {
     max-width: none;
   }
 }
+
+/* Forced-colors (Windows High Contrast): the reference/pages/detail
+   sheets already adapt; the global shell (skip-link, focus ring,
+   selection, plain links — header/footer/admin/login) did not. */
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  .skip-link { background: Canvas; color: CanvasText; border: 1px solid CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+  a { color: LinkText; }
+}
