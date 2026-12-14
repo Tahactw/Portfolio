@@ -8,6 +8,7 @@
  * content can never inject script.
  */
 import { Marked, type Tokens } from 'marked';
+import { withBase } from './paths';
 
 type InlineRendererThis = {
   parser: {
@@ -33,6 +34,24 @@ function normalizeHref(href: string): string {
   return href.replace(/[\u0000-\u0020\u007f\s]/g, '').trim();
 }
 
+/**
+ * Content stores site paths base-relative ("/media/projects/x.webp",
+ * "/resume") so the same Markdown works from / or /RepoName/; prefix
+ * root-relative destinations with the deploy base like every MediaRef
+ * render does. Query/hash suffixes ride along untouched so withBase's
+ * page-route trailing slash lands before them (/resume#top ->
+ * /Portfolio/resume/#top). Already-prefixed paths pass through.
+ */
+function baseRelative(href: string): string {
+  if (!href.startsWith('/') || href.startsWith('//')) return href;
+  const cut = href.search(/[?#]/);
+  const path = cut === -1 ? href : href.slice(0, cut);
+  const suffix = cut === -1 ? '' : href.slice(cut);
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  if (base && (path === base || path.startsWith(`${base}/`))) return href;
+  return `${withBase(path)}${suffix}`;
+}
+
 function safeLinkHref(value: string): LinkTarget | null {
   let href = normalizeHref(value);
   if (href.startsWith('//')) href = `https:${href}`;
@@ -46,8 +65,9 @@ function safeLinkHref(value: string): LinkTarget | null {
   }
   if (scheme) return null;
 
-  // Anchors, root-relative paths, ./, ../, and scheme-free relative paths.
-  return { href, external: false };
+  // Anchors, root-relative paths (base-prefixed), ./, ../, and
+  // scheme-free relative paths.
+  return { href: baseRelative(href), external: false };
 }
 
 function safeImageHref(value: string): string | null {
@@ -59,8 +79,9 @@ function safeImageHref(value: string): string | null {
   if (scheme === 'data' && dataImagePattern.test(href)) return href;
   if (scheme) return null;
 
-  // Scheme-free values are root-relative or ordinary relative paths.
-  return href;
+  // Scheme-free values are root-relative (base-prefixed) or ordinary
+  // relative paths.
+  return baseRelative(href);
 }
 
 function escapeHtml(s: string): string {
