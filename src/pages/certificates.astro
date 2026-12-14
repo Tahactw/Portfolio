@@ -3,6 +3,40 @@ import RefPage from '../components/RefPage.astro';
 import CertCard from '../components/CertCard.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { certificates, certificateSkills } from '../lib/content';
+import { abs, breadcrumbLd, personRef, websiteId } from '../lib/seo';
+
+const description =
+  'Professional certificates and completed coursework: CAD, embedded systems, control theory and robotics.';
+const site = Astro.site ?? new URL('http://localhost:4321');
+const certificatesUrl = abs(site, '/certificates/');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${certificatesUrl}#webpage`,
+    url: certificatesUrl,
+    name: 'Certificates — Taha Mohammed',
+    description,
+    isPartOf: { '@id': websiteId(site) },
+    about: personRef(site),
+    ...(certificates.length > 0
+      ? {
+          hasPart: certificates.map((c) => ({
+            '@type': 'EducationalOccupationalCredential',
+            name: c.title,
+            credentialCategory: 'certificate',
+            recognizedBy: { '@type': 'Organization', name: c.issuer },
+            dateCreated: c.issueDate,
+            ...(c.expiryDate ? { expires: c.expiryDate } : {}),
+          })),
+        }
+      : {}),
+  },
+  breadcrumbLd(site, [
+    ['Home', '/'],
+    ['Certificates', '/certificates/'],
+  ]),
+];
 
 /* Grouped by issuer, issuers ordered by their most recent certificate */
 const groups = new Map<string, typeof certificates>();
@@ -16,7 +50,8 @@ const issuers = [...groups.keys()];
 
 <RefPage
   title="Certificates — Taha Mohammed"
-  description="Professional certificates and completed coursework: CAD, embedded systems, control theory and robotics."
+  description={description}
+  jsonLd={jsonLd}
 >
 <p class="ref-label">Proof of work</p>
 <h1 class="ref-title">Certificates</h1>

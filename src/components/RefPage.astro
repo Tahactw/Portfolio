@@ -6,13 +6,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { profile } from '../lib/content';
 import { withBase } from '../lib/paths';
+import type { JsonLd } from '../lib/seo';
 import '../styles/pages.css';
 
 interface Props {
   title: string;
   description: string;
   ogType?: 'website' | 'article' | 'profile';
-  jsonLd?: Record<string, unknown>;
+  jsonLd?: JsonLd | JsonLd[];
   noindex?: boolean;
   /** Which nav link is the current page, for aria-current. */
   current?: 'resume' | 'work';

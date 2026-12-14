@@ -1,6 +1,27 @@
 ---
 import RefPage from '../components/RefPage.astro';
 import { profile } from '../lib/content';
+import { abs, breadcrumbLd, personRef, websiteId } from '../lib/seo';
+
+const description = `Get in touch with ${profile.name} — ${profile.availability}.`;
+const site = Astro.site ?? new URL('http://localhost:4321');
+const contactUrl = abs(site, '/contact/');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${contactUrl}#webpage`,
+    url: contactUrl,
+    name: `Contact — ${profile.name}`,
+    description,
+    isPartOf: { '@id': websiteId(site) },
+    about: personRef(site),
+  },
+  breadcrumbLd(site, [
+    ['Home', '/'],
+    ['Contact', '/contact/'],
+  ]),
+];
 
 const hasForm = !!profile.formspreeEndpoint;
 const gh = profile.socials.github;
@@ -10,7 +31,8 @@ const x = profile.socials.x;
 
 <RefPage
   title={`Contact — ${profile.name}`}
-  description={`Get in touch with ${profile.name} — ${profile.availability}.`}
+  description={description}
+  jsonLd={jsonLd}
   narrow
 >
 <p class="ref-label">Get in touch</p>
