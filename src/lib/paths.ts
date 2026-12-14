@@ -1,3 +1,19 @@
+import type { Project } from './types';
+
+/**
+ * Canonical project-status vocabulary — the one wording every surface
+ * uses: project cards, the case-study spec sheet, OG-card eyebrows and
+ * the admin status picker. (Cards once said "Under construction" /
+ * "Retired" while the detail page and admin said "In progress" /
+ * "Archived", so the same project changed status wording on click.)
+ */
+export const PROJECT_STATUS_LABEL: Record<Project['status'], string> = {
+  completed: 'Completed',
+  'in-progress': 'In progress',
+  planned: 'Planned',
+  archived: 'Archived',
+};
+
 /**
  * Media references are stored base-relative in the content files
  * ("/media/projects/x.webp") so the same JSON works whether the site is

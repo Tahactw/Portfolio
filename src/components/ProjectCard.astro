@@ -1,6 +1,6 @@
 ---
 import type { Project } from '../lib/types';
-import { withBase } from '../lib/paths';
+import { withBase, PROJECT_STATUS_LABEL } from '../lib/paths';
 
 interface Props {
   project: Project;
@@ -14,12 +14,6 @@ const Heading = headingLevel;
 
 const year = p.startDate.slice(0, 4);
 const detail = p.metrics[0] ?? null;
-const statusLabel: Record<Project['status'], string> = {
-  completed: 'Completed',
-  'in-progress': 'Under construction',
-  planned: 'Planned',
-  archived: 'Retired',
-};
 ---
 
 <article
@@ -34,7 +28,7 @@ const statusLabel: Record<Project['status'], string> = {
   data-status={p.status}
 >
   <p class="ref-card__meta">
-    {p.category} · {year} · {statusLabel[p.status]}
+    {p.category} · {year} · {PROJECT_STATUS_LABEL[p.status]}
   </p>
   <Heading class="ref-card__title" style={`view-transition-name: ptitle-${p.id}`}>
     <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
