@@ -240,7 +240,7 @@ const hasProjects = projects.length > 0;
         if (state.tags.size) p.set('tags', [...state.tags].join(','));
         else p.delete('tags');
         const qs = p.toString();
-        history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+        history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
       }
     }
 
