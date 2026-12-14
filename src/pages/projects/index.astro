@@ -169,13 +169,21 @@ const hasProjects = projects.length > 0;
     }
 
     let flipTimer = 0;
-    function apply(pushUrl: boolean) {
+    function apply(pushUrl: boolean, animate = true) {
       const target = new Map(cards.map((c) => [c, decide(c)]));
       let shown = 0;
       for (const v of target.values()) if (v) shown += 1;
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        for (const [card, show] of target) card.classList.toggle('hidden', !show);
+      if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // Instant path (initial load, reduced motion): snap to the filtered
+        // state with no FLIP, so a shared ?cat=… link never flashes the
+        // unfiltered grid for 170ms before hiding non-matches. Mirrors the
+        // certificates filter, which already applies synchronously.
+        window.clearTimeout(flipTimer);
+        for (const [card, show] of target) {
+          card.classList.remove('is-leaving');
+          card.classList.toggle('hidden', !show);
+        }
       } else {
         // FLIP: departing machines power down, survivors travel, arrivals rise
         const first = new Map<HTMLElement, DOMRect>();
@@ -284,7 +292,8 @@ const hasProjects = projects.length > 0;
     });
 
     // Clean stale params from the URL immediately, like certificates.
-    apply(readUrl());
+    // No FLIP on first paint: land directly on the filtered state.
+    apply(readUrl(), false);
   }
   }
   document.addEventListener('astro:page-load', initProjectFilters);
