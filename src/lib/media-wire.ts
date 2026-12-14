@@ -36,6 +36,24 @@ export function wireModelViewers(root: ParentNode = document): void {
         if (host.dataset.poster) mv.setAttribute('poster', host.dataset.poster);
         mv.className = 'model-viewer-el';
         mv.setAttribute('tabindex', '-1');
+        // A model that fails to load (missing/corrupt file) fires 'error'
+        // on the viewer; without this the poster, label and button are
+        // already replaced, leaving a blank slot with no way back — the
+        // import failure below retries, so the load failure must too.
+        // Keep the original children so they can be restored as-is; the
+        // button keeps its listener, so powering on again just works.
+        const original = [...host.childNodes];
+        mv.addEventListener(
+          'error',
+          () => {
+            if (!host.contains(mv)) return;
+            host.replaceChildren(...original);
+            btn.disabled = false;
+            btn.textContent = 'The model failed to load — tap to power on again';
+            btn.focus({ preventScroll: true });
+          },
+          { once: true },
+        );
         host.replaceChildren(mv);
         // The clicked button is gone; land keyboard/SR focus on the viewer.
         mv.focus({ preventScroll: true });
