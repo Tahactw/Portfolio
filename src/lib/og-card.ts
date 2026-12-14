@@ -18,6 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 import sharp from 'sharp';
 import type { Profile, Project } from './types';
+import { PROJECT_STATUS_LABEL } from './paths';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -79,7 +80,7 @@ function textLines(
 function overlaySvg(project: Project, profile: Profile, hasCover: boolean): string {
   const titleLines = wrap(project.title, 26, 3);
   const taglineLines = project.tagline ? wrap(project.tagline, 52, 2) : [];
-  const eyebrow = [project.category, project.status.replace('-', ' ')]
+  const eyebrow = [project.category, PROJECT_STATUS_LABEL[project.status]]
     .filter(Boolean)
     .join('  ·  ')
     .toUpperCase();

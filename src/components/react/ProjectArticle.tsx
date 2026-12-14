@@ -5,15 +5,8 @@
  * so "preview matches live" is true by construction, not by imitation.
  */
 import type { Project } from '../../lib/types';
-import { withBase, dateSpan } from '../../lib/paths';
+import { withBase, dateSpan, PROJECT_STATUS_LABEL } from '../../lib/paths';
 import { responsiveSrcSet, COVER_SIZES, GALLERY_SIZES } from '../../lib/responsive';
-
-const STATUS_LABEL: Record<Project['status'], string> = {
-  completed: 'Completed',
-  'in-progress': 'In progress',
-  planned: 'Planned',
-  archived: 'Archived',
-};
 
 const LINK_KIND_LABEL: Record<string, string> = {
   repo: 'Code',
@@ -64,7 +57,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
           )}
           <div className="ref-project__spec-row">
             <dt className="ref-project__spec-label">Status</dt>
-            <dd className="ref-project__spec-value">{STATUS_LABEL[p.status]}</dd>
+            <dd className="ref-project__spec-value">{PROJECT_STATUS_LABEL[p.status]}</dd>
           </div>
           {p.stack.length > 0 && (
             <div className="ref-project__spec-row">

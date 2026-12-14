@@ -4,6 +4,7 @@
  * describe it here, and the editor, validation and preview all follow.
  */
 import type { CollectionName } from '../lib/types';
+import { PROJECT_STATUS_LABEL } from '../lib/paths';
 
 export type FieldType =
   | 'text'
@@ -61,12 +62,11 @@ export interface CollectionSpec {
 
 const CONTENT_DIR = 'src/content';
 
-export const PROJECT_STATUS_OPTIONS = [
-  { value: 'completed', label: 'Completed' },
-  { value: 'in-progress', label: 'In progress' },
-  { value: 'planned', label: 'Planned' },
-  { value: 'archived', label: 'Archived' },
-];
+/* Derived from the canonical label map so the picker can never drift
+   from the wording visitors see on cards / detail pages / OG cards. */
+export const PROJECT_STATUS_OPTIONS = (
+  ['completed', 'in-progress', 'planned', 'archived'] as const
+).map((value) => ({ value, label: PROJECT_STATUS_LABEL[value] }));
 
 export const collections: CollectionSpec[] = [
   {
