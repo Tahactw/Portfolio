@@ -490,10 +490,58 @@ body:has(.ref-page) {
 }
 
 .ref-card {
+  position: relative;
   min-width: 0;
   padding: 32px;
   border-radius: 32px;
   background: #fff;
+  transition:
+    transform var(--dur-fast) var(--ease-settle),
+    box-shadow var(--dur-fast) var(--ease-settle);
+}
+
+/* Whole card is the link target (homepage cards already are): the title
+   link stretches over the card, so summary/whitespace clicks navigate too.
+   The aria-hidden pill sits under this layer and shares the same href. */
+.ref-card__title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+}
+
+@media (hover: hover) {
+  .ref-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  /* The pill's own :hover cannot fire under the stretched link layer. */
+  .ref-card:hover .ref-pill {
+    border-color: #333;
+    background: #333;
+  }
+}
+
+/* Focus ring wraps the whole card, matching the homepage card; the
+   title-only ring would undersell the actual link target. */
+.ref-card:focus-within {
+  outline: 3px solid #1a1a1a;
+  outline-offset: 3px;
+}
+
+.ref-card__title a:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-card {
+    transition: none;
+  }
+
+  .ref-card:hover {
+    transform: none;
+  }
 }
 
 .ref-card--mint {
