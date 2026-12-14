@@ -310,8 +310,8 @@ export default function ItemEditor({
 
       {isSample && (
         <div className="border border-accent rounded p-4 mt-4 text-[0.9rem]">
-          This is sample content — it exists so the site looks finished on day one. Saving your
-          edits makes it yours; or delete it from the list view.
+          This is sample content — it is hidden from the public site. Saving your edits makes
+          it yours and publishable; or delete it from the list view.
         </div>
       )}
 
