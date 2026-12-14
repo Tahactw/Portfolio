@@ -2,7 +2,7 @@
 // scroll position is the only time source.
 import { registerScene } from '../reference-engine';
 
-const SCENE_SELECTOR = 'article.ref-scene[data-scene="dimensions"]';
+const SCENE_SELECTOR = '.ref-scene[data-scene="dimensions"]';
 const CELL_COUNT = 7;
 const CELL_STAGGER = 0.03;
 const MAX_CELL_DELAY = (CELL_COUNT - 1) * CELL_STAGGER;

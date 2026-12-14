@@ -43,7 +43,7 @@ function readNumber(
 
 function refreshRefs(): void {
   const scene = document.querySelector<HTMLElement>(
-    'article.ref-scene[data-scene="free-time"]',
+    '.ref-scene[data-scene="free-time"]',
   );
   const nextStage = scene?.querySelector<HTMLElement>('div.ref-freetime') ?? null;
 
