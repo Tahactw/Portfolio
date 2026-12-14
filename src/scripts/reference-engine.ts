@@ -569,6 +569,28 @@ export function initReferenceEngine(): () => void {
 
   queueRefresh();
 
+  // Cross-page or direct arrival at /#work: the browser (or Astro's router)
+  // jumps to the anchor before pinning adds its spacer, so the section
+  // shifts away from the landing spot. Re-land deterministically once the
+  // engine layout exists, with focus parity to the same-page Work click.
+  let landingFrame = 0;
+  if (window.location.hash === '#work') {
+    landingFrame = window.requestAnimationFrame(() => {
+      landingFrame = 0;
+      ScrollTrigger.refresh();
+      lenis.scrollTo('#work', { immediate: true, force: true });
+      document
+        .querySelector<HTMLElement>('.ref-work__title')
+        ?.focus({ preventScroll: true });
+    });
+    cleanupTasks.push(() => {
+      if (landingFrame !== 0) {
+        window.cancelAnimationFrame(landingFrame);
+        landingFrame = 0;
+      }
+    });
+  }
+
   cleanupTasks.push(() => {
     window.removeEventListener('resize', queueRefresh);
     window.removeEventListener('load', queueRefresh);
