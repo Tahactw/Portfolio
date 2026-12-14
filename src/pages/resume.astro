@@ -97,7 +97,7 @@ const contact = [profile.location, profile.email, profile.socials.github]
           {realProjects.map((p) => (
             <article>
               <div class="row">
-                <h3>
+                <h3 style={`view-transition-name: ptitle-${p.id}`}>
                   <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
                 </h3>
                 <span class="period"><time datetime={p.startDate}>{formatDate(p.startDate)}</time> — {p.endDate ? <time datetime={p.endDate}>{formatDate(p.endDate)}</time> : 'present'}</span>

@@ -86,7 +86,7 @@ const jsonLd = [
       {next && (
         <a class="ref-detail__next" href={withBase(`/projects/${next.id}`)}>
           <span class="ref-detail__next-label">Next project</span>
-          <span class="ref-detail__next-title">{next.title} <span aria-hidden="true">→</span></span>
+          <span class="ref-detail__next-title" style={`view-transition-name: ptitle-${next.id}`}>{next.title} <span aria-hidden="true">→</span></span>
         </a>
       )}
     </main>
