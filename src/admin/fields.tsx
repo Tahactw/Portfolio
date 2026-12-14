@@ -83,6 +83,17 @@ export function Field(props: FieldProps) {
 
 function TextField({ spec, value, onChange, error }: FieldProps) {
   const id = useId();
+  /* Machine-readable values (URLs, email, case-sensitive IDs) get the
+     matching mobile keyboard and no autocapitalize/autocorrect/spellcheck,
+     which would otherwise mangle them; prose fields stay untouched. */
+  const machine =
+    spec.key === 'url' || spec.key === 'formspreeEndpoint'
+      ? ({ type: 'url', inputMode: 'url' } as const)
+      : spec.key === 'email'
+        ? ({ type: 'email', inputMode: 'email' } as const)
+        : spec.key === 'credentialId' || spec.key === 'id'
+          ? ({ type: 'text', inputMode: 'text' } as const)
+          : null;
   return (
     <div>
       <label htmlFor={id} className={labelCls}>
@@ -91,7 +102,12 @@ function TextField({ spec, value, onChange, error }: FieldProps) {
       </label>
       <input
         id={id}
-        type="text"
+        type={machine?.type ?? 'text'}
+        inputMode={machine?.inputMode}
+        autoCapitalize={machine ? 'none' : undefined}
+        autoCorrect={machine ? 'off' : undefined}
+        spellCheck={machine ? false : undefined}
+        autoComplete={machine ? 'off' : undefined}
         value={String(value ?? '')}
         placeholder={spec.placeholder}
         onChange={(e) => onChange(e.target.value)}
