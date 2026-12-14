@@ -7,7 +7,14 @@
 export function withBase(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
   if (!p) return p;
-  return `${base}${p.startsWith('/') ? p : `/${p}`}`;
+  const path = p.startsWith('/') ? p : `/${p}`;
+  // Page routes are directories on GitHub Pages: canonical URLs and the
+  // sitemap already use the trailing-slash form, so link straight there
+  // instead of bouncing through the host's 301 redirect. Files (last
+  // segment carries an extension) and already-slashed paths pass through.
+  const last = path.split('/').pop() ?? '';
+  const isPage = path !== '/' && !path.endsWith('/') && !last.includes('.');
+  return `${base}${path}${isPage ? '/' : ''}`;
 }
 
 /** YYYY-MM-DD -> "Mar 2026". Bad input comes back unchanged. */
