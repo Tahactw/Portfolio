@@ -23,14 +23,20 @@ export const PROJECT_STATUS_LABEL: Record<Project['status'], string> = {
 export function withBase(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
   if (!p) return p;
-  const path = p.startsWith('/') ? p : `/${p}`;
+  // Query/hash suffixes ride along untouched: the page-route trailing
+  // slash must land before them (/resume#top -> /Portfolio/resume/#top),
+  // never after, where it would corrupt the anchor/query value.
+  const cut = p.search(/[?#]/);
+  const rawPath = cut === -1 ? p : p.slice(0, cut);
+  const suffix = cut === -1 ? '' : p.slice(cut);
+  const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
   // Page routes are directories on GitHub Pages: canonical URLs and the
   // sitemap already use the trailing-slash form, so link straight there
   // instead of bouncing through the host's 301 redirect. Files (last
   // segment carries an extension) and already-slashed paths pass through.
   const last = path.split('/').pop() ?? '';
   const isPage = path !== '/' && !path.endsWith('/') && !last.includes('.');
-  return `${base}${path}${isPage ? '/' : ''}`;
+  return `${base}${path}${isPage ? '/' : ''}${suffix}`;
 }
 
 /** YYYY-MM-DD -> "Mar 2026". Bad input comes back unchanged. */
