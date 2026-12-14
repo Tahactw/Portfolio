@@ -129,7 +129,7 @@ export default function CollectionView({
         onClick={onBack}
         className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
       >
-        ← Dashboard
+        <span aria-hidden="true">←</span> Dashboard
       </button>
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
         <h1 className="h2">{spec.label}</h1>
@@ -181,7 +181,7 @@ export default function CollectionView({
                       disabled={busy || idx === 0}
                       className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                     >
-                      ↑
+                      <span aria-hidden="true">↑</span>
                     </button>
                     <button
                       type="button"
@@ -190,7 +190,7 @@ export default function CollectionView({
                       disabled={busy || idx === items.length - 1}
                       className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                     >
-                      ↓
+                      <span aria-hidden="true">↓</span>
                     </button>
                   </div>
                 )}

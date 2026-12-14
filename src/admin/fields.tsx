@@ -476,7 +476,7 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
                   }}
                   className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                 >
-                  ↑
+                  <span aria-hidden="true">↑</span>
                 </button>
                 <button
                   type="button"
@@ -489,7 +489,7 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
                   }}
                   className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                 >
-                  ↓
+                  <span aria-hidden="true">↓</span>
                 </button>
                 <button
                   type="button"

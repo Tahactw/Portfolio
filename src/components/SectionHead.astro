@@ -19,7 +19,7 @@ const { eyebrow, title, moreHref, moreLabel } = Astro.props;
           href={moreHref}
           class="mono text-accent-text hover:underline underline-offset-4 whitespace-nowrap py-1"
         >
-          {moreLabel} →
+          {moreLabel} <span aria-hidden="true">→</span>
         </a>
       )
     }

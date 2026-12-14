@@ -93,7 +93,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         onClick={onBack}
         className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
       >
-        ← Dashboard
+        <span aria-hidden="true">←</span> Dashboard
       </button>
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
         <h1 className="h2">Media library</h1>
