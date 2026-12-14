@@ -63,12 +63,10 @@ html {
      page scroll without creating a scroll container, so sticky keeps working. */
   overflow-x: clip;
   background: var(--c-ink);
-  scroll-behavior: smooth;
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  /* No native scroll-behavior: smooth — Lenis owns smooth scrolling on the
+     homepage (same-page #work clicks are Lenis-animated), and native smooth
+     turns cross-page #work arrivals and the skip-link into long swoops that
+     fight the pinned scenes. Anchor jumps land instantly instead. */
 }
 
 body {
