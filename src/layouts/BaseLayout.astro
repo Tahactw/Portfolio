@@ -153,7 +153,12 @@ const jsonLdSafe = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : nu
           document.documentElement.setAttribute('data-theme', theme);
         }
         applyTheme();
-        document.addEventListener('astro:after-swap', applyTheme);
+        // Bind once: this inline script can re-evaluate across client-side
+        // navigations, and duplicate after-swap handlers would stack up.
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:after-swap', applyTheme);
+        }
       })();
     </script>
   </head>
