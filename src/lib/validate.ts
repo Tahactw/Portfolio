@@ -34,6 +34,15 @@ function str(o: Record<string, unknown>, key: string, where: string, required = 
     return '';
   }
   if (typeof v !== 'string') fail(where, `"${key}" must be text`);
+  // A whitespace-only value passes every truthiness guard downstream and
+  // renders as an empty element (blank meta line, empty pill). Required
+  // fields reject it like an empty string; optional fields normalize to
+  // absent so the guards downstream actually hide the element.
+  if (!v.trim()) {
+    if (required) fail(where, `"${key}" must not be blank`);
+    o[key] = '';
+    return '';
+  }
   return v;
 }
 
@@ -58,6 +67,8 @@ function strArr(o: Record<string, unknown>, key: string, where: string): string[
   if (v === undefined) fail(where, `"${key}" is missing (use [] when empty)`);
   if (!Array.isArray(v) || v.some((x) => typeof x !== 'string'))
     fail(where, `"${key}" must be a list of text values`);
+  if ((v as string[]).some((x) => !x.trim()))
+    fail(where, `"${key}" entries must not be blank`);
   return v as string[];
 }
 
@@ -286,6 +297,8 @@ export function validateProfile(data: unknown): Profile {
   ) {
     fail(where, '"freeTimePhotos" must be a list of text values');
   }
+  if (Array.isArray(freeTimePhotos) && freeTimePhotos.some((p) => !(p as string).trim()))
+    fail(where, '"freeTimePhotos" entries must not be blank');
   const email = str(data, 'email', where);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(where, `"${email}" is not a valid email`);
   const socials = data['socials'];
