@@ -31,7 +31,7 @@ body:has(.ref-page) {
 
 .ref-page a,
 .ref-page button {
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color var(--dur-fast) var(--ease-settle), color var(--dur-fast) var(--ease-settle);
 }
 
 .ref-page a:focus-visible,
@@ -1004,7 +1004,7 @@ fieldset.ref-facet { margin: 0; padding: 0; border: 0; min-width: 0; }
 .ref-rows { margin: 0; padding: 0; list-style: none; }
 .ref-about-aside figure { margin: 0; }
 .ref-count { margin: 28px 0 16px; }
-#project-grid .is-leaving { opacity: 0; transition: opacity 160ms ease; }
+#project-grid .is-leaving { opacity: 0; transition: opacity var(--dur-fast) var(--ease-settle); }
 @media (prefers-reduced-motion: reduce) {
   #project-grid .is-leaving { transition: none; }
 }
