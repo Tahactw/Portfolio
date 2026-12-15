@@ -63,7 +63,7 @@ const issuers = [...groups.keys()];
     heading="Nothing here yet"
     message="Certificates will appear here as they are earned."
     actionHref={withBase('/about')}
-    actionLabel="About Taha"
+    actionLabel={`About ${profile.name.trim().split(/\s+/)[0] || profile.name}`}
   />
 ) : (
   <>
