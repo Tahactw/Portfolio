@@ -79,6 +79,13 @@ function strArr(o: Record<string, unknown>, key: string, where: string): string[
     fail(where, `"${key}" must be a list of text values`);
   if ((v as string[]).some((x) => !x.trim()))
     fail(where, `"${key}" entries must not be blank`);
+  // A padded entry (" CAD ") is a different string from its trimmed twin,
+  // so it slips past the duplicate check below and renders as a second,
+  // visually identical pill/chip whose filter value matches only its own
+  // card; padded gallery paths likewise emit broken URLs. Social links
+  // already reject spaces for the same reason — lists get the same guard.
+  if ((v as string[]).some((x) => x !== x.trim()))
+    fail(where, `"${key}" entries must not have leading or trailing spaces`);
   // A repeated entry renders twice (duplicate gallery figure, doubled
   // pill) and collides as a React key in ProjectArticle/Preview, where
   // list items are keyed by their own text. Categories already rejected
@@ -224,6 +231,7 @@ export function validateProjects(data: unknown): Project[] {
       str(l, 'label', `${where} › link`);
       const url = str(l, 'url', `${where} › link`);
       if (!/^https:\/\//.test(url)) fail(where, `link "${url}" must start with https://`);
+      if (/\s/.test(url)) fail(where, `link "${url}" must not contain spaces`);
       const kind = str(l, 'kind', `${where} › link`);
       if (!['repo', 'demo', 'paper', 'other'].includes(kind))
         fail(where, 'link kind must be repo, demo, paper or other');
@@ -347,6 +355,7 @@ export function validateTestimonials(data: unknown): Testimonial[] {
     const link = str(o, 'link', where, false);
     if (link && !/^https:\/\//.test(link))
       fail(where, `link "${link}" must start with https://`);
+    if (link && /\s/.test(link)) fail(where, `link "${link}" must not contain spaces`);
     bool(o, 'published', where);
     sampleFlag(o, where);
   }
@@ -368,6 +377,8 @@ export function validateProfile(data: unknown): Profile {
   const formspreeEndpoint = str(data, 'formspreeEndpoint', where, false);
   if (formspreeEndpoint && !/^https:\/\/formspree\.io\//.test(formspreeEndpoint))
     fail(where, 'formspreeEndpoint must start with https://formspree.io/');
+  if (formspreeEndpoint && /\s/.test(formspreeEndpoint))
+    fail(where, 'formspreeEndpoint must not contain spaces');
   const freeTimePhotos = data['freeTimePhotos'];
   if (
     freeTimePhotos !== undefined &&
@@ -377,6 +388,11 @@ export function validateProfile(data: unknown): Profile {
   }
   if (Array.isArray(freeTimePhotos) && freeTimePhotos.some((p) => !(p as string).trim()))
     fail(where, '"freeTimePhotos" entries must not be blank');
+  if (
+    Array.isArray(freeTimePhotos) &&
+    freeTimePhotos.some((p) => (p as string) !== (p as string).trim())
+  )
+    fail(where, '"freeTimePhotos" entries must not have leading or trailing spaces');
   if (
     Array.isArray(freeTimePhotos) &&
     new Set(freeTimePhotos as string[]).size !== freeTimePhotos.length
