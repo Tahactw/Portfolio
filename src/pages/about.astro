@@ -93,7 +93,7 @@ const jsonLd = [
               <div>
                 <h3 class="ref-row__title">{e.qualification} — {e.institution}</h3>
                 {e.location && <p class="ref-row__meta">{e.location}</p>}
-                {e.description && <p class="ref-row__body">{e.description}</p>}
+                {e.description?.trim() && <p class="ref-row__body">{e.description}</p>}
                 {e.coursework.length > 0 && (
                   <ul class="ref-tags">
                     {e.coursework.map((course) => (
