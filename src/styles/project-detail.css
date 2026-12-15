@@ -463,11 +463,16 @@ body:has(.ref-detail) { background: #f7f7f7; }
   text-align: center; text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-settle);
+  transition:
+    background-color var(--dur-fast) var(--ease-settle),
+    transform var(--dur-fast) var(--ease-settle);
 }
 
 .ref-project__pill-button:hover,
 .ref-project__link-pill:hover { background: #333; }
+
+.ref-project__pill-button:active,
+.ref-project__link-pill:active { transform: scale(0.97); }
 
 .ref-project__links {
   display: flex; flex-wrap: wrap;
@@ -605,6 +610,8 @@ body:has(.ref-detail) { background: #f7f7f7; }
 @media (prefers-reduced-motion: reduce) {
   .ref-detail *,
   .ref-project * { transition: none !important; }
+  .ref-project__pill-button:active,
+  .ref-project__link-pill:active { transform: none; }
 }
 
 @media (forced-colors: active) {
