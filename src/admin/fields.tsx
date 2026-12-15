@@ -166,22 +166,24 @@ function MarkdownField({ spec, value, onChange, error }: FieldProps) {
           {showPreview ? 'Back to writing' : 'Preview text'}
         </button>
       </div>
-      {showPreview ? (
-        <div
-          className="prose border hairline rounded p-4 min-h-[12rem] max-w-none"
-          dangerouslySetInnerHTML={{ __html: renderMarkdown(String(value ?? '')) }}
-        />
-      ) : (
-        <textarea
-          id={id}
-          rows={14}
-          value={String(value ?? '')}
-          onChange={(e) => onChange(e.target.value)}
-          className={`${inputCls} font-mono text-[1rem] leading-relaxed`}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy(id, spec, error)}
-        />
-      )}
+      {/* Both panes stay mounted (hidden toggles visibility) so the
+          label/error association survives previewing and the textarea
+          keeps its cursor and scroll position across toggles. */}
+      <div
+        className={`prose border hairline rounded p-4 min-h-[12rem] max-w-none${showPreview ? '' : ' hidden'}`}
+        dangerouslySetInnerHTML={{
+          __html: showPreview ? renderMarkdown(String(value ?? '')) : '',
+        }}
+      />
+      <textarea
+        id={id}
+        rows={14}
+        value={String(value ?? '')}
+        onChange={(e) => onChange(e.target.value)}
+        className={`${inputCls} font-mono text-[1rem] leading-relaxed${showPreview ? ' hidden' : ''}`}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, spec, error)}
+      />
       <Help id={id} spec={spec} error={error} />
     </div>
   );
