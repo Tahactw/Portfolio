@@ -41,7 +41,18 @@ export default defineConfig({
     react(),
     tailwind({ applyBaseStyles: false }),
     sitemap({
-      filter: (page) => !page.includes('/admin'),
+      // Exclude only the admin route itself (first segment after the
+      // base). A substring test would also drop public pages whose slug
+      // merely contains "admin" — e.g. a published project at
+      // /projects/admin-dashboard/ would silently vanish from the
+      // sitemap while staying live and indexable.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        const route = (pathname.startsWith(base) ? pathname.slice(base.length) : pathname)
+          .split('/')
+          .filter(Boolean);
+        return route[0] !== 'admin';
+      },
     }),
     // srcset variants for public/media images, generated into dist at
     // build time so admin uploads need no pre-generated files.
