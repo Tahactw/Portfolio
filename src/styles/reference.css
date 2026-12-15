@@ -1647,3 +1647,12 @@ body:has(.ref-home) { background: #000; }
     outline-color: Highlight;
   }
 }
+
+@media print {
+  /* Homepage chrome parity with pages.css/global.css: the ref nav and
+     footer are screen navigation, not document content. */
+  .ref-nav,
+  .ref-footer {
+    display: none !important;
+  }
+}

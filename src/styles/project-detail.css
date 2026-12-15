@@ -644,3 +644,13 @@ body:has(.ref-detail) { background: #f7f7f7; }
   position: absolute; inset: 0;
   min-height: 0;
 }
+
+@media print {
+  /* Detail chrome parity with pages.css/global.css: nav, footer and the
+     next-project link are screen navigation, not document content. */
+  .ref-detail__nav,
+  .ref-detail__footer,
+  .ref-detail__next {
+    display: none !important;
+  }
+}
