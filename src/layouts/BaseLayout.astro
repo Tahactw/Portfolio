@@ -247,14 +247,24 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
       // ClientRouter swaps the button on every navigation, and a closure
       // would orphan the playing audio while the new button said "off"
       // (and could start a second overlapping instance).
-      type AmbienceState = { audio: HTMLAudioElement | null; on: boolean; pref: boolean };
+      // `starting` + `gen` guard the pending play() promise: a click while
+      // playback is still starting cancels it (pause() rejects the promise),
+      // and the generation check stops that stale settle — or a superseded
+      // attempt's — from flipping state after a newer click already decided.
+      type AmbienceState = {
+        audio: HTMLAudioElement | null;
+        on: boolean;
+        pref: boolean;
+        starting: boolean;
+        gen: number;
+      };
       const ambienceWindow = window as unknown as { __ambience?: AmbienceState };
       if (!ambienceWindow.__ambience) {
         let pref = false;
         try {
           pref = localStorage.getItem('ambience-on') === 'true';
         } catch { /* fine */ }
-        ambienceWindow.__ambience = { audio: null, on: false, pref };
+        ambienceWindow.__ambience = { audio: null, on: false, pref, starting: false, gen: 0 };
       }
       const ambience = ambienceWindow.__ambience;
       const persistAmbience = () => {
@@ -291,8 +301,14 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
         if (!btn.dataset.wired) {
           btn.dataset.wired = '1';
           btn.addEventListener('click', () => {
-            if (ambience.on) {
+            if (ambience.on || ambience.starting) {
+              // Toggle off — or cancel a start whose play() is still
+              // pending, which the old on-only check could not do: the
+              // second click re-called play() and the late resolve turned
+              // sound on anyway. Bumping gen makes that settle a no-op.
+              ambience.gen += 1;
               ambience.on = false;
+              ambience.starting = false;
               ambience.pref = false;
               ambience.audio?.pause();
               persistAmbience();
@@ -306,6 +322,8 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
               // A stream error after play() resolved must not leave the
               // toggle claiming "Sound: on" over silence.
               ambience.audio.addEventListener('error', () => {
+                ambience.gen += 1;
+                ambience.starting = false;
                 ambience.on = false;
                 ambience.pref = false;
                 persistAmbience();
@@ -322,16 +340,24 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
             }
             // Persist only once playback really starts (or clear the
             // preference when it fails) so storage, label and the actual
-            // audio element can never disagree.
+            // audio element can never disagree. A settle whose generation
+            // was superseded (cancelled, or replaced by a newer attempt)
+            // changes nothing.
+            const gen = (ambience.gen += 1);
+            ambience.starting = true;
             void ambience.audio
               .play()
               .then(() => {
+                if (gen !== ambience.gen) return;
+                ambience.starting = false;
                 ambience.on = true;
                 ambience.pref = true;
                 persistAmbience();
                 label();
               })
               .catch(() => {
+                if (gen !== ambience.gen) return;
+                ambience.starting = false;
                 ambience.on = false;
                 ambience.pref = false;
                 persistAmbience();
