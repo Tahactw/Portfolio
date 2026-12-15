@@ -968,6 +968,13 @@ body:has(.ref-page) {
     color: HighlightText;
   }
 
+  /* Current-page pill is background-only in normal mode; forced-colors
+     strips the fill, so restate it in system Highlight like pressed chips. */
+  .ref-page__links a[aria-current] {
+    background: Highlight;
+    color: HighlightText;
+  }
+
   .ref-search,
   .ref-field input,
   .ref-field textarea,
