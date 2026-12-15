@@ -34,7 +34,15 @@ function render(p: number): void {
 
   cta.style.opacity = String(opacity);
   cta.style.transform = `translateY(${translateY}px) scale(${scale})`;
-  cta.style.pointerEvents = opacity < 0.5 ? 'none' : 'auto';
+  // Pointer parity for keyboard/AT: below the reveal threshold the CTA is
+  // invisible (opacity 0 until progress 0.25) yet its mailto link stayed
+  // tabbable with an invisible focus ring. inert removes it from tab order
+  // and the accessibility tree until it is actually presented; the static /
+  // reduced-motion / no-JS paths never load this module, so the CTA stays
+  // reachable there by default.
+  const interactive = opacity >= 0.5;
+  cta.style.pointerEvents = interactive ? 'auto' : 'none';
+  cta.toggleAttribute('inert', !interactive);
 }
 
 function renderCurrent(): void {
@@ -55,7 +63,7 @@ function init(): void {
 }
 
 document.addEventListener('astro:page-load', init);
-window.addEventListener('resize', renderCurrent);
+window.addEventListener('resize', renderCurrent, { passive: true });
 reducedMotion.addEventListener('change', renderCurrent);
 
 init();
