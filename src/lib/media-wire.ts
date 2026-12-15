@@ -73,7 +73,14 @@ export function wireVideos(root: ParentNode = document): void {
     if (!btn) continue;
     btn.addEventListener('click', () => {
       const provider = host.dataset.provider;
-      const id = host.dataset.vid ?? '';
+      const id = (host.dataset.vid ?? '').trim();
+      // Build-time validation requires a non-blank id, but the admin
+      // preview can render an unsaved/blank one — never build an embed
+      // URL with an empty id segment and strand a blank player frame.
+      if (!id) {
+        btn.textContent = "This video isn't available yet";
+        return;
+      }
       const src =
         provider === 'vimeo'
           ? `https://player.vimeo.com/video/${encodeURIComponent(id)}?autoplay=1`
@@ -87,6 +94,24 @@ export function wireVideos(root: ParentNode = document): void {
       // No loading="lazy": the iframe exists only after an explicit play
       // click, so it should load (and autoplay) immediately.
       iframe.className = 'video-iframe';
+      // Parity with wireModelViewers above: if the embed fails to load,
+      // the label and button are already replaced, leaving a dead frame
+      // with no way back. Keep the original children so they can be
+      // restored as-is; the button keeps its listener, so retrying just
+      // works. (Cross-origin frames don't fire 'error' for every
+      // failure mode, but when it does fire the slot must recover.)
+      const original = [...host.childNodes];
+      iframe.addEventListener(
+        'error',
+        () => {
+          if (!host.contains(iframe)) return;
+          host.replaceChildren(...original);
+          btn.disabled = false;
+          btn.textContent = 'The video failed to load — tap to try again';
+          btn.focus({ preventScroll: true });
+        },
+        { once: true },
+      );
       host.replaceChildren(iframe);
       // The clicked button is gone; land keyboard/SR focus on the player.
       iframe.focus({ preventScroll: true });
