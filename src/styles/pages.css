@@ -147,6 +147,14 @@ body:has(.ref-page) {
 }
 
 .ref-page__footer a {
+  /* Same layout-neutral tap target the homepage (.ref-footer a) and
+     project-detail (.ref-detail__footer a) footers already carry: the
+     negative margin cancels the padding, so the 14px line keeps its
+     place while the link itself is ~46px tall to tap. */
+  display: inline-block;
+  padding: 12px 6px;
+  margin: -12px -2px;
+  border-radius: 4px;
   color: inherit;
   text-underline-offset: 3px;
 }
