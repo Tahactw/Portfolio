@@ -195,8 +195,15 @@ const issuers = [...groups.keys()];
   }
   // Expiry is baked in at build time; a static deploy can outlive it, so
   // recheck against the visitor's date and swap badge/valid-to in place.
+  function localIsoDate(d = new Date()): string {
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   function refreshCertExpiry() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localIsoDate();
     for (const card of document.querySelectorAll<HTMLElement>('[data-expiry]')) {
       const expiry = card.dataset.expiry?.trim() ?? '';
       if (!expiry) continue;
