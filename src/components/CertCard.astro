@@ -12,7 +12,7 @@ const today = new Date().toISOString().slice(0, 10);
 const expired = !!c.expiryDate && c.expiryDate < today;
 ---
 
-<article class="ref-cert" data-skills={c.skills.join('|')}>
+<article class="ref-cert" data-skills={c.skills.join('|')} data-expiry={c.expiryDate}>
   <img
     src={withBase(c.image)}
     srcset={responsiveSrcSet(c.image)}
@@ -23,12 +23,12 @@ const expired = !!c.expiryDate && c.expiryDate < today;
     loading="lazy"
     decoding="async"
   />
-  {expired && <span class="ref-cert__expired">Expired</span>}
+  {c.expiryDate && <span class="ref-cert__expired" hidden={!expired}>Expired</span>}
   <h3 class="ref-cert__title">{c.title}</h3>
   <p class="ref-cert__meta">
     {c.issuer} · <time datetime={c.issueDate}>{formatDate(c.issueDate)}</time>
-    {c.expiryDate && !expired && (
-      <> · valid to <time datetime={c.expiryDate}>{formatDate(c.expiryDate)}</time></>
+    {c.expiryDate && (
+      <span class="ref-cert__valid" hidden={expired}> · valid to <time datetime={c.expiryDate}>{formatDate(c.expiryDate)}</time></span>
     )}
   </p>
   {c.credentialId && <p class="ref-cert__id">ID {c.credentialId}</p>}

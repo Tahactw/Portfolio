@@ -734,6 +734,9 @@ body:has(.ref-page) {
   line-height: 1.5;
 }
 
+.ref-cert__expired[hidden] {
+  display: none;
+}
 .ref-cert__expired {
   display: inline-flex;
   align-items: center;
