@@ -58,6 +58,20 @@ export function StoreProvider({
 }) {
   const [files, setFiles] = useState<Record<string, FileState | undefined>>({});
   const [profile, setProfile] = useState<ProfileState | undefined>();
+  // Mirrors of the state above, updated synchronously with every write.
+  // Queued saves run inside the write lock possibly before React re-renders,
+  // so reading `files`/`profile` from a render closure there can hand a
+  // second queued save the previous save's stale sha and earn a 409.
+  const filesRef = useRef<Record<string, FileState | undefined>>({});
+  const profileRef = useRef<ProfileState | undefined>(undefined);
+  const updateFile = useCallback((name: string, state: FileState) => {
+    filesRef.current = { ...filesRef.current, [name]: state };
+    setFiles(filesRef.current);
+  }, []);
+  const updateProfile = useCallback((state: ProfileState) => {
+    profileRef.current = state;
+    setProfile(state);
+  }, []);
   // serialise writes so two quick saves can't race each other's sha
   const writeLock = useRef<Promise<unknown>>(Promise.resolve());
 
@@ -72,7 +86,7 @@ export function StoreProvider({
       const file = await client.getFile(spec.file);
       if (!file) {
         const state: FileState = { items: [], sha: '' };
-        setFiles((f) => ({ ...f, [spec.name]: state }));
+        updateFile(spec.name, state);
         return state;
       }
       let items: Item[];
@@ -85,28 +99,28 @@ export function StoreProvider({
         );
       }
       const state: FileState = { items, sha: file.sha };
-      setFiles((f) => ({ ...f, [spec.name]: state }));
+      updateFile(spec.name, state);
       return state;
     },
-    [client],
+    [client, updateFile],
   );
 
   const writeCollection = useCallback(
     async (spec: CollectionSpec, items: Item[], message: string, sha: string) => {
       const body = utf8ToBase64(`${JSON.stringify(items, null, 2)}\n`);
       const res = await client.putFile(spec.file, body, message, sha || undefined);
-      setFiles((f) => ({ ...f, [spec.name]: { items, sha: res.sha } }));
+      updateFile(spec.name, { items, sha: res.sha });
     },
-    [client],
+    [client, updateFile],
   );
 
   const saveCollection = useCallback(
     (spec: CollectionSpec, items: Item[], message: string) =>
       locked(async () => {
-        const cur = files[spec.name] ?? (await loadCollection(spec));
+        const cur = filesRef.current[spec.name] ?? (await loadCollection(spec));
         await writeCollection(spec, items, message, cur.sha);
       }),
-    [files, loadCollection, writeCollection, locked],
+    [loadCollection, writeCollection, locked],
   );
 
   const forceSaveCollection = useCallback(
@@ -122,19 +136,19 @@ export function StoreProvider({
     const file = await client.getFile(PROFILE_FILE);
     if (!file) throw new Error('profile.json is missing from the repository.');
     const state: ProfileState = { data: JSON.parse(file.text) as Item, sha: file.sha };
-    setProfile(state);
+    updateProfile(state);
     return state;
-  }, [client]);
+  }, [client, updateProfile]);
 
   const saveProfile = useCallback(
     (data: Item, message: string) =>
       locked(async () => {
-        const cur = profile ?? (await loadProfile());
+        const cur = profileRef.current ?? (await loadProfile());
         const body = utf8ToBase64(`${JSON.stringify(data, null, 2)}\n`);
         const res = await client.putFile(PROFILE_FILE, body, message, cur.sha);
-        setProfile({ data, sha: res.sha });
+        updateProfile({ data, sha: res.sha });
       }),
-    [client, profile, loadProfile, locked],
+    [client, loadProfile, locked, updateProfile],
   );
 
   const uploadMedia = useCallback(
