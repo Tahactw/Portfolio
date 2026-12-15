@@ -38,6 +38,7 @@ export default function ItemEditor({
   const [draftOffer, setDraftOffer] = useState<Item | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const slugTouched = useRef(false);
+  const savingRef = useRef(false);
   const draftKey = `${DRAFT_PREFIX}${spec.name}:${itemId ?? 'new'}`;
 
   /* ------------------------------------------------------------- load */
@@ -90,13 +91,17 @@ export default function ItemEditor({
 
   /* -------------------------------------------------- autosave drafts */
   useEffect(() => {
-    if (!value || JSON.stringify(value) === baseline) return;
+    // While an earlier draft is on offer, autosave must not overwrite it
+    // in storage before the owner chooses Restore or Discard — typing
+    // first would otherwise destroy the stored draft silently. Once the
+    // offer is resolved this effect re-runs and saves current edits.
+    if (!value || draftOffer || JSON.stringify(value) === baseline) return;
     try {
       localStorage.setItem(draftKey, JSON.stringify({ value, at: Date.now() }));
     } catch {
       /* storage full/unavailable — autosave silently off */
     }
-  }, [value, baseline, draftKey]);
+  }, [value, baseline, draftKey, draftOffer]);
 
   /* ------------------------------------------------------ field logic */
   const currentCategory =
@@ -156,7 +161,7 @@ export default function ItemEditor({
 
   /* -------------------------------------------------------------- save */
   async function save() {
-    if (!value || !items) return;
+    if (!value || !items || savingRef.current) return;
     const otherIds = new Set(
       items.filter((i) => String(i['id']) !== itemId).map((i) => String(i['id'])),
     );
@@ -194,6 +199,7 @@ export default function ItemEditor({
     }
     const message = `${itemId ? 'Update' : 'Add'} ${spec.itemNoun}: ${title}`;
 
+    savingRef.current = true;
     setSaving(true);
     try {
       await store.saveCollection(spec, nextItems, message);
@@ -219,6 +225,7 @@ export default function ItemEditor({
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -239,6 +246,7 @@ export default function ItemEditor({
   }
 
   function cancel() {
+    if (savingRef.current) return; // let the in-flight save land first
     const dirty = value && JSON.stringify(value) !== baseline;
     if (dirty && !window.confirm('Leave without saving? Your edits stay as a local draft on this device.')) {
       return;
@@ -324,6 +332,15 @@ export default function ItemEditor({
             <button
               type="button"
               onClick={() => {
+                const dirty = JSON.stringify(value) !== baseline;
+                if (
+                  dirty &&
+                  !window.confirm(
+                    'Restore the earlier draft? It will replace the edits you just made in this session.',
+                  )
+                ) {
+                  return;
+                }
                 setValue(draftOffer);
                 slugTouched.current = true;
                 setDraftOffer(null);
@@ -440,6 +457,7 @@ export default function ItemEditor({
               <label className="flex items-center gap-2 cursor-pointer min-h-[44px]">
                 <input
                   type="checkbox"
+                  disabled={saving}
                   checked={value['published'] === true}
                   onChange={(e) => setField('published', e.target.checked)}
                   className="w-4 h-4 accent-[var(--c-accent)]"
