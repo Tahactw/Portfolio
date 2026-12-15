@@ -23,8 +23,17 @@ export function wireModelViewers(root: ParentNode = document): void {
       }
       btn.disabled = true;
       btn.textContent = 'Loading viewer…';
+      // The viewer chunk takes a moment; if the visitor navigates away
+      // (ClientRouter swap) while it loads, the continuation below must
+      // not mutate the detached host or steal focus from the new page.
+      let aborted = false;
+      const onSwap = () => {
+        aborted = true;
+      };
+      document.addEventListener('astro:before-swap', onSwap, { once: true });
       try {
         await import('@google/model-viewer');
+        if (aborted || !host.isConnected) return;
         const mv = document.createElement('model-viewer');
         mv.setAttribute('src', host.dataset.src ?? '');
         mv.setAttribute('alt', host.dataset.alt ?? '3D model');
@@ -66,12 +75,15 @@ export function wireModelViewers(root: ParentNode = document): void {
         // The clicked button is gone; land keyboard/SR focus on the viewer.
         mv.focus({ preventScroll: true });
       } catch {
+        if (aborted || !host.isConnected) return;
         btn.disabled = false;
         btn.textContent = 'The viewer failed to load — tap to power on again';
         // Disabling the clicked button dropped keyboard/SR focus to
         // <body>; the model-load error path above restores it, so the
         // import-failure path must too.
         btn.focus({ preventScroll: true });
+      } finally {
+        document.removeEventListener('astro:before-swap', onSwap);
       }
     });
   }
