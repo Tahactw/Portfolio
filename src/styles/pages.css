@@ -1194,3 +1194,56 @@ fieldset.ref-facet { margin: 0; padding: 0; border: 0; min-width: 0; }
     transform: none;
   }
 }
+
+/* Press-feedback parity (Gemini audit 18:55): action pills and project
+   cards match .ref-chip:active (0.97) and shipped detail/nav controls.
+   Inline prose/footer/row links deliberately excluded (text links). */
+.ref-pill:active {
+  border-color: #000;
+  background: #000;
+  transform: scale(0.97);
+}
+.ref-pill--light:active {
+  border-color: rgba(0, 0, 0, 0.45);
+  background: #dfdfdf;
+  color: #1a1a1a;
+  transform: scale(0.97);
+}
+/* In-flight contact submit must not feel clickable. */
+.ref-pill[aria-disabled='true']:active {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  transform: none;
+}
+/* The stretched title link intercepts pointer events across the card, so
+   card press is driven at card level; 0.99 on a wide card, not 0.97. */
+.ref-card:active {
+  transform: scale(0.99);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.ref-card:active .ref-pill {
+  border-color: #000;
+  background: #000;
+}
+.ref-clear:active { color: #000; }
+@media (prefers-reduced-motion: reduce) {
+  .ref-pill:active,
+  .ref-pill--light:active,
+  .ref-card:active {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .ref-pill:active,
+  .ref-pill--light:active,
+  .ref-card:active .ref-pill {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    transform: none;
+  }
+  .ref-card:active {
+    border-color: Highlight;
+    transform: none;
+  }
+}
