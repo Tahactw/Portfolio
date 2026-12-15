@@ -307,9 +307,20 @@ function draw(progress: number): void {
   context.fillText(coordinates, readoutX, readoutY);
 }
 
+function renderCurrent(): void {
+  // Like every sibling scene: reduced motion overrides the rendered frame
+  // (centered lens) without discarding the scroll progress, so re-init on
+  // astro:page-load and motion-preference flips resume where the scene was
+  // instead of snapping the lens back to the start. draw() records what it
+  // rendered, so restore the stored progress after a reduced-motion frame.
+  const progress = currentProgress;
+  draw(reducedMotionQuery.matches ? 0.5 : progress);
+  currentProgress = progress;
+}
+
 function handleResize(): void {
   resizeCanvas();
-  draw(currentProgress);
+  renderCurrent();
 }
 
 function initPixelLens(): void {
@@ -317,12 +328,7 @@ function initPixelLens(): void {
   if (!scene || !canvas || !context) return;
   sizeInitialized = false;
   resizeCanvas();
-
-  if (reducedMotionQuery.matches) {
-    draw(0.5);
-  } else {
-    draw(0);
-  }
+  renderCurrent();
 
   resizeObserver?.disconnect();
   resizeObserver = new ResizeObserver(handleResize);
@@ -333,6 +339,7 @@ initPixelLens();
 document.addEventListener('astro:page-load', initPixelLens);
 // Also catch DPR-only changes that may not alter the scene's content box.
 window.addEventListener('resize', handleResize, { passive: true });
+reducedMotionQuery.addEventListener('change', renderCurrent);
 
 registerScene({
   id: 'pixel-lens',
