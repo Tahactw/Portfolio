@@ -132,6 +132,8 @@ const hasProjects = projects.length > 0;
       <EmptyState
         heading="No matches"
         message="Nothing fits that combination. Loosen a filter and look again."
+        actionButtonId="filter-empty-clear"
+        actionLabel="Clear filters"
       />
     </div>
   </>
@@ -295,8 +297,8 @@ const hasProjects = projects.length > 0;
         else state.tags.add(v);
         apply(true);
       });
-    clearBtn?.addEventListener('click', () => {
-      // apply() hides this button, so focus must land somewhere deliberate.
+    function clearFilters() {
+      // apply() hides both clear buttons, so focus must land somewhere deliberate.
       // Return it to the control the visitor actually filtered with —
       // search only if they typed a query, otherwise the active category
       // chip, else the first selected tag chip — mirroring certificates'
@@ -313,7 +315,11 @@ const hasProjects = projects.length > 0;
       if (search) search.value = '';
       apply(true);
       returnTo?.focus();
-    });
+    }
+    clearBtn?.addEventListener('click', clearFilters);
+    // Same reset from inside the no-matches box, where attention lands
+    // instead of back up at the filter bar.
+    document.getElementById('filter-empty-clear')?.addEventListener('click', clearFilters);
 
     // A pending FLIP must not fire after ClientRouter swaps this grid out:
     // it would animate detached cards mid-transition for nothing.
