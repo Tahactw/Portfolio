@@ -38,11 +38,24 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         if (!list.includes(source)) list.push(source);
         referenced.set(path, list);
       };
+      const mediaPathPattern = /\/media\/[^\s)"'\]]+/g;
       const scan = (v: unknown, source: string) => {
-        if (typeof v === 'string' && v.startsWith('/media/')) note(v, source);
-        else if (Array.isArray(v)) for (const x of v) scan(x, source);
-        else if (v && typeof v === 'object')
+        if (typeof v === 'string') {
+          if (v.startsWith('/media/')) {
+            note(v, source);
+          } else {
+            // Markdown fields embed paths (![alt](/media/...)) inside a
+            // longer string; without this those images look unused and
+            // deletable here while a case study still shows them.
+            for (const match of v.matchAll(mediaPathPattern)) {
+              note(match[0], source);
+            }
+          }
+        } else if (Array.isArray(v)) {
+          for (const x of v) scan(x, source);
+        } else if (v && typeof v === 'object') {
           for (const x of Object.values(v as Record<string, unknown>)) scan(x, source);
+        }
       };
       for (const spec of collections) {
         const state = await store.loadCollection(spec);
