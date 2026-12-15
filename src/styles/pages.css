@@ -1170,3 +1170,27 @@ fieldset.ref-facet { margin: 0; padding: 0; border: 0; min-width: 0; }
 @media (prefers-reduced-motion: reduce) {
   #project-grid .is-leaving { transition: none; }
 }
+
+/* Nav micro-interaction parity (Gemini audit 18:40): RefPage pills get the
+   same settle transition the homepage/detail navs already carry, plus
+   tactile press feedback. */
+.ref-page__links a {
+  transition: background-color var(--dur-fast) var(--ease-settle), transform var(--dur-fast) var(--ease-settle);
+}
+.ref-page__links a:active {
+  background: #dfdfdf;
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref-page__links a {
+    transition: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .ref-page__links a:active {
+    background: Highlight;
+    color: HighlightText;
+    transform: none;
+  }
+}

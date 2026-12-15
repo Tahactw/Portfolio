@@ -1656,3 +1656,26 @@ body:has(.ref-home) { background: #000; }
     display: none !important;
   }
 }
+
+/* Nav press feedback (Gemini audit 18:40): extend the pill transition to
+   transform so the :active scale settles on the same cadence. */
+.ref-nav__links a {
+  transition: background-color var(--dur-fast) var(--ease-settle), transform var(--dur-fast) var(--ease-settle);
+}
+.ref-nav__links a:active {
+  background: #292929;
+  transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ref-nav__links a {
+    transition: none;
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .ref-nav__links a:active {
+    background: Highlight;
+    color: HighlightText;
+    transform: none;
+  }
+}
