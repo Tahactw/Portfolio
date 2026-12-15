@@ -6,7 +6,11 @@ export const GET: APIRoute = ({ site }) => {
   const body = [
     'User-agent: *',
     'Allow: /',
-    `Disallow: ${base}/admin`,
+    // Exact admin route + its subtree only: a bare "/admin" prefix rule
+    // also blocks sibling routes that merely start with "admin"
+    // (robots.txt Disallow is prefix-matched).
+    `Disallow: ${base}/admin$`,
+    `Disallow: ${base}/admin/`,
     '',
     `Sitemap: ${sitemap}`,
     '',
