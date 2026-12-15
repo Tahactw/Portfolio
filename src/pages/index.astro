@@ -8,8 +8,9 @@ import '../styles/reference.css';
 
 // SEO copy matched to the reference homepage positioning; verified work only.
 const title = `${profile.name} | Robotics, Control & Embedded Systems`;
-const description =
-  'Taha Mohammed, mechatronics engineer in Cairo, Egypt, specializing in robotics, control, and embedded systems.';
+// Name/location derive from profile like the title above, so an admin
+// profile edit can never leave the meta/OG copy naming someone else.
+const description = `${profile.name}, mechatronics engineer in ${profile.location}, specializing in robotics, control, and embedded systems.`;
 const year = new Date().getFullYear();
 
 // Free-time scene: Taha's personal photos drop in via profile.freeTimePhotos;
@@ -34,7 +35,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
   title={title}
   description={description}
   ogImage={withBase('/og-home.png')}
-  ogImageAlt="Taha Mohammed — Mechatronics engineer. Robotics, control, embedded."
+  ogImageAlt={`${profile.name} — Mechatronics engineer. Robotics, control, embedded.`}
   themeColor="#000000"
   jsonLd={jsonLd}
   bare
@@ -42,7 +43,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
   <div class="ref-home">
     <header>
       <nav class="ref-nav" aria-label="Primary">
-        <a class="ref-nav__mark" href={withBase('/')} aria-label="TM — Taha Mohammed, home" aria-current="page">TM</a>
+        <a class="ref-nav__mark" href={withBase('/')} aria-label={`TM — ${profile.name}, home`} aria-current="page">TM</a>
         <span class="ref-nav__rule" aria-hidden="true"></span>
         <ul class="ref-nav__links">
           <li><a href="#work">Work</a></li>
@@ -301,7 +302,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
         <div class="ref-scene" data-scene="photo-word">
           <p class="ref-scene__statement ref-scene__statement--photo">
             <span class="ref-scene__giant" aria-hidden="true">TAHA</span>
-            <span class="ref-scene__photo-caption">That's me. Taha Mohammed.</span>
+            <span class="ref-scene__photo-caption">That's me. {profile.name}.</span>
           </p>
         </div>
 
