@@ -212,9 +212,25 @@ export default function ItemEditor({
         if (retry) {
           try {
             const fresh = await store.loadCollection(spec);
+            // A new orderable item's order was derived from the pre-save
+            // snapshot; recompute it against the fresh collection so a
+            // concurrent add cannot leave two items sharing one order.
+            let retryCandidate = candidate;
+            if (!itemId && spec.orderable) {
+              const maxOrder = Math.max(
+                0,
+                ...fresh.items
+                  .filter((i) => String(i['id']) !== String(candidate['id']))
+                  .map((i) => Number(i['order'] ?? 0)),
+              );
+              retryCandidate = { ...candidate, order: maxOrder + 1 };
+            }
             const freshNext = itemId
-              ? fresh.items.map((i) => (String(i['id']) === itemId ? candidate : i))
-              : [...fresh.items.filter((i) => String(i['id']) !== String(candidate['id'])), candidate];
+              ? fresh.items.map((i) => (String(i['id']) === itemId ? retryCandidate : i))
+              : [
+                  ...fresh.items.filter((i) => String(i['id']) !== String(retryCandidate['id'])),
+                  retryCandidate,
+                ];
             await store.saveCollection(spec, freshNext, message);
             afterSave();
           } catch (e2) {
