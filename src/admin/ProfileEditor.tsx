@@ -95,15 +95,19 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       }
     }
     const socials = (value['socials'] as Record<string, unknown> | undefined) ?? {};
+    const seenSocialUrls = new Set<string>();
     for (const k of ['github', 'linkedin', 'x'] as const) {
       const link = socials[k];
-      if (
-        link !== undefined &&
-        link !== null &&
-        link !== '' &&
-        (typeof link !== 'string' || !/^https:\/\//.test(link))
-      ) {
-        errs[`socials.${k}`] = 'Enter the full address, starting with https://, or leave it empty.';
+      if (link !== undefined && link !== null && link !== '') {
+        if (typeof link !== 'string' || !/^https:\/\//.test(link)) {
+          errs[`socials.${k}`] = 'Enter the full address, starting with https://, or leave it empty.';
+        } else if (/\s/.test(link)) {
+          errs[`socials.${k}`] = 'Remove spaces from the address.';
+        } else if (seenSocialUrls.has(link)) {
+          errs[`socials.${k}`] = 'Each social link should point to a different profile.';
+        } else {
+          seenSocialUrls.add(link);
+        }
       }
     }
     setErrors(errs);
