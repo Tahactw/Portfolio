@@ -199,6 +199,13 @@ const x = profile.socials.x;
       }
       if (!ok || !status) return;
 
+      // Snapshot what is actually being sent: the fields stay editable
+      // while the POST is in flight, and a blanket form.reset() on success
+      // would silently wipe anything typed in the meantime.
+      const submitted = fields.map(
+        (f) =>
+          (document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement).value,
+      );
       sending = true;
       form.setAttribute('aria-busy', 'true');
       submitBtn?.setAttribute('aria-disabled', 'true');
@@ -210,7 +217,20 @@ const x = profile.socials.x;
           headers: { Accept: 'application/json' },
         });
         if (res.ok) {
-          form.reset();
+          // Clear only fields still holding the submitted value; edits made
+          // while sending are the visitor's next message, not debris. Reset
+          // fields also drop aria-invalid — "false" on a now-empty required
+          // field claims a validity nobody has checked.
+          fields.forEach((f, i) => {
+            const input = document.getElementById(f.input) as
+              | HTMLInputElement
+              | HTMLTextAreaElement;
+            if (input.value === submitted[i]) {
+              input.value = '';
+              input.removeAttribute('aria-invalid');
+              document.getElementById(f.err)?.classList.add('hidden');
+            }
+          });
           status.textContent = 'Sent. Thanks — I\'ll reply by email.';
         } else {
           status.textContent = 'That didn\'t send. Try again, or email me directly instead.';
