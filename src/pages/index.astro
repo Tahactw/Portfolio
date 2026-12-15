@@ -381,7 +381,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
                 rel="noopener noreferrer"
                 aria-label="GitHub (opens in a new tab)"
               >
-                GitHub
+                GitHub <span aria-hidden="true">↗</span>
               </a>
             )}
             <a class="ref-work__empty-action" href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email about working together`}>Contact</a>
@@ -397,7 +397,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
         {profile.socials.github && (
           <>
             {' · '}
-            <a href={profile.socials.github} target="_blank" rel="me noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub</a>
+            <a href={profile.socials.github} target="_blank" rel="me noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
           </>
         )}
         {' · '}
