@@ -125,7 +125,17 @@ marked.use({
       const externalAttributes = target.external
         ? ' target="_blank" rel="noopener noreferrer"'
         : '';
-      return `<a href="${escapeHtml(target.href)}"${titleAttribute}${externalAttributes}>${text}</a>`;
+      // Every hand-written external link on the site announces the new
+      // tab ("GitHub (opens in a new tab)"); authored Markdown links
+      // opened one silently for screen-reader users. The sr-only span
+      // joins the accessible name without changing the visible text —
+      // an aria-label would replace the authored text instead. Tailwind
+      // scans src/**/*.ts, so the utility ships wherever global.css
+      // loads (BaseLayout pages and the admin preview alike).
+      const newTabNote = target.external
+        ? '<span class="sr-only"> (opens in a new tab)</span>'
+        : '';
+      return `<a href="${escapeHtml(target.href)}"${titleAttribute}${externalAttributes}>${text}${newTabNote}</a>`;
     },
     image({ href, title, text }: Tokens.Image) {
       const src = safeImageHref(href);
