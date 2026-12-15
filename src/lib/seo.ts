@@ -34,7 +34,19 @@ export function personLd(
     alumniOf?: { '@type': 'EducationalOrganization'; name: string }[];
   },
 ): JsonLd {
-  const [locality, country] = profile.location.split(',').map((part) => part.trim());
+  // Location is free text from the admin ("Cairo, Egypt" today, but a
+  // three-part "New Cairo, Cairo, Egypt" is just as plausible): the last
+  // comma segment is the country and everything before it is the locality.
+  // Taking segments [0] and [1] instead would report the middle segment
+  // as the country and silently drop the real one. Empty segments (a
+  // leading/trailing/doubled comma) are dropped so no blank
+  // addressLocality is ever emitted.
+  const locationParts = profile.location
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const country = locationParts.length > 1 ? locationParts[locationParts.length - 1] : undefined;
+  const locality = (country ? locationParts.slice(0, -1) : locationParts).join(', ');
   const sameAs = Object.values(profile.socials ?? {}).filter(
     (url): url is string => typeof url === 'string' && url.trim().length > 0,
   );
@@ -49,11 +61,15 @@ export function personLd(
     url: abs(site, '/'),
     image: abs(site, '/og-home.png'),
     email: profile.email,
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: locality,
-      ...(country ? { addressCountry: country } : {}),
-    },
+    ...(locality
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: locality,
+            ...(country ? { addressCountry: country } : {}),
+          },
+        }
+      : {}),
     knowsAbout: profile.categories,
     sameAs,
     ...(opts?.alumniOf && opts.alumniOf.length > 0 ? { alumniOf: opts.alumniOf } : {}),
