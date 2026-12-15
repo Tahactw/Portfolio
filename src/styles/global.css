@@ -274,10 +274,21 @@ html.no-js .reveal {
     stroke-dashoffset: 0;
     animation: none;
   }
-  * {
+  /* Pseudo-elements included, and delays zeroed too: capping duration
+     alone left staggered delays alive (e.g. the theme-turn window/glow
+     stagger up to 480ms), so reduced-motion users still waited on
+     motion choreography that was supposed to be off. */
+  *,
+  *::before,
+  *::after {
     transition-duration: 80ms !important;
+    transition-delay: 0ms !important;
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
 
