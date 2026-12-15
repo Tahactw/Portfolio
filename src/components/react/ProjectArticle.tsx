@@ -230,7 +230,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
               {p.links.map((l) => (
                 <li key={l.url}>
                   <a
-                    href={l.url}
+                    href={withBase(l.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="ref-project__link-pill"
