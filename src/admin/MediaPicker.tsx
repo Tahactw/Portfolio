@@ -65,13 +65,23 @@ export default function MediaPicker({
     function onKey(ev: KeyboardEvent) {
       if (ev.key === 'Escape' && !busyRef.current) onCloseRef.current();
       if (ev.key === 'Tab' && el) {
-        const focusables = el.querySelectorAll<HTMLElement>(
-          'button, input, [tabindex]:not([tabindex="-1"])',
-        );
+        // Only elements Tab can actually land on: the hidden file inputs
+        // (display:none) and disabled buttons must not count, or the
+        // last "focusable" is one focus can never reach and Tab escapes
+        // the dialog to the page behind it.
+        const focusables = [
+          ...el.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+              'select:not([disabled]), textarea:not([disabled]), ' +
+              '[tabindex]:not([tabindex="-1"]):not([disabled])',
+          ),
+        ].filter((n) => n.getClientRects().length > 0);
         if (focusables.length === 0) return;
         const first = focusables[0]!;
         const last = focusables[focusables.length - 1]!;
-        if (ev.shiftKey && document.activeElement === first) {
+        // The dialog itself holds focus on open, so Shift+Tab from it
+        // must wrap to the last control instead of leaving the dialog.
+        if (ev.shiftKey && (document.activeElement === first || document.activeElement === el)) {
           ev.preventDefault();
           last.focus();
         } else if (!ev.shiftKey && document.activeElement === last) {
