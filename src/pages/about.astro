@@ -66,7 +66,7 @@ const jsonLd = [
               <div>
                 <h3 class="ref-row__title">{e.role} — {e.organisation}</h3>
                 {e.location && <p class="ref-row__meta">{e.location}</p>}
-                <p class="ref-row__body">{e.description}</p>
+                {e.description?.trim() && <p class="ref-row__body">{e.description}</p>}
                 {e.highlights.length > 0 && (
                   <ul class="ref-row__highlights">
                     {e.highlights.map((highlight) => (
