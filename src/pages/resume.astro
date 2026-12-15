@@ -2,7 +2,7 @@
 import RefPage from '../components/RefPage.astro';
 import { profile, experience, education, skillGroups, projects } from '../lib/content';
 import { withBase, formatDate } from '../lib/paths';
-import { abs, breadcrumbLd, personRef, websiteId } from '../lib/seo';
+import { abs, breadcrumbLd, personLd, personRef, websiteId } from '../lib/seo';
 
 const description = `${profile.name} — ${profile.headline}. ${profile.availability}.`;
 const site = Astro.site ?? new URL('http://localhost:4321');
@@ -18,6 +18,16 @@ const jsonLd = [
     isPartOf: { '@id': websiteId(site) },
     mainEntity: personRef(site),
   },
+  // Like About (the other ProfilePage), define the full Person node the
+  // mainEntity/publisher references point at — otherwise /resume/ ships a
+  // name-only stub with no jobTitle, sameAs, or knowsAbout.
+  personLd(site, {
+    description: profile.headline,
+    alumniOf: education.map((e) => ({
+      '@type': 'EducationalOrganization' as const,
+      name: e.institution,
+    })),
+  }),
   breadcrumbLd(site, [
     ['Home', '/'],
     ['Resume', '/resume/'],
