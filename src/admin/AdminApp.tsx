@@ -3,7 +3,7 @@
  * dashboard / collection / editor / profile / media views, and toasts.
  * Loaded only on /admin as its own chunk.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GitHubClient } from './github';
 import { REPO_BRANCH, REPO_NAME, REPO_OWNER } from '../config';
 import { StoreProvider } from './store';
@@ -64,19 +64,28 @@ export default function AdminApp() {
     window.scrollTo(0, 0);
   }, [view]);
 
-  if (!token) {
+  // One client per token: a fresh instance on every render (each view
+  // change) churned every store callback identity and the context value,
+  // re-rendering all consumers for no reason.
+  const client = useMemo(
+    () =>
+      token
+        ? new GitHubClient(token, {
+            owner: REPO_OWNER,
+            repo: REPO_NAME,
+            branch: REPO_BRANCH,
+          })
+        : null,
+    [token],
+  );
+
+  if (!token || !client) {
     return (
       <ToastProvider>
         <Login onSignedIn={signIn} />
       </ToastProvider>
     );
   }
-
-  const client = new GitHubClient(token, {
-    owner: REPO_OWNER,
-    repo: REPO_NAME,
-    branch: REPO_BRANCH,
-  });
 
   return (
     <ToastProvider>
