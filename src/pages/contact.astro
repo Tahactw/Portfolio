@@ -186,6 +186,19 @@ const x = profile.socials.x;
 
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     let sending = false;
+    // Navigating away mid-POST must not strand the in-flight state on this
+    // form: clear it on swap, mirroring clearCopyStatus below. once:true so
+    // repeat visits never stack document listeners over detached forms.
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        sending = false;
+        form.removeAttribute('aria-busy');
+        submitBtn?.removeAttribute('aria-disabled');
+        if (status?.textContent === 'Sending…') status.textContent = '';
+      },
+      { once: true },
+    );
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       // One message at a time: a double-click / repeated Enter while the
