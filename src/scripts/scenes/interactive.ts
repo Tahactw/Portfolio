@@ -158,7 +158,9 @@ function refreshRefs(): void {
 }
 
 function init(): void {
-  currentProgress = 0;
+  // currentProgress starts at 0, but is retained across DOM refreshes so a
+  // view-transition replacement can immediately reproduce the latest scrub,
+  // like every sibling scene.
   refreshRefs();
 }
 
@@ -178,7 +180,7 @@ reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
 registerScene({
   id: SCENE_ID,
   onProgress: (p: number): void => {
-    currentProgress = p;
+    currentProgress = clamp01(p);
     renderCurrentProgress();
   },
 });
