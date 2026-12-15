@@ -83,9 +83,13 @@ export const education: EducationItem[] = allEducation.filter(isPublic).sort(byS
 
 /* Skill groups have no `published` flag; the seed `sample` flag is their
    unpublished state. Editing a group in the admin strips the flag, which
-   publishes it. */
+   publishes it. A group saved before any skills are added (the admin
+   does not require them) is still a draft in effect: publishing it would
+   render a bare heading + empty list on About and a dangling "Label:"
+   line on Resume, so empty groups stay off the public site until they
+   have at least one skill. */
 export const skillGroups: SkillGroup[] = allSkills
-  .filter((g) => !g.sample)
+  .filter((g) => !g.sample && g.skills.length > 0)
   .sort((a, b) => a.order - b.order);
 
 export const testimonials: Testimonial[] = allTestimonials.filter(isPublic);
