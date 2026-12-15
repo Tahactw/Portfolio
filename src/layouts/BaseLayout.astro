@@ -128,7 +128,7 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
         mirror its display:standalone + short_name there. */}
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Taha Mohammed" />
+    <meta name="apple-mobile-web-app-title" content={profile.name} />
     {/* iOS standalone status bar follows the fixed stage colour. */}
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -142,7 +142,7 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
     {themeColor && <meta name="theme-color" content={themeColor} />}
 
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content="Taha Mohammed" />
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
