@@ -588,6 +588,14 @@ body:has(.ref-detail) { background: #f7f7f7; }
   .ref-project__cover,
   .ref-project__cover > img,
   .ref-project__media-host { border-radius: 24px; }
+  /* 16/9 at phone widths (~188px at 375px) is shorter than the
+     label + play button + note stack (~190-230px), and the host's
+     overflow:hidden clipped it top and bottom. Floor the placeholder
+     only while it is showing; once the iframe swaps in, the inner is
+     gone and the host returns to a true 16/9 player frame. */
+  .ref-project__media-host[data-video-host]:has(> .ref-project__media-inner) {
+    min-height: 264px;
+  }
   .ref-project__title { font-size: clamp(34px, 10vw, 44px); }
   .ref-project__tagline { font-size: 20px; }
   .ref-project__section { margin-top: 48px; }
