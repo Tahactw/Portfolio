@@ -6,7 +6,7 @@
  * item that references it can be saved, so a saved item can never point at
  * media that does not exist.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MediaKind } from './schema';
 import { useStore } from './store';
 import { formatBytes, mediaFilename, processImage, MAX_IMAGE_BYTES } from './image';
@@ -74,11 +74,33 @@ export default function MediaPicker({
 
   useEffect(() => {
     if (tab !== 'library' || library !== null) return;
+    let cancelled = false;
     store.client
       .listTree('public/media/')
-      .then((entries) => setLibrary(entries.filter((e) => KIND_EXT[kind].test(e.path))))
-      .catch(() => setError('Could not list the media library. Check your connection and try again.'));
+      .then((entries) => {
+        if (!cancelled) setLibrary(entries.filter((e) => KIND_EXT[kind].test(e.path)));
+      })
+      .catch(() => {
+        if (!cancelled)
+          setError('Could not list the media library. Check your connection and try again.');
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [tab, library, store.client, kind]);
+
+  // One object URL per processed image, revoked when it is replaced or the
+  // picker closes — creating it in render leaked a new blob URL (pinning the
+  // whole processed image in memory) on every re-render, never revoked.
+  const previewUrl = useMemo(
+    () => (pendingImage ? URL.createObjectURL(pendingImage.blob) : null),
+    [pendingImage],
+  );
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -311,10 +333,10 @@ export default function MediaPicker({
                 <p className="mono text-[0.8rem] text-muted mt-4">Processing…</p>
               )}
 
-              {pendingImage && (
+              {pendingImage && previewUrl && (
                 <div className="border hairline rounded p-4 mt-4">
                   <img
-                    src={URL.createObjectURL(pendingImage.blob)}
+                    src={previewUrl}
                     alt="Preview of the processed upload"
                     decoding="async"
                     className="max-h-56 mx-auto border hairline rounded"
