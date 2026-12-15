@@ -4,6 +4,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import { projects, activeCategories, allProjectTags } from '../../lib/content';
 import { abs, breadcrumbLd, personRef, websiteId } from '../../lib/seo';
+import { withBase } from '../../lib/paths';
 
 const description =
   'Engineering case studies: robotics, embedded systems, control and automation projects, documented with what was built, what broke, and what was measured.';
@@ -138,6 +139,8 @@ const hasProjects = projects.length > 0;
   <EmptyState
     heading="Nothing here yet"
     message="Projects will appear here soon."
+    actionHref={withBase('/about')}
+    actionLabel="About Taha"
   />
 )}
 </RefPage>
