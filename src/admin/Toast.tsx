@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 export interface Toast {
@@ -24,15 +24,37 @@ export function useToast(): ToastValue {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(1);
+  const timers = useRef(new Map<number, number>());
 
-  const toast = useCallback((t: Omit<Toast, 'id'>) => {
-    const id = nextId.current++;
-    setToasts((all) => [...all, { ...t, id }]);
-    window.setTimeout(
-      () => setToasts((all) => all.filter((x) => x.id !== id)),
-      t.kind === 'error' ? 9000 : 6000,
-    );
+  const dismiss = useCallback((id: number) => {
+    const timer = timers.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timers.current.delete(id);
+    }
+    setToasts((all) => all.filter((x) => x.id !== id));
   }, []);
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const timer of pending.values()) window.clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
+
+  const toast = useCallback(
+    (t: Omit<Toast, 'id'>) => {
+      const id = nextId.current++;
+      setToasts((all) => [...all, { ...t, id }]);
+      const timer = window.setTimeout(
+        () => dismiss(id),
+        t.kind === 'error' ? 9000 : 6000,
+      );
+      timers.current.set(id, timer);
+    },
+    [dismiss],
+  );
 
   return (
     <Ctx.Provider value={{ toast }}>
@@ -49,7 +71,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               t.kind === 'error' ? 'border-accent' : 'border-line-strong'
             }`}
           >
-            <p className="text-[0.9rem]">{t.text}</p>
+            <div className="flex items-start gap-2">
+              <p className="text-[0.9rem] flex-1">{t.text}</p>
+              <button
+                type="button"
+                onClick={() => dismiss(t.id)}
+                aria-label="Dismiss notification"
+                className="mono text-muted hover:text-text w-11 h-11 -my-2.5 -mr-2.5 shrink-0 transition-colors"
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+            </div>
             {t.linkHref && (
               <a
                 href={t.linkHref}
