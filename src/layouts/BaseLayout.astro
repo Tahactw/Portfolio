@@ -402,7 +402,27 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
             for (const e of entries) {
               if (e.isIntersecting) {
                 const el = e.target as HTMLElement;
-                el.style.transitionDelay = `${Math.min(i * 40, 160)}ms`;
+                // No stagger for reduced-motion visitors: the CSS shortens
+                // the reveal to 80ms, but an inline delay would still hold
+                // each element back up to 160ms before it appears.
+                const delay = window.matchMedia(
+                  '(prefers-reduced-motion: reduce)',
+                ).matches
+                  ? 0
+                  : Math.min(i * 40, 160);
+                if (delay > 0) {
+                  el.style.transitionDelay = `${delay}ms`;
+                  // Clear the stagger once the reveal settles so the inline
+                  // delay never leaks into any later transition on the
+                  // element; timeout covers transitionend not firing.
+                  const clearDelay = () => {
+                    el.style.transitionDelay = '';
+                  };
+                  el.addEventListener('transitionend', clearDelay, {
+                    once: true,
+                  });
+                  window.setTimeout(clearDelay, delay + 500);
+                }
                 el.classList.add('is-in');
                 io.unobserve(el);
                 i += 1;
