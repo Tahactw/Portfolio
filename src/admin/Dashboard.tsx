@@ -73,20 +73,27 @@ export default function Dashboard({
     )
       return;
     setRemovingSamples(true);
+    // Collections are saved one at a time, so a failure part-way leaves the
+    // earlier ones already cleaned on GitHub. Reflect each save in the rows
+    // as it lands; updating only after the whole loop left the banner and
+    // counts claiming samples that were already gone, and a retry would
+    // re-save those collections for nothing.
+    let cleaned = 0;
     try {
       for (const row of rows) {
         if (row.samples === 0) continue;
         const state = await store.loadCollection(row.spec);
         const kept = state.items.filter((i) => i['sample'] !== true);
         await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
+        cleaned += 1;
+        setRows((rs) =>
+          rs.map((r) =>
+            r.spec.name === row.spec.name
+              ? { ...r, count: r.count === null ? null : r.count - r.samples, samples: 0 }
+              : r,
+          ),
+        );
       }
-      setRows((rs) =>
-        rs.map((r) => ({
-          ...r,
-          count: r.count === null ? null : r.count - r.samples,
-          samples: 0,
-        })),
-      );
       toast({
         kind: 'ok',
         text: 'All sample content removed. Your site updates in about a minute.',
@@ -94,9 +101,13 @@ export default function Dashboard({
         linkLabel: 'Watch the update',
       });
     } catch (e) {
+      const detail = e instanceof Error ? e.message : 'Removing samples failed.';
       toast({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Removing samples failed part-way — reload and check each collection.',
+        text:
+          cleaned > 0
+            ? `${detail} ${cleaned} collection${cleaned === 1 ? ' was' : 's were'} already cleaned — the counts above show what is left.`
+            : detail,
       });
     } finally {
       setRemovingSamples(false);
