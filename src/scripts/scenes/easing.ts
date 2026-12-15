@@ -192,13 +192,14 @@ function renderCurrentProgress(): void {
 
 function init(): void {
   refreshRefs();
-  // currentProgress starts at 0, but is retained across DOM refreshes so a
-  // view-transition replacement can immediately reproduce the latest scrub.
+  // Reset to 0 on astro:before-swap; on astro:page-load engine mount pushes
+  // restored progress before init runs, then render at currentProgress.
   renderCurrentProgress();
 }
 
 init();
 document.addEventListener('astro:page-load', init);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 window.addEventListener('resize', renderCurrentProgress, { passive: true });
 motionPreference.addEventListener('change', renderCurrentProgress);
 

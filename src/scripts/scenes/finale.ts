@@ -63,6 +63,7 @@ function init(): void {
 }
 
 document.addEventListener('astro:page-load', init);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 window.addEventListener('resize', renderCurrent, { passive: true });
 reducedMotion.addEventListener('change', renderCurrent);
 

@@ -283,5 +283,6 @@ registerScene({
 window.addEventListener('resize', renderCurrentProgress, { passive: true });
 reducedMotionQuery.addEventListener('change', renderCurrentProgress);
 document.addEventListener('astro:page-load', init);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 
 init();

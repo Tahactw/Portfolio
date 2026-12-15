@@ -158,9 +158,8 @@ function refreshRefs(): void {
 }
 
 function init(): void {
-  // currentProgress starts at 0, but is retained across DOM refreshes so a
-  // view-transition replacement can immediately reproduce the latest scrub,
-  // like every sibling scene.
+  // currentProgress is cleared on astro:before-swap and re-populated by engine
+  // mount/refresh before astro:page-load init renders the active state.
   refreshRefs();
 }
 
@@ -174,6 +173,7 @@ function handleMotionPreferenceChange(): void {
 
 init();
 document.addEventListener('astro:page-load', init);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 window.addEventListener('resize', handleResize, { passive: true });
 reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
 
