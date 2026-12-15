@@ -209,6 +209,10 @@ export function validateProjects(data: unknown): Project[] {
     for (const m of o['models'] as Record<string, unknown>[]) {
       str(m, 'src', `${where} › model`);
       str(m, 'label', `${where} › model`);
+      // Poster was the one optional field never validated: a whitespace
+      // value is truthy, so it rendered a broken poster <img> and a
+      // broken model-viewer poster instead of no poster at all.
+      str(m, 'poster', `${where} › model`, false);
     }
     for (const v of o['videos'] as Record<string, unknown>[]) {
       const p = str(v, 'provider', `${where} › video`);
