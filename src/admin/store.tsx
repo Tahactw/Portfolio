@@ -179,7 +179,23 @@ export function StoreProvider({
   const loadProfile = useCallback(async (): Promise<ProfileState> => {
     const file = await client.getFile(PROFILE_FILE);
     if (!file) throw new Error('profile.json is missing from the repository.');
-    const state: ProfileState = { data: JSON.parse(file.text) as Item, sha: file.sha };
+    // Same guard loadCollection already has: a hand-edited profile.json
+    // that is malformed (or valid JSON but not an object) must surface
+    // the recovery instruction, not a raw SyntaxError / a cast lie that
+    // crashes the profile editor downstream.
+    let data: Item;
+    try {
+      const parsed = JSON.parse(file.text) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Invalid profile object');
+      }
+      data = parsed as Item;
+    } catch {
+      throw new Error(
+        `${PROFILE_FILE} in the repository is not valid JSON. Restore it from GitHub's file history before editing here.`,
+      );
+    }
+    const state: ProfileState = { data, sha: file.sha };
     updateProfile(state);
     return state;
   }, [client, updateProfile]);
