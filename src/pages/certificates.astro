@@ -2,7 +2,7 @@
 import RefPage from '../components/RefPage.astro';
 import CertCard from '../components/CertCard.astro';
 import EmptyState from '../components/EmptyState.astro';
-import { certificates, certificateSkills } from '../lib/content';
+import { certificates, certificateSkills, profile } from '../lib/content';
 import { abs, breadcrumbLd, personRef, websiteId } from '../lib/seo';
 import { withBase } from '../lib/paths';
 
@@ -16,7 +16,7 @@ const jsonLd = [
     '@type': 'CollectionPage',
     '@id': `${certificatesUrl}#webpage`,
     url: certificatesUrl,
-    name: 'Certificates — Taha Mohammed',
+    name: `Certificates — ${profile.name}`,
     description,
     isPartOf: { '@id': websiteId(site) },
     about: personRef(site),
@@ -50,7 +50,7 @@ const issuers = [...groups.keys()];
 ---
 
 <RefPage
-  title="Certificates — Taha Mohammed"
+  title={`Certificates — ${profile.name}`}
   description={description}
   jsonLd={jsonLd}
 >
