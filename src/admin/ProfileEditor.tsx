@@ -17,6 +17,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
   const store = useStore();
   const { toast } = useToast();
   const [value, setValue] = useState<Item | null>(null);
+  const [baseline, setBaseline] = useState<string>('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [picker, setPicker] = useState<PickerState | null>(null);
   const [saving, setSaving] = useState(false);
@@ -27,7 +28,10 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     store
       .loadProfile()
       .then((p) => {
-        if (!cancelled) setValue(p.data);
+        if (!cancelled) {
+          setValue(p.data);
+          setBaseline(JSON.stringify(p.data));
+        }
       })
       .catch((e) => {
         if (!cancelled)
@@ -111,6 +115,15 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     }
   }
 
+  function cancel() {
+    if (saving) return;
+    const dirty = value && JSON.stringify(value) !== baseline;
+    if (dirty && !window.confirm('Leave without saving? Your changes will be lost.')) {
+      return;
+    }
+    onDone();
+  }
+
   if (loadError) {
     return (
       <div role="alert" className="border border-accent rounded p-4 text-[0.9rem]">
@@ -124,7 +137,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     <div>
       <button
         type="button"
-        onClick={onDone}
+        onClick={cancel}
         className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
       >
         <span aria-hidden="true">←</span> Dashboard
@@ -200,7 +213,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
         <div className="wrap flex items-center justify-end gap-3 py-3">
           <button
             type="button"
-            onClick={onDone}
+            onClick={cancel}
             className="mono text-[0.8rem] text-muted hover:text-text px-3 py-2.5 min-h-[44px] transition-colors"
           >
             Cancel
