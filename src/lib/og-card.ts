@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 import sharp from 'sharp';
 import type { Profile, Project } from './types';
-import { PROJECT_STATUS_LABEL } from './paths';
+import { PROJECT_STATUS_LABEL, stripBase } from './paths';
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -118,7 +118,10 @@ function overlaySvg(project: Project, profile: Profile, hasCover: boolean): stri
 /** Resolve a base-relative MediaRef to a file under public/, or null. */
 function coverPath(project: Project): string | null {
   if (!project.cover) return null;
-  const rel = normalize(project.cover.replace(/^\/+/, ''));
+  // Stored base-relative, but a base-prefixed cover renders fine on the
+  // page through withBase — strip the base or the public/ lookup misses
+  // and the card silently loses its cover backdrop.
+  const rel = normalize(stripBase(project.cover).replace(/^\/+/, ''));
   if (rel.startsWith('..')) return null;
   const abs = join(process.cwd(), 'public', rel);
   return existsSync(abs) ? abs : null;
