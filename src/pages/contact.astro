@@ -271,12 +271,18 @@ const x = profile.socials.x;
     });
   }
   }
+  let copyResetTimer: number | undefined;
+  function clearCopyStatus() {
+    window.clearTimeout(copyResetTimer);
+    copyResetTimer = undefined;
+    const status = document.getElementById('copy-email-status');
+    if (status) status.textContent = '';
+  }
   function initCopyEmail() {
     const btn = document.getElementById('copy-email') as HTMLButtonElement | null;
     if (!btn || btn.dataset.wired) return;
     btn.dataset.wired = '1';
     const status = document.getElementById('copy-email-status');
-    let resetTimer: number | undefined;
     btn.addEventListener('click', async () => {
       const email = btn.dataset.email ?? '';
       let copied = false;
@@ -305,12 +311,14 @@ const x = profile.socials.x;
           ? 'Copied — paste it into your mail app.'
           : `Copy didn't work here — the address is ${email}.`;
       }
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
+      window.clearTimeout(copyResetTimer);
+      copyResetTimer = window.setTimeout(() => {
+        copyResetTimer = undefined;
         if (status) status.textContent = '';
       }, 4000);
     });
   }
   document.addEventListener('astro:page-load', initContactForm);
   document.addEventListener('astro:page-load', initCopyEmail);
+  document.addEventListener('astro:before-swap', clearCopyStatus);
 </script>
