@@ -52,6 +52,16 @@ function bool(o: Record<string, unknown>, key: string, where: string): boolean {
   return v;
 }
 
+/* `sample` is the seed-content honesty gate: content.ts keeps sample
+   items off the public site by comparing `sample !== true` (and
+   `!g.sample` for skill groups). A non-boolean value — a hand-edited
+   "true" string — slips past the strict comparison and publishes seed
+   content as if it were Taha's own, so every collection that carries
+   the flag validates its type when present. */
+function sampleFlag(o: Record<string, unknown>, where: string): void {
+  if (o['sample'] !== undefined) bool(o, 'sample', where);
+}
+
 function num(o: Record<string, unknown>, key: string, where: string, required = true): number {
   const v = o[key];
   if (v === undefined || v === null) {
@@ -191,6 +201,7 @@ export function validateProjects(data: unknown): Project[] {
     bool(o, 'featured', where);
     bool(o, 'confidential', where);
     bool(o, 'published', where);
+    sampleFlag(o, where);
     num(o, 'order', where);
     for (const k of ['models', 'videos', 'links', 'metrics'] as const) {
       if (!Array.isArray(o[k])) fail(where, `"${k}" must be a list (use [] when empty)`);
@@ -260,6 +271,7 @@ export function validateCertificates(data: unknown): Certificate[] {
     filterTokens(strArr(o, 'skills', where), 'skills', where, '|');
     bool(o, 'featured', where);
     bool(o, 'published', where);
+    sampleFlag(o, where);
   }
   uniqueIds(items as unknown as { id: string }[], 'certificates.json');
   return items as unknown as Certificate[];
@@ -279,6 +291,7 @@ export function validateExperience(data: unknown): ExperienceItem[] {
     str(o, 'description', where);
     strArr(o, 'highlights', where);
     bool(o, 'published', where);
+    sampleFlag(o, where);
   }
   uniqueIds(items as unknown as { id: string }[], 'experience.json');
   return items as unknown as ExperienceItem[];
@@ -298,6 +311,7 @@ export function validateEducation(data: unknown): EducationItem[] {
     str(o, 'description', where, false);
     strArr(o, 'coursework', where);
     bool(o, 'published', where);
+    sampleFlag(o, where);
   }
   uniqueIds(items as unknown as { id: string }[], 'education.json');
   return items as unknown as EducationItem[];
@@ -311,6 +325,7 @@ export function validateSkills(data: unknown): SkillGroup[] {
     str(o, 'label', where);
     strArr(o, 'skills', where);
     num(o, 'order', where);
+    sampleFlag(o, where);
   }
   uniqueIds(items as unknown as { id: string }[], 'skills.json');
   return items as unknown as SkillGroup[];
@@ -329,6 +344,7 @@ export function validateTestimonials(data: unknown): Testimonial[] {
     if (link && !/^https:\/\//.test(link))
       fail(where, `link "${link}" must start with https://`);
     bool(o, 'published', where);
+    sampleFlag(o, where);
   }
   uniqueIds(items as unknown as { id: string }[], 'testimonials.json');
   return items as unknown as Testimonial[];
