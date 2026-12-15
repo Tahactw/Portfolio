@@ -210,6 +210,18 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
         if (!window.__themeSwapBound) {
           window.__themeSwapBound = true;
           document.addEventListener('astro:after-swap', applyTheme);
+          // ClientRouter removes the clicked link with the old DOM, so
+          // keyboard/screen-reader focus falls to <body> and the next Tab
+          // restarts from the header on every navigation. Land it on
+          // #main (tabindex="-1" on every shell) like a fresh page load.
+          // Hash navigations keep their anchor target, and focus that
+          // survived the swap (persisted element) is never stolen.
+          document.addEventListener('astro:after-swap', function () {
+            if (window.location.hash) return;
+            if (document.activeElement && document.activeElement !== document.body) return;
+            var main = document.getElementById('main');
+            if (main) main.focus({ preventScroll: true });
+          });
         }
       })();
     </script>
