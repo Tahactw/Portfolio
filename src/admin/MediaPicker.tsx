@@ -46,12 +46,24 @@ export default function MediaPicker({
   const fileInput = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
 
-  // focus the dialog on open; Escape closes; focus is kept inside
+  // Latest callbacks/state for the mount-only dialog effect below: parents
+  // pass an inline onClose, so depending on it would re-run the effect (and
+  // re-steal focus to the dialog) on every parent re-render.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+
+  // focus the dialog on open; Escape closes (never mid-upload, while a file
+  // is committing to GitHub); focus is kept inside, then returned to the
+  // button that opened the picker instead of falling back to <body>
   useEffect(() => {
     const el = dialogRef.current;
+    const opener =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     el?.focus();
     function onKey(ev: KeyboardEvent) {
-      if (ev.key === 'Escape') onClose();
+      if (ev.key === 'Escape' && !busyRef.current) onCloseRef.current();
       if (ev.key === 'Tab' && el) {
         const focusables = el.querySelectorAll<HTMLElement>(
           'button, input, [tabindex]:not([tabindex="-1"])',
@@ -69,8 +81,11 @@ export default function MediaPicker({
       }
     }
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
 
   useEffect(() => {
     if (tab !== 'library' || library !== null) return;
@@ -211,7 +226,7 @@ export default function MediaPicker({
     <div
       className="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-6"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !busy) onClose();
       }}
     >
       <div
@@ -246,8 +261,9 @@ export default function MediaPicker({
           <button
             type="button"
             onClick={onClose}
+            disabled={busy}
             aria-label="Close"
-            className="mono text-muted hover:text-text w-11 h-11 transition-colors"
+            className="mono text-muted hover:text-text w-11 h-11 transition-colors disabled:opacity-40"
           >
             ✕
           </button>
