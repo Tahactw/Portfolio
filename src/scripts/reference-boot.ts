@@ -13,6 +13,7 @@ let entryLoaded = false;
 let mountEventDispatched = false;
 let intentListenersAttached = false;
 let motionQuery: MediaQueryList | null = null;
+let cancelScheduledLoad: (() => void) | null = null;
 
 function removeIntentListeners(): void {
   if (!intentListenersAttached) return;
@@ -78,6 +79,11 @@ function addIntentListeners(): void {
 
 function scheduleLoad(): void {
   if (loadStarted || entryLoaded) return;
+  // A return visit home re-runs onPageLoad -> scheduleLoad; cancel any
+  // still-pending timers from the previous visit instead of stacking a
+  // second idle/fallback pair alongside them.
+  cancelScheduledLoad?.();
+  cancelScheduledLoad = null;
 
   const run = (): void => {
     // Data Saver is an explicit "don't spend my data" signal: skip the
@@ -109,9 +115,7 @@ function scheduleLoad(): void {
   let fallbackId: number | undefined;
   let idleId: number | undefined;
 
-  const finish = (): void => {
-    if (settled) return;
-    settled = true;
+  const clearTimers = (): void => {
     if (fallbackId !== undefined) {
       window.clearTimeout(fallbackId);
       fallbackId = undefined;
@@ -120,7 +124,23 @@ function scheduleLoad(): void {
       idleWindow.cancelIdleCallback(idleId);
       idleId = undefined;
     }
+  };
+
+  const finish = (): void => {
+    if (settled) return;
+    settled = true;
+    cancelScheduledLoad = null;
+    clearTimers();
     run();
+  };
+
+  // Let onBeforeSwap (and a repeat scheduleLoad) cancel this visit's
+  // pending idle/fallback timers instead of leaving them to fire after
+  // a ClientRouter swap away from home.
+  cancelScheduledLoad = (): void => {
+    if (settled) return;
+    settled = true;
+    clearTimers();
   };
 
   // Guard against environments where requestIdleCallback never fires by
@@ -198,6 +218,8 @@ function onPageLoad(): void {
 
 function onBeforeSwap(): void {
   removeIntentListeners();
+  cancelScheduledLoad?.();
+  cancelScheduledLoad = null;
   // Module state persists; the engine performs its own swap cleanup.
 }
 
