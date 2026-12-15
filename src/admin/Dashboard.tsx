@@ -10,6 +10,7 @@ interface Row {
   drafts: number;
   samples: number;
   lastEdited: string | null;
+  loadFailed: boolean;
 }
 
 export default function Dashboard({
@@ -24,7 +25,14 @@ export default function Dashboard({
   const store = useStore();
   const { toast } = useToast();
   const [rows, setRows] = useState<Row[]>(
-    collections.map((spec) => ({ spec, count: null, drafts: 0, samples: 0, lastEdited: null })),
+    collections.map((spec) => ({
+      spec,
+      count: null,
+      drafts: 0,
+      samples: 0,
+      lastEdited: null,
+      loadFailed: false,
+    })),
   );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [removingSamples, setRemovingSamples] = useState(false);
@@ -52,8 +60,18 @@ export default function Dashboard({
           );
         } catch (e) {
           if (cancelled) return;
-          setLoadError(e instanceof Error ? e.message : 'Could not load content from GitHub.');
-          return;
+          // One unreadable collection must not strand the rest: returning
+          // here left every later card claiming "Loading from GitHub…"
+          // forever. Mark this row failed, keep the first error for the
+          // banner, and carry on loading the remaining collections.
+          // Opening the failed card retries its load in CollectionView.
+          setLoadError(
+            (prev) =>
+              prev ?? (e instanceof Error ? e.message : 'Could not load content from GitHub.'),
+          );
+          setRows((rs) =>
+            rs.map((r) => (r.spec.name === spec.name ? { ...r, loadFailed: true } : r)),
+          );
         }
       }
     })();
@@ -158,12 +176,14 @@ export default function Dashboard({
             <div className="flex items-baseline justify-between gap-3">
               <h2 className="font-semibold">{r.spec.label}</h2>
               <span className="mono-nums text-[1.3rem] text-accent-text">
-                {r.count === null ? '…' : r.count}
+                {r.count === null ? (r.loadFailed ? '—' : '…') : r.count}
               </span>
             </div>
             <p className="mono text-[0.72rem] text-muted mt-2">
               {r.count === null
-                ? 'Loading from GitHub…'
+                ? r.loadFailed
+                  ? 'Could not load — open to retry'
+                  : 'Loading from GitHub…'
                 : [
                     r.drafts > 0 ? `${r.drafts} draft${r.drafts === 1 ? '' : 's'}` : null,
                     r.samples > 0 ? `${r.samples} sample${r.samples === 1 ? '' : 's'}` : null,
