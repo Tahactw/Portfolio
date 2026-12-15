@@ -328,12 +328,15 @@ function handleResize(): void {
 
 function initPixelLens(): void {
   refreshRefs();
+  // Disconnect before the early return: navigating away from the homepage
+  // must not leave the observer attached to the detached scene element.
+  resizeObserver?.disconnect();
+  resizeObserver = null;
   if (!scene || !canvas || !context) return;
   sizeInitialized = false;
   resizeCanvas();
   renderCurrent();
 
-  resizeObserver?.disconnect();
   resizeObserver = new ResizeObserver(handleResize);
   resizeObserver.observe(scene);
 }
@@ -348,6 +351,12 @@ reducedMotionQuery.addEventListener('change', renderCurrent);
 registerScene({
   id: 'pixel-lens',
   onProgress(p) {
-    draw(p);
+    // Like every sibling scene: store progress, then render through
+    // renderCurrent() so a reduced-motion flip mid-scrub keeps the
+    // centered frame instead of draw(p) overwriting it.
+    currentProgress = Number.isFinite(p)
+      ? Math.min(1, Math.max(0, p))
+      : 0;
+    renderCurrent();
   },
 });
