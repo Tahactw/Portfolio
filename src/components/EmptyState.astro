@@ -4,20 +4,32 @@ interface Props {
   message: string;
   actionHref?: string;
   actionLabel?: string;
+  // In-page action (e.g. clear filters) instead of a link: renders a
+  // button with this id for the page script to wire.
+  actionButtonId?: string;
 }
-const { heading, message, actionHref, actionLabel } = Astro.props;
+const { heading, message, actionHref, actionLabel, actionButtonId } = Astro.props;
 ---
 
 <div class="ref-empty">
   <h2>{heading}</h2>
   <p>{message}</p>
   {
-    actionHref && actionLabel?.trim() && (
+    actionButtonId && actionLabel?.trim() ? (
       <p>
-        <a class="ref-pill ref-pill--light" href={actionHref}>
-          {actionLabel} <span aria-hidden="true">→</span>
-        </a>
+        <button class="ref-pill ref-pill--light" type="button" id={actionButtonId}>
+          {actionLabel}
+        </button>
       </p>
+    ) : (
+      actionHref &&
+      actionLabel?.trim() && (
+        <p>
+          <a class="ref-pill ref-pill--light" href={actionHref}>
+            {actionLabel} <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      )
     )
   }
 </div>
