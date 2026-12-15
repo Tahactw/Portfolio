@@ -16,7 +16,7 @@ interface Props {
   description: string;
   /** Open Graph type; case studies pass article, about passes profile. */
   ogType?: 'website' | 'article' | 'profile';
-  /** Absolute-ready path for og:image; defaults to the generated card. */
+  /** og:image path: base-relative, base-prefixed, or absolute URL; defaults to the generated card. */
   ogImage?: string;
   /** Alt text for og:image / twitter:image; defaults to the page title. */
   ogImageAlt?: string;
@@ -73,8 +73,15 @@ const site = Astro.site ?? new URL('http://localhost:4321');
 const articleAuthorUrl = new URL(withBase('/about/'), site).href;
 const [profileFirstName, ...profileLastNameParts] = profile.name.trim().split(/\s+/);
 const profileLastName = profileLastNameParts.join(' ');
-const canonical = new URL(Astro.url.pathname, site);
-const ogImageUrl = new URL(ogImage ?? withBase('/og-default.png'), site);
+// Both URLs go through withBase: canonical/og:url must match the
+// trailing-slash form the sitemap, JSON-LD (seo.ts abs()) and internal
+// links already use, even if Astro.url.pathname arrives slash-less;
+// and a base-relative ogImage ("/og-home.png") must not resolve against
+// the origin root and drop the /Portfolio/ subpath into a 404.
+// withBase is idempotent, so already-prefixed and absolute URLs pass
+// through unchanged.
+const canonical = new URL(withBase(Astro.url.pathname), site);
+const ogImageUrl = new URL(withBase(ogImage ?? '/og-default.png'), site);
 const ogImageType = ({
   png: 'image/png',
   jpg: 'image/jpeg',
