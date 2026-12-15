@@ -9,6 +9,49 @@ import type { ReactNode } from 'react';
 import { GitHubClient, GitHubError, blobToBase64, utf8ToBase64 } from './github';
 import type { CollectionSpec } from './schema';
 import { PROFILE_FILE } from './schema';
+import type { CollectionName } from '../lib/types';
+import {
+  ContentError,
+  validateCertificates,
+  validateEducation,
+  validateExperience,
+  validateProfile,
+  validateProjects,
+  validateSkills,
+  validateTestimonials,
+} from '../lib/validate';
+
+/* The same validators the site build runs (src/lib/content.ts). The
+   editors' own field checks are friendlier but narrower, so content
+   they wave through — a blank list entry, a duplicate link, a
+   whitespace-only title — used to commit happily and then fail the
+   Pages build, leaving the site silently stale. Gate every write on
+   the real validator so a save that lands is a save that deploys. */
+const COLLECTION_VALIDATORS: Record<CollectionName, (data: unknown) => unknown> = {
+  projects: validateProjects,
+  certificates: validateCertificates,
+  experience: validateExperience,
+  education: validateEducation,
+  skills: validateSkills,
+  testimonials: validateTestimonials,
+};
+
+function checkedForBuild<T>(validate: (data: unknown) => unknown, data: T): T {
+  /* Validate (and write) a JSON clone: the validators normalize
+     whitespace-only optional fields to absent in place, and that
+     normalization belongs in the committed file, not in React state
+     the editor is still holding. */
+  const clone = JSON.parse(JSON.stringify(data)) as T;
+  try {
+    validate(clone);
+  } catch (e) {
+    if (e instanceof ContentError) {
+      throw new Error(`Not saved — this would break the site build: ${e.message}`);
+    }
+    throw e;
+  }
+  return clone;
+}
 
 export type Item = Record<string, unknown>;
 
@@ -107,9 +150,10 @@ export function StoreProvider({
 
   const writeCollection = useCallback(
     async (spec: CollectionSpec, items: Item[], message: string, sha: string) => {
-      const body = utf8ToBase64(`${JSON.stringify(items, null, 2)}\n`);
+      const checked = checkedForBuild(COLLECTION_VALIDATORS[spec.name], items);
+      const body = utf8ToBase64(`${JSON.stringify(checked, null, 2)}\n`);
       const res = await client.putFile(spec.file, body, message, sha || undefined);
-      updateFile(spec.name, { items, sha: res.sha });
+      updateFile(spec.name, { items: checked, sha: res.sha });
     },
     [client, updateFile],
   );
@@ -144,9 +188,10 @@ export function StoreProvider({
     (data: Item, message: string) =>
       locked(async () => {
         const cur = profileRef.current ?? (await loadProfile());
-        const body = utf8ToBase64(`${JSON.stringify(data, null, 2)}\n`);
+        const checked = checkedForBuild(validateProfile, data);
+        const body = utf8ToBase64(`${JSON.stringify(checked, null, 2)}\n`);
         const res = await client.putFile(PROFILE_FILE, body, message, cur.sha);
-        updateProfile({ data, sha: res.sha });
+        updateProfile({ data: checked, sha: res.sha });
       }),
     [client, loadProfile, locked, updateProfile],
   );
