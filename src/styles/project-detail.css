@@ -623,6 +623,11 @@ body:has(.ref-detail) { background: #f7f7f7; }
     outline-color: Highlight;
   }
   .ref-detail__mark { border-color: CanvasText; }
+  /* Same background-only current pill as pages.css: restate in Highlight. */
+  .ref-detail__links a[aria-current] {
+    background: Highlight;
+    color: HighlightText;
+  }
   .ref-project__pill-button,
   .ref-project__link-pill { border: 1px solid ButtonText; }
 }
