@@ -122,10 +122,15 @@ export default function CollectionView({
 
   return (
     <div>
+      {/* Navigation stays locked while a list save is in flight, like the
+          row actions below: opening the editor mid-save loads the pre-save
+          collection from GitHub, and saving from there would silently
+          revert the toggle/reorder (or resurrect a just-deleted item). */}
       <button
         type="button"
         onClick={onBack}
-        className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
+        disabled={busy}
+        className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] disabled:opacity-40 transition-colors"
       >
         <span aria-hidden="true">←</span> Dashboard
       </button>
@@ -134,7 +139,8 @@ export default function CollectionView({
         <button
           type="button"
           onClick={() => onEdit(null)}
-          className="mono text-[0.8rem] bg-accent text-accent-ink rounded px-4 py-2.5 min-h-[44px] hover:opacity-90 transition-opacity"
+          disabled={busy}
+          className="mono text-[0.8rem] bg-accent text-accent-ink rounded px-4 py-2.5 min-h-[44px] disabled:opacity-40 hover:opacity-90 transition-opacity"
         >
           Add {spec.itemNoun}
         </button>
@@ -218,7 +224,8 @@ export default function CollectionView({
                   <button
                     type="button"
                     onClick={() => onEdit(String(it['id']))}
-                    className="mono text-[0.72rem] bg-accent text-accent-ink rounded px-3 py-2.5 min-h-[44px] hover:opacity-90 transition-opacity"
+                    disabled={busy}
+                    className="mono text-[0.72rem] bg-accent text-accent-ink rounded px-3 py-2.5 min-h-[44px] disabled:opacity-40 hover:opacity-90 transition-opacity"
                   >
                     Edit
                   </button>
