@@ -80,7 +80,16 @@ function scheduleLoad(): void {
   if (loadStarted || entryLoaded) return;
 
   const run = (): void => {
+    // Data Saver is an explicit "don't spend my data" signal: skip the
+    // idle preload of the ~160KB engine bundle for those visitors. The
+    // static hero/nav/work layout is fully usable without it, and a real
+    // intent event (scroll/tap/keypress) still loads motion on demand —
+    // only the speculative download is withheld.
+    const saveData = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection?.saveData;
     if (
+      !saveData &&
       document.querySelector('.ref-home') &&
       !window.matchMedia(reduceMotionQuery).matches
     ) {
