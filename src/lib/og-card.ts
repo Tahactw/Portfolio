@@ -57,7 +57,12 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
   if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
     lines[maxLines - 1] = `${(lines[maxLines - 1] ?? '').replace(/[\s.,;:—-]+$/, '')}…`;
   }
-  return lines;
+  // A single word longer than the budget lands on its own line uncapped
+  // (the greedy loop must place it somewhere) and would run off the
+  // card edge; hard-cap every line to the budget with an ellipsis.
+  return lines.map((l) =>
+    l.length > maxChars ? `${l.slice(0, maxChars - 1).replace(/[\s.,;:—-]+$/, '')}…` : l,
+  );
 }
 
 function textLines(
@@ -80,11 +85,18 @@ function textLines(
 function overlaySvg(project: Project, profile: Profile, hasCover: boolean): string {
   const titleLines = wrap(project.title, 26, 3);
   const taglineLines = project.tagline ? wrap(project.tagline, 52, 2) : [];
-  const eyebrow = [project.category, PROJECT_STATUS_LABEL[project.status]]
-    .filter(Boolean)
-    .join('  ·  ')
-    .toUpperCase();
-  const titleY = 250;
+  const eyebrow = wrap(
+    [project.category, PROJECT_STATUS_LABEL[project.status]]
+      .filter(Boolean)
+      .join('  ·  ')
+      .toUpperCase(),
+    54,
+    1,
+  )[0] ?? '';
+  // A 3-line title at the usual baseline pushes the 2-line tagline's
+  // second line to y=540, on top of the name line (baseline 566);
+  // start a 3-line title higher so the whole block keeps its spacing.
+  const titleY = titleLines.length >= 3 ? 214 : 250;
   const taglineY = titleY + titleLines.length * 74 + 26;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
@@ -106,7 +118,7 @@ function overlaySvg(project: Project, profile: Profile, hasCover: boolean): stri
   <text x="72" y="128" font-family="'DejaVu Sans Mono', monospace" font-size="24" letter-spacing="4" fill="${ACCENT}">${escapeXml(eyebrow)}</text>
   ${textLines(titleLines, 72, titleY, 64, 74, `font-family="'Archivo', 'DejaVu Sans', sans-serif" font-weight="700" fill="${TEXT}"`)}
   ${textLines(taglineLines, 72, taglineY, 30, 42, `font-family="'Archivo', 'DejaVu Sans', sans-serif" fill="${MUTED}"`)}
-  <text x="72" y="${OG_HEIGHT - 64}" font-family="'DejaVu Sans Mono', monospace" font-size="26" letter-spacing="2" fill="${TEXT}">${escapeXml(profile.name.toUpperCase())}</text>
+  <text x="72" y="${OG_HEIGHT - 64}" font-family="'DejaVu Sans Mono', monospace" font-size="26" letter-spacing="2" fill="${TEXT}">${escapeXml(wrap(profile.name.toUpperCase(), 56, 1)[0] ?? '')}</text>
   ${
     profile.headline
       ? `<text x="72" y="${OG_HEIGHT - 28}" font-family="'DejaVu Sans Mono', monospace" font-size="20" letter-spacing="1" fill="${MUTED}">${escapeXml(wrap(profile.headline, 64, 1)[0] ?? '')}</text>`
