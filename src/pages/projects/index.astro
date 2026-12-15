@@ -63,7 +63,7 @@ const hasProjects = projects.length > 0;
           id="project-search"
           class="ref-search"
           type="search"
-          placeholder="Search title, summary, stack…"
+          placeholder="Search title, tags, stack…"
           autocomplete="off"
         />
         <button
@@ -161,7 +161,12 @@ const hasProjects = projects.length > 0;
     const POP = 'linear(0, 0.194 12.2%, 0.526 24.1%, 0.825 36%, 1.014 48.4%, 1.085 61.3%, 1.076 74.5%, 1.026 89.6%, 1)';
 
     function decide(card: HTMLElement): boolean {
-      const okQ = !state.q || (card.dataset.title ?? '').includes(state.q);
+      // Tokenized AND match: "robot delta" or "pid embedded" must find the
+      // card even though the words are not adjacent in its searchable text
+      // (exact-phrase includes() returned an empty grid for both). state.q
+      // is already trimmed/collapsed/lowercased by both entry paths.
+      const hay = card.dataset.title ?? '';
+      const okQ = !state.q || state.q.split(' ').every((t) => hay.includes(t));
       const okCat = !state.cat || card.dataset.category === state.cat;
       const cardTags = (card.dataset.tags ?? '').split('|');
       const okTags = state.tags.size === 0 || [...state.tags].every((t) => cardTags.includes(t));

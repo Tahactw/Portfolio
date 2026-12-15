@@ -22,7 +22,7 @@ const detail = p.metrics[0] ?? null;
     p.featured && 'ref-card--mint',
     p.status === 'in-progress' && 'ref-card--sky',
   ]}
-  data-title={`${p.title} ${p.tagline} ${p.summary} ${p.stack.join(' ')}`.toLowerCase()}
+  data-title={`${p.title} ${p.tagline} ${p.summary} ${p.category} ${p.tags.join(' ')} ${p.stack.join(' ')}`.toLowerCase()}
   data-category={p.category}
   data-tags={p.tags.join('|')}
   data-status={p.status}
