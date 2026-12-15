@@ -198,7 +198,9 @@ const issuers = [...groups.keys()];
   function refreshCertExpiry() {
     const today = new Date().toISOString().slice(0, 10);
     for (const card of document.querySelectorAll<HTMLElement>('[data-expiry]')) {
-      const expired = (card.dataset.expiry ?? '') < today;
+      const expiry = card.dataset.expiry?.trim() ?? '';
+      if (!expiry) continue;
+      const expired = expiry < today;
       const badge = card.querySelector<HTMLElement>('.ref-cert__expired');
       const valid = card.querySelector<HTMLElement>('.ref-cert__valid');
       if (badge) badge.hidden = !expired;
