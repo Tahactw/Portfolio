@@ -2,7 +2,7 @@
  * The media library: everything under public/media/, with usage detection
  * across all content files so orphans are visible and safe to delete.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { collections } from './schema';
 import { useStore } from './store';
 import { useToast } from './Toast';
@@ -21,9 +21,14 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'unused'>('all');
   const [busyPath, setBusyPath] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const loadInFlight = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  async function load() {
-    setError(null);
+  async function load(isRetry = false) {
+    if (loadInFlight.current) return;
+    loadInFlight.current = true;
+    setLoading(true);
     try {
       const entries = await store.client.listTree('public/media/');
       // gather every media reference in every content file
@@ -46,6 +51,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
       const prof = await store.loadProfile();
       scan(prof.data, 'Profile');
 
+      setError(null);
       setRows(
         entries.map((e) => ({
           ...e,
@@ -53,8 +59,14 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
           usedBy: referenced.get(e.path.replace(/^public/, '')) ?? [],
         })),
       );
+      // The retry button unmounts with the error block; park focus on the
+      // heading instead of dropping it to <body>.
+      if (isRetry) headingRef.current?.focus();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load the media library.');
+    } finally {
+      loadInFlight.current = false;
+      setLoading(false);
     }
   }
 
@@ -96,7 +108,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         <span aria-hidden="true">←</span> Dashboard
       </button>
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
-        <h1 className="h2">Media library</h1>
+        <h1 className="h2" ref={headingRef} tabIndex={-1}>Media library</h1>
         <div className="flex gap-1" role="tablist" aria-label="Filter">
           <button
             type="button"
@@ -121,7 +133,16 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
 
       {error && (
         <div role="alert" className="border border-accent rounded p-4 mt-6 text-[0.9rem]">
-          {error}
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => void load(true)}
+            disabled={loading}
+            aria-busy={loading || undefined}
+            className="mono text-[0.8rem] border border-line-strong rounded px-3 py-2 min-h-[44px] mt-3 hover:border-accent hover:text-accent-text transition-colors disabled:opacity-50"
+          >
+            {loading ? 'Retrying…' : 'Retry'}
+          </button>
         </div>
       )}
       {shown === null && !error && (
