@@ -216,6 +216,14 @@ export function StoreProvider({
     (dir: string, filename: string, blob: Blob) =>
       locked(async () => {
         const path = `public/media/${dir}/${filename}`;
+        // A same-name collision (mediaFilename stamps are millisecond
+        // resolution) would otherwise fail inside putFile as a confusing
+        // "changed on GitHub" 409; name the real problem up front and
+        // leave the existing asset untouched.
+        const existing = await client.getFile(path);
+        if (existing) {
+          throw new Error(`A file named "${filename}" already exists in ${dir}. Rename or retry.`);
+        }
         const b64 = await blobToBase64(blob);
         await client.putFile(path, b64, `Upload media: ${filename}`);
         return `/media/${dir}/${filename}`;
