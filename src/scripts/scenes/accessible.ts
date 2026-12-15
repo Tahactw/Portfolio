@@ -132,7 +132,10 @@ registerScene({
 });
 
 document.addEventListener('astro:page-load', init);
-window.addEventListener('resize', refreshRefs);
+// Path lengths are in fixed viewBox units, so a viewport resize cannot
+// change them; re-render from the stored lengths like every sibling scene
+// instead of re-querying the DOM and re-measuring every path per resize tick.
+window.addEventListener('resize', renderCurrent, { passive: true });
 reducedMotion.addEventListener('change', renderCurrent);
 
 init();
