@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { profileFields } from './schema';
 import type { MediaKind } from './schema';
 import { useStore, GitHubError } from './store';
@@ -22,24 +22,41 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
   const [picker, setPicker] = useState<PickerState | null>(null);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const loadInFlight = useRef(false);
+  const savingRef = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const focusHeading = useRef(false);
+
+  async function load(isRetry = false) {
+    if (loadInFlight.current) return;
+    loadInFlight.current = true;
+    setLoading(true);
+    try {
+      const p = await store.loadProfile();
+      setValue(p.data);
+      setBaseline(JSON.stringify(p.data));
+      setLoadError(null);
+      // The retry button unmounts with the error block; park focus on the
+      // heading (once it mounts) instead of dropping it to <body>.
+      if (isRetry) focusHeading.current = true;
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'Could not load your profile.');
+    } finally {
+      loadInFlight.current = false;
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    let cancelled = false;
-    store
-      .loadProfile()
-      .then((p) => {
-        if (!cancelled) {
-          setValue(p.data);
-          setBaseline(JSON.stringify(p.data));
-        }
-      })
-      .catch((e) => {
-        if (!cancelled)
-          setLoadError(e instanceof Error ? e.message : 'Could not load your profile.');
-      });
-    return () => {
-      cancelled = true;
-    };
+    if (value && focusHeading.current) {
+      focusHeading.current = false;
+      headingRef.current?.focus();
+    }
+  }, [value]);
+
+  useEffect(() => {
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -49,7 +66,10 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
   );
 
   async function save() {
-    if (!value) return;
+    // Single-flight: the Save button disables while saving, but Enter in
+    // the form re-fires onSubmit — a second concurrent saveProfile would
+    // race the first into a spurious 409.
+    if (!value || savingRef.current) return;
     const errs: Record<string, string> = {};
     for (const f of profileFields) {
       const v = value[f.key];
@@ -91,7 +111,9 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       toast({ kind: 'error', text: 'Not saved yet — a few fields need attention below.' });
       return;
     }
+    savingRef.current = true;
     setSaving(true);
+    setPicker(null);
     try {
       await store.saveProfile(value, 'Update profile');
       toast({
@@ -111,12 +133,13 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
       }
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
 
   function cancel() {
-    if (saving) return;
+    if (savingRef.current) return;
     const dirty = value && JSON.stringify(value) !== baseline;
     if (dirty && !window.confirm('Leave without saving? Your changes will be lost.')) {
       return;
@@ -124,10 +147,28 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     onDone();
   }
 
-  if (loadError) {
+  if (loadError && !value) {
     return (
-      <div role="alert" className="border border-accent rounded p-4 text-[0.9rem]">
-        {loadError}
+      <div>
+        <button
+          type="button"
+          onClick={onDone}
+          className="mono text-[0.8rem] text-muted hover:text-text min-h-[44px] transition-colors"
+        >
+          <span aria-hidden="true">←</span> Dashboard
+        </button>
+        <div role="alert" className="border border-accent rounded p-4 mt-4 text-[0.9rem]">
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={() => void load(true)}
+            disabled={loading}
+            aria-busy={loading || undefined}
+            className="mono text-[0.8rem] border border-line-strong rounded px-3 py-2 min-h-[44px] mt-3 hover:border-accent hover:text-accent-text transition-colors disabled:opacity-50"
+          >
+            {loading ? 'Retrying…' : 'Retry'}
+          </button>
+        </div>
       </div>
     );
   }
@@ -142,20 +183,22 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       >
         <span aria-hidden="true">←</span> Dashboard
       </button>
-      <h1 className="h2 mt-2">Profile &amp; site settings</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="h2 mt-2">Profile &amp; site settings</h1>
       <p className="text-muted text-[0.95rem] mt-2 max-w-xl">
         Everything here appears somewhere on the public site — the hero, the About page, the
         footer, the contact page.
       </p>
 
       <form
-        className="mt-8 space-y-7 max-w-2xl"
+        className="mt-8 max-w-2xl"
         onSubmit={(e) => {
           e.preventDefault();
           void save();
         }}
         noValidate
+        aria-busy={saving || undefined}
       >
+        <fieldset disabled={saving} className="space-y-7">
         {profileFields.map((f) => (
           <Field
             key={f.key}
@@ -207,6 +250,7 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
           })}
           <p className="mono text-[0.72rem] text-muted">Empty links simply don't appear on the site.</p>
         </fieldset>
+        </fieldset>
       </form>
 
       <div className="fixed bottom-0 left-0 right-0 border-t hairline bg-ink z-30">
@@ -214,7 +258,8 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
           <button
             type="button"
             onClick={cancel}
-            className="mono text-[0.8rem] text-muted hover:text-text px-3 py-2.5 min-h-[44px] transition-colors"
+            disabled={saving}
+            className="mono text-[0.8rem] text-muted hover:text-text px-3 py-2.5 min-h-[44px] transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
