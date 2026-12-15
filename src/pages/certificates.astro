@@ -210,8 +210,10 @@ const issuers = [...groups.keys()];
       const expired = expiry < today;
       const badge = card.querySelector<HTMLElement>('.ref-cert__expired');
       const valid = card.querySelector<HTMLElement>('.ref-cert__valid');
+      const expiredDate = card.querySelector<HTMLElement>('.ref-cert__expired-date');
       if (badge) badge.hidden = !expired;
       if (valid) valid.hidden = expired;
+      if (expiredDate) expiredDate.hidden = !expired;
     }
   }
   document.addEventListener('astro:page-load', initCertFilters);
