@@ -4,6 +4,7 @@ import CertCard from '../components/CertCard.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { certificates, certificateSkills } from '../lib/content';
 import { abs, breadcrumbLd, personRef, websiteId } from '../lib/seo';
+import { withBase } from '../lib/paths';
 
 const description =
   'Professional certificates and completed coursework: CAD, embedded systems, control theory and robotics.';
@@ -61,6 +62,8 @@ const issuers = [...groups.keys()];
   <EmptyState
     heading="Nothing here yet"
     message="Certificates will appear here as they are earned."
+    actionHref={withBase('/about')}
+    actionLabel="About Taha"
   />
 ) : (
   <>
