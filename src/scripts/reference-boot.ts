@@ -116,10 +116,16 @@ function onMotionChange(event: MediaQueryListEvent): void {
   if (!home) return;
 
   if (event.matches) {
-    // Only force the static layout if the engine never mounted; if it is
-    // already running, .ref-static would fight the pin spacer. A flip to
-    // reduce mid-session takes effect on next navigation (pre-existing).
-    if (!entryLoaded) home.classList.add('ref-static');
+    if (entryLoaded) {
+      // The engine is already running: replay page-load (the same
+      // synthetic event used for the flip back to full motion below) so
+      // it tears down GSAP/Lenis/pinning and applies .ref-static
+      // itself, in that order — adding the class here first would make
+      // the static layout fight the still-mounted pin spacer.
+      document.dispatchEvent(new Event('astro:page-load'));
+    } else {
+      home.classList.add('ref-static');
+    }
     // Disarm the intent listeners too, matching onPageLoad's reduced
     // branch — otherwise the next scroll/tap would still load the
     // engine bundle for a now-reduced-motion visitor.
@@ -154,7 +160,10 @@ function onPageLoad(): void {
   if (!home) return;
 
   if (getMotionQuery().matches) {
-    home.classList.add('ref-static');
+    // With the bundle loaded, the engine owns .ref-static (it applies
+    // the class only after tearing down any pin); adding it here first
+    // would let the static layout fight the pin spacer during teardown.
+    if (!entryLoaded) home.classList.add('ref-static');
     removeIntentListeners();
     return;
   }
