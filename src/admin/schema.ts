@@ -326,6 +326,24 @@ export function validateItem(
     ) {
       errors[f.key] = `${f.label} must be a whole number greater than zero.`;
     }
+    /* Text lists are build-checked for blank and duplicate entries
+       (validate.ts strArr): a highlight row added and left empty, or the
+       same entry twice, used to pass here, commit, and then fail the
+       site build while the toast promised an update. Catch it inline. */
+    if (
+      (f.type === 'stringlist' || f.type === 'tags' || f.type === 'medialist') &&
+      Array.isArray(v)
+    ) {
+      const entries = v.filter((x): x is string => typeof x === 'string');
+      if (entries.some((x) => !x.trim())) {
+        errors[f.key] = `Remove the blank entry in ${f.label.toLowerCase()} — or fill it in.`;
+      } else {
+        const dup = entries.find((x, i) => entries.indexOf(x) !== i);
+        if (dup !== undefined) {
+          errors[f.key] = `${f.label} contains "${dup}" twice — remove one of them.`;
+        }
+      }
+    }
     if (
       typeof v === 'string' &&
       v &&
