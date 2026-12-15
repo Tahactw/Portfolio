@@ -193,5 +193,18 @@ const issuers = [...groups.keys()];
     if (requested && !active) syncUrl();
   }
   }
+  // Expiry is baked in at build time; a static deploy can outlive it, so
+  // recheck against the visitor's date and swap badge/valid-to in place.
+  function refreshCertExpiry() {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const card of document.querySelectorAll<HTMLElement>('[data-expiry]')) {
+      const expired = (card.dataset.expiry ?? '') < today;
+      const badge = card.querySelector<HTMLElement>('.ref-cert__expired');
+      const valid = card.querySelector<HTMLElement>('.ref-cert__valid');
+      if (badge) badge.hidden = !expired;
+      if (valid) valid.hidden = expired;
+    }
+  }
   document.addEventListener('astro:page-load', initCertFilters);
+  document.addEventListener('astro:page-load', refreshCertExpiry);
 </script>
