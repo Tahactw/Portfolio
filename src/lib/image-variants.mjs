@@ -11,8 +11,14 @@
  *     -> /media/projects/argos-cover-360w.webp
  *     -> /media/projects/argos-cover-480w.webp
  *     -> /media/projects/argos-cover-768w.webp
+ *     -> /media/projects/argos-cover-1080w.webp
  *     -> /media/projects/argos-cover-1200w.webp
  *     -> /media/projects/argos-cover-1600w.webp
+ *
+ * 1080 bridges what was a 768->1200 jump: the layout's common
+ * device-pixel needs land just over 1000 (cover slot 1072px at 1x,
+ * gallery 526px at 2x, home-work 704px at 1.5x, card 341px at 3x),
+ * so those visitors fetched the 1200w file for a ~1050px need.
  *
  * Every width is always generated (never enlarged past the original), so
  * a srcset built from these names can never point at a missing file —
@@ -22,7 +28,7 @@
  * TypeScript components can import the same constants.
  */
 
-export const VARIANT_WIDTHS = [360, 480, 768, 1200, 1600];
+export const VARIANT_WIDTHS = [360, 480, 768, 1080, 1200, 1600];
 
 const MEDIA_IMAGE_RE = /^\/media\/.+\.(?:webp|jpe?g|png)$/i;
 
