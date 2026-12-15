@@ -688,15 +688,18 @@ const mountAutoEngine = (): void => {
     '(prefers-reduced-motion: reduce)',
   ).matches;
 
-  // Same root normally means already mounted. The exception: it mounted
-  // in reduced-motion mode (.ref-static only) and the preference has
-  // since flipped to allow motion — remount the full engine instead of
-  // stranding the static layout until reload. The reverse flip still
-  // takes effect on next navigation (see reference-boot).
+  // Same root normally means already mounted. The exception: the motion
+  // preference flipped since mount, in either direction — remount so the
+  // page matches the visitor's current setting instead of stranding the
+  // old mode until reload. Flipping to reduce destroys the full engine
+  // first (pin spacer removed, inline styles cleared, Lenis stopped)
+  // and only then applies .ref-static, so the static layout never
+  // fights the pin; scene modules hear the same media-query change and
+  // render their reduced-motion state.
   if (
     autoEngineCleanup &&
     autoEngineRoot === root &&
-    !(autoEngineReduced && !reducedNow)
+    autoEngineReduced === reducedNow
   ) {
     return;
   }
