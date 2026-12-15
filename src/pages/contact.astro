@@ -175,11 +175,18 @@ const x = profile.socials.x;
       const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement | null;
       input?.addEventListener('input', () => {
         if (status && status.textContent !== 'Sending…') status.textContent = '';
+        const err = document.getElementById(f.err);
         // checkValidity alone passes whitespace-only text/textarea values
         // ("   " satisfies required), so blank counts as invalid too.
         if (input.checkValidity() && input.value.trim()) {
-          document.getElementById(f.err)?.classList.add('hidden');
+          err?.classList.add('hidden');
           input.setAttribute('aria-invalid', 'false');
+        } else if (f.input === 'cf-email' && err && !err.classList.contains('hidden')) {
+          // Keep a visible email error truthful while typing: "Add your
+          // email" must not stay up once characters are in the box.
+          err.textContent = input.value.trim()
+            ? "That email doesn't look complete — check it and try again."
+            : 'Add your email so I can reply.';
         }
       });
     }
@@ -256,6 +263,7 @@ const x = profile.socials.x;
           headers: { Accept: 'application/json' },
         });
         if (res.ok) {
+          if (!form.isConnected) return;
           // Clear only fields still holding the submitted value; edits made
           // while sending are the visitor's next message, not debris. Reset
           // fields also drop aria-invalid — "false" on a now-empty required
@@ -272,9 +280,11 @@ const x = profile.socials.x;
           });
           status.textContent = 'Sent. Thanks — I\'ll reply by email.';
         } else {
+          if (!form.isConnected) return;
           status.textContent = 'That didn\'t send. Try again, or email me directly instead.';
         }
       } catch {
+        if (!form.isConnected) return;
         status.textContent = 'No connection. Try again, or email me directly instead.';
       } finally {
         sending = false;
