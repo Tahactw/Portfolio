@@ -47,9 +47,13 @@ export function personLd(
     .filter((part) => part.length > 0);
   const country = locationParts.length > 1 ? locationParts[locationParts.length - 1] : undefined;
   const locality = (country ? locationParts.slice(0, -1) : locationParts).join(', ');
-  const sameAs = Object.values(profile.socials ?? {}).filter(
-    (url): url is string => typeof url === 'string' && url.trim().length > 0,
-  );
+  const sameAs = [
+    ...new Set(
+      Object.values(profile.socials ?? {})
+        .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+        .map((url) => url.trim()),
+    ),
+  ];
 
   return {
     '@context': 'https://schema.org',
