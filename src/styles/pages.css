@@ -31,7 +31,11 @@ body:has(.ref-page) {
 
 .ref-page a,
 .ref-page button {
-  transition: background-color var(--dur-fast) var(--ease-settle), color var(--dur-fast) var(--ease-settle);
+  transition:
+    background-color var(--dur-fast) var(--ease-settle),
+    color var(--dur-fast) var(--ease-settle),
+    border-color var(--dur-fast) var(--ease-settle),
+    transform var(--dur-snap) var(--spring-snap);
 }
 
 .ref-page a:focus-visible,
@@ -318,6 +322,19 @@ body:has(.ref-page) {
 
 .ref-chip:hover {
   background: #ececec;
+}
+
+.ref-chip:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-page a,
+  .ref-page button,
+  .ref-chip:active {
+    transition: none;
+    transform: none;
+  }
 }
 
 .ref-chip[aria-pressed='true'] {
