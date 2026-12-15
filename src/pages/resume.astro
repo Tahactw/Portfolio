@@ -178,13 +178,36 @@ const contact = [profile.location, profile.email, profile.socials.github]
   .print-button {
     margin-top: 1.25rem;
     padding: 0.45rem 0.9rem;
-    border: 1px solid currentColor;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
     border-radius: 999px;
     background: transparent;
     color: inherit;
     cursor: pointer;
     font: inherit;
     font-size: 0.875rem;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 120ms ease;
+  }
+  .print-button:hover {
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .print-button:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  .print-button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .print-button {
+      transition: none;
+    }
+    .print-button:active {
+      transform: none;
+    }
   }
   .resume section {
     border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
