@@ -293,12 +293,23 @@ const hasProjects = projects.length > 0;
         apply(true);
       });
     clearBtn?.addEventListener('click', () => {
+      // apply() hides this button, so focus must land somewhere deliberate.
+      // Return it to the control the visitor actually filtered with —
+      // search only if they typed a query, otherwise the active category
+      // chip, else the first selected tag chip — mirroring certificates'
+      // clear returning focus to its was-active chip. Jumping facet-only
+      // users up to the search box breaks their place in the filterbar.
+      const returnTo = state.q
+        ? search
+        : (catChips.find((c) => c.dataset.value === state.cat) ??
+          tagChips.find((c) => state.tags.has(c.dataset.value ?? '')) ??
+          search);
       state.q = '';
       state.cat = '';
       state.tags.clear();
       if (search) search.value = '';
       apply(true);
-      search?.focus();
+      returnTo?.focus();
     });
 
     // A pending FLIP must not fire after ClientRouter swaps this grid out:
