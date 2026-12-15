@@ -642,6 +642,7 @@ body:has(.ref-page) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 10px 22px;
   border: 1px solid #1a1a1a;
@@ -654,6 +655,39 @@ body:has(.ref-page) {
   line-height: 1.4;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-settle),
+    transform var(--dur-fast) var(--ease-settle);
+}
+
+.ref-pill__arrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .ref-card:hover .ref-pill__arrow {
+    transform: translateX(3px);
+  }
+}
+
+.ref-card:focus-within .ref-pill__arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-pill,
+  .ref-pill__arrow {
+    transition: none;
+    transform: none;
+  }
+
+  /* Match the hover/focus selectors above, or their higher specificity
+     would keep the arrow nudged under reduced motion. */
+  .ref-card:hover .ref-pill__arrow,
+  .ref-card:focus-within .ref-pill__arrow {
+    transform: none;
+  }
 }
 
 .ref-pill:hover {
