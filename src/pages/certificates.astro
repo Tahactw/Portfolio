@@ -160,8 +160,14 @@ const issuers = [...groups.keys()];
     }
 
     clearBtn?.addEventListener('click', () => {
+      // apply() hides this button; without moving focus first, keyboard
+      // focus drops to <body> and the next Tab restarts from the page top.
+      // Land on the chip that was active, mirroring projects' clear
+      // returning focus to its search input.
+      const wasActive = facets.find((f) => f.dataset.value === active);
       active = '';
       apply(true);
+      (wasActive ?? facets[0])?.focus();
     });
 
     for (const f of facets)
