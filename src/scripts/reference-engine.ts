@@ -236,20 +236,29 @@ export function initReferenceEngine(): () => void {
     );
 
     if (heroRules.length > 0) {
+      // Layout center within the hero, from offsetTop/offsetHeight only.
+      // getBoundingClientRect() would include this tween's own transforms,
+      // so a refresh (resize, orientation, late font load) while the exit
+      // is part-scrubbed would measure already-moved elements and shrink
+      // the converge delta a little more on every refresh.
+      const layoutCenter = (element: HTMLElement): number => {
+        let top = 0;
+        let node: HTMLElement | null = element;
+
+        while (node && node !== hero) {
+          top += node.offsetTop;
+          node = node.offsetParent as HTMLElement | null;
+        }
+
+        return top + element.offsetHeight / 2;
+      };
+
       heroExit.to(
         heroRules,
         {
           scaleX: 0.04,
-          y: (_index: number, target: HTMLElement): number => {
-            const titleBounds = title.getBoundingClientRect();
-            const ruleBounds = target.getBoundingClientRect();
-            const titleCenter =
-              titleBounds.top + titleBounds.height / 2;
-            const ruleCenter =
-              ruleBounds.top + ruleBounds.height / 2;
-
-            return titleCenter - ruleCenter;
-          },
+          y: (_index: number, target: HTMLElement): number =>
+            layoutCenter(title) - layoutCenter(target),
           opacity: 0,
           duration: 1,
           ease: 'none',
