@@ -309,10 +309,13 @@ function draw(progress: number): void {
 
 function renderCurrent(): void {
   // Like every sibling scene: reduced motion overrides the rendered frame
-  // (centered lens) without discarding the scroll progress, so re-init on
-  // astro:page-load and motion-preference flips resume where the scene was
-  // instead of snapping the lens back to the start. draw() records what it
-  // rendered, so restore the stored progress after a reduced-motion frame.
+  // (centered lens) without discarding the scroll progress, so same-page
+  // motion-preference flips resume where the scene was instead of snapping
+  // the lens back to the start. astro:before-swap resets currentProgress to
+  // 0 before navigation; if returning with restored scroll, engine mount
+  // updates currentProgress prior to initPixelLens on astro:page-load.
+  // draw() records what it rendered, so restore the stored progress after a
+  // reduced-motion frame.
   const progress = currentProgress;
   draw(reducedMotionQuery.matches ? 0.5 : progress);
   currentProgress = progress;
@@ -337,6 +340,7 @@ function initPixelLens(): void {
 
 initPixelLens();
 document.addEventListener('astro:page-load', initPixelLens);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 // Also catch DPR-only changes that may not alter the scene's content box.
 window.addEventListener('resize', handleResize, { passive: true });
 reducedMotionQuery.addEventListener('change', renderCurrent);

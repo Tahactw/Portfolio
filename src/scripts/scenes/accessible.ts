@@ -132,6 +132,7 @@ registerScene({
 });
 
 document.addEventListener('astro:page-load', init);
+document.addEventListener('astro:before-swap', () => { currentProgress = 0; });
 // Path lengths are in fixed viewBox units, so a viewport resize cannot
 // change them; re-render from the stored lengths like every sibling scene
 // instead of re-querying the DOM and re-measuring every path per resize tick.
