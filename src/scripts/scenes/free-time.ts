@@ -63,6 +63,14 @@ function refreshRefs(): void {
     x: readNumber(element, 'data-x', 0, -38, 38),
     y: readNumber(element, 'data-y', 0, -30, 30),
   }));
+
+  // Card anchor positions are static per DOM refresh; write the layout
+  // properties once here so render() only touches transform/opacity per
+  // scroll tick, like every sibling scene.
+  cards.forEach((card) => {
+    card.element.style.left = `${50 + card.x}%`;
+    card.element.style.top = `${50 + card.y}%`;
+  });
 }
 
 function render(progress: number): void {
@@ -82,12 +90,13 @@ function render(progress: number): void {
     const entrance = smootherstep((p - index * 0.03) / 0.18);
     const opacity = entrance * (1 - 0.75 * exit);
 
-    card.element.style.left = `${50 + card.x}%`;
-    card.element.style.top = `${50 + card.y}%`;
-    card.element.style.opacity = `${Number.isFinite(opacity) ? opacity : 0}`;
+    card.element.style.opacity = (Number.isFinite(opacity)
+      ? opacity
+      : 0
+    ).toFixed(4);
     card.element.style.transform =
-      `translate(-50%, -50%) translate3d(${driftX}vw, ${driftY}vh, 0) ` +
-      `rotate(${rotation}deg) scale(${scale})`;
+      `translate(-50%, -50%) translate3d(${driftX.toFixed(4)}vw, ${driftY.toFixed(4)}vh, 0) ` +
+      `rotate(${rotation.toFixed(4)}deg) scale(${scale.toFixed(5)})`;
   });
 }
 
