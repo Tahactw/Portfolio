@@ -382,11 +382,19 @@ export function validateProfile(data: unknown): Profile {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(where, `"${email}" is not a valid email`);
   const socials = data['socials'];
   if (!isObj(socials)) fail(where, '"socials" must be an object');
+  const seenSocials = new Set<string>();
   for (const [key, link] of Object.entries(socials)) {
     if (link === undefined || link === '') continue;
     if (typeof link !== 'string') fail(where, `"socials.${key}" must be text`);
     if (!/^https:\/\//.test(link))
       fail(where, `"socials.${key}" must start with https://`);
+    // A trailing space passes the https:// check but would be emitted
+    // verbatim into rel="me" links and JSON-LD sameAs; the same URL
+    // under two keys would duplicate both. Reject like duplicate
+    // freeTimePhotos/strArr entries instead of publishing either.
+    if (/\s/.test(link)) fail(where, `"socials.${key}" must not contain spaces`);
+    if (seenSocials.has(link)) fail(where, `"socials.${key}" duplicates another social link`);
+    seenSocials.add(link);
   }
   strArr(data, 'categories', where);
   return data as unknown as Profile;
