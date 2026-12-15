@@ -13,6 +13,14 @@ export function wireModelViewers(root: ParentNode = document): void {
     const btn = host.querySelector<HTMLButtonElement>('[data-load-model]');
     if (!btn) continue;
     btn.addEventListener('click', async () => {
+      // Parity with wireVideos below: build-time validation requires a
+      // non-blank src, but the admin preview can render an unsaved/blank
+      // one — never import the ~300 KB viewer just to point it at an
+      // empty src and strand a blank slot.
+      if (!(host.dataset.src ?? '').trim()) {
+        btn.textContent = "This model isn't available yet";
+        return;
+      }
       btn.disabled = true;
       btn.textContent = 'Loading viewer…';
       try {
@@ -60,6 +68,10 @@ export function wireModelViewers(root: ParentNode = document): void {
       } catch {
         btn.disabled = false;
         btn.textContent = 'The viewer failed to load — tap to power on again';
+        // Disabling the clicked button dropped keyboard/SR focus to
+        // <body>; the model-load error path above restores it, so the
+        // import-failure path must too.
+        btn.focus({ preventScroll: true });
       }
     });
   }
