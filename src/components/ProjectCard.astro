@@ -36,7 +36,7 @@ const detail = p.metrics[0] ?? null;
   <hr class="ref-card__rule" />
   <p class="ref-card__summary">{p.summary}</p>
   <div class="ref-card__foot">
-    <a class="ref-pill" href={withBase(`/projects/${p.id}`)} tabindex="-1" aria-hidden="true">View project</a>
+    <a class="ref-pill" href={withBase(`/projects/${p.id}`)} tabindex="-1" aria-hidden="true">View project<span class="ref-pill__arrow" aria-hidden="true">→</span></a>
     {detail && (
       <span class="ref-card__metric">{detail.label}: {detail.value}</span>
     )}
