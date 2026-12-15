@@ -102,12 +102,35 @@ function scheduleLoad(): void {
       callback: () => void,
       options?: { timeout: number },
     ) => number;
+    cancelIdleCallback?: (handle: number) => void;
   };
 
+  let settled = false;
+  let fallbackId: number | undefined;
+  let idleId: number | undefined;
+
+  const finish = (): void => {
+    if (settled) return;
+    settled = true;
+    if (fallbackId !== undefined) {
+      window.clearTimeout(fallbackId);
+      fallbackId = undefined;
+    }
+    if (idleId !== undefined && idleWindow.cancelIdleCallback) {
+      idleWindow.cancelIdleCallback(idleId);
+      idleId = undefined;
+    }
+    run();
+  };
+
+  // Guard against environments where requestIdleCallback never fires by
+  // pairing it with a once-only timeout ceiling while preserving all
+  // saveData, home-page, and reduced-motion checks inside run().
   if (idleWindow.requestIdleCallback) {
-    idleWindow.requestIdleCallback(run, { timeout: 800 });
+    idleId = idleWindow.requestIdleCallback(finish, { timeout: 800 });
+    fallbackId = window.setTimeout(finish, 1200);
   } else {
-    window.setTimeout(run, 0);
+    fallbackId = window.setTimeout(finish, 0);
   }
 }
 
