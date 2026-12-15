@@ -810,6 +810,19 @@ body:has(.ref-page) {
   line-height: 1.6;
 }
 
+/* Contact mailto + copy-address pair: wrap instead of squeezing on phones,
+   status line keeps its height so feedback doesn't shift the block. */
+.ref-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ref-block .ref-form__status {
+  min-height: 1.6em;
+  margin-top: 12px;
+}
+
 .ref-links {
   margin: 0;
   padding: 0;

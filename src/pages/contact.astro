@@ -105,10 +105,22 @@ const x = profile.socials.x;
 {!hasForm && (
   <div class="ref-block">
     <p>The fastest way to reach me is email — I usually reply within a day or two.</p>
-    <a
-      class="ref-pill"
-      href={`mailto:${profile.email}?subject=Hello%20from%20your%20portfolio`}
-    >Email {profile.email}</a>
+    <div class="ref-contact-actions">
+      <a
+        class="ref-pill"
+        href={`mailto:${profile.email}?subject=Hello%20from%20your%20portfolio`}
+      >Email {profile.email}</a>
+      {/* mailto: is a dead end without a configured mail client (webmail-only
+          browsers, locked-down workstations) — offer one-click copy too. */}
+      <button
+        class="ref-pill ref-pill--light"
+        type="button"
+        id="copy-email"
+        data-email={profile.email}
+        aria-describedby="copy-email-status"
+      >Copy address</button>
+    </div>
+    <p id="copy-email-status" class="ref-form__status" role="status" aria-live="polite"></p>
   </div>
 )}
 
@@ -245,5 +257,46 @@ const x = profile.socials.x;
     });
   }
   }
+  function initCopyEmail() {
+    const btn = document.getElementById('copy-email') as HTMLButtonElement | null;
+    if (!btn || btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    const status = document.getElementById('copy-email-status');
+    let resetTimer: number | undefined;
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email ?? '';
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch {
+        // Clipboard API needs a secure context + permission; fall back to a
+        // temporary selectable field for older/blocked environments.
+        const ta = document.createElement('textarea');
+        ta.value = email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch {
+          copied = false;
+        }
+        ta.remove();
+      }
+      if (status) {
+        status.textContent = copied
+          ? 'Copied — paste it into your mail app.'
+          : `Copy didn't work here — the address is ${email}.`;
+      }
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 4000);
+    });
+  }
   document.addEventListener('astro:page-load', initContactForm);
+  document.addEventListener('astro:page-load', initCopyEmail);
 </script>
