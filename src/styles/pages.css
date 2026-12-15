@@ -998,8 +998,22 @@ body:has(.ref-page) {
 
   .ref-row,
   .ref-card,
-  .ref-cert {
+  .ref-cert,
+  .ref-block {
     break-inside: avoid;
+  }
+
+  /* Same orphan rule as the resume page: a section heading never sits
+     alone at the bottom of a printed page. */
+  .ref-page h2,
+  .ref-page h3 {
+    break-after: avoid;
+  }
+
+  .ref-page p,
+  .ref-page li {
+    orphans: 3;
+    widows: 3;
   }
 }
 /* Hand additions: filter bar, legends, tag chips, card link affordance */

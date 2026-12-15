@@ -216,5 +216,24 @@ const contact = [profile.location, profile.email, profile.socials.github]
       padding: 0;
       max-width: none;
     }
+    /* Entries are the unit a recruiter reads: never split one across
+       pages (pages.css already protects .ref-row/.ref-card/.ref-cert,
+       but resume entries are plain <article>s), and never leave a
+       section/entry heading orphaned at a page bottom. Browsers
+       override break-inside for an entry taller than a full page. */
+    .resume article,
+    .resume li {
+      break-inside: avoid;
+    }
+    .resume h2,
+    .resume h3,
+    .resume header {
+      break-after: avoid;
+    }
+    .resume p,
+    .resume li {
+      orphans: 3;
+      widows: 3;
+    }
   }
 </style>
