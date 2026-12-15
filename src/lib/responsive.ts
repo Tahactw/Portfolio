@@ -36,6 +36,11 @@ export const GALLERY_SIZES =
   '(min-width: 1232px) 526px, (min-width: 640px) calc((100vw - 6.25rem) / 2), ' +
   'calc(100vw - 2.5rem)';
 
+/** Markdown prose images: .ref-project__body caps at 760px inside the
+ *  ref-page main padding (clamp 20-48px); the About bio column is
+ *  narrower (65ch), so this only ever over-estimates there. */
+export const PROSE_SIZES = '(min-width: 856px) 760px, calc(100vw - 2.5rem)';
+
 /** About portrait: the 1fr column of a 2fr/1fr grid from 1024px. */
 export const PORTRAIT_SIZES =
   '(min-width: 1232px) 336px, (min-width: 1024px) calc((100vw - 9rem) / 3), ' +

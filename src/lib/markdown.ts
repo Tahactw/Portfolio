@@ -9,6 +9,7 @@
  */
 import { Marked, type Tokens } from 'marked';
 import { withBase } from './paths';
+import { PROSE_SIZES, responsiveSrcSet } from './responsive';
 
 type InlineRendererThis = {
   parser: {
@@ -132,7 +133,14 @@ marked.use({
 
       const titleAttribute =
         title == null ? '' : ` title="${escapeHtml(title)}"`;
-      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(text)}"${titleAttribute} loading="lazy" decoding="async">`;
+      // Content-media images get the same responsive variants every
+      // other surface renders; external/data: images have no variants
+      // and render exactly as before.
+      const srcSet = responsiveSrcSet(src);
+      const responsiveAttributes = srcSet
+        ? ` srcset="${escapeHtml(srcSet)}" sizes="${PROSE_SIZES}"`
+        : '';
+      return `<img src="${escapeHtml(src)}"${responsiveAttributes} alt="${escapeHtml(text)}"${titleAttribute} loading="lazy" decoding="async">`;
     },
   },
 });

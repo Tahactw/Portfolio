@@ -481,6 +481,17 @@ body:has(.ref-page) {
   margin-bottom: 0;
 }
 
+/* Markdown images in the bio: contain like .ref-project__body img does,
+   or a wide authored image overflows the 65ch column. */
+.ref-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 24px 0;
+  border-radius: 24px;
+  background: #ececec;
+}
+
 .ref-cards {
   display: grid;
   gap: 24px;
