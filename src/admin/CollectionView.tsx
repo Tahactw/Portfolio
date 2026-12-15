@@ -58,8 +58,20 @@ export default function CollectionView({
             setItems(sortForList(spec, next));
             toast({ kind: 'ok', text: 'Saved over the newer version. Your site updates in about a minute.' });
           } catch (e2) {
+            // The change did not land, and forceSaveCollection already
+            // loaded the newest remote version into the store — resync
+            // the list to it instead of leaving pre-conflict rows on
+            // screen, whose next action would just conflict again.
+            const fresh = await store.loadCollection(spec).catch(() => null);
+            if (fresh) setItems(sortForList(spec, fresh.items));
             toast({ kind: 'error', text: e2 instanceof Error ? e2.message : 'Save failed.' });
           }
+        } else {
+          // Declining the overwrite leaves the same stale list behind:
+          // show the newest remote version so the next action starts
+          // from truth instead of conflicting again.
+          const fresh = await store.loadCollection(spec).catch(() => null);
+          if (fresh) setItems(sortForList(spec, fresh.items));
         }
       } else {
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
