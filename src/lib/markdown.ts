@@ -147,5 +147,18 @@ marked.use({
 
 export function renderMarkdown(md: string): string {
   if (!md) return '';
-  return marked.parse(md, { async: false });
+  // Tables and code blocks are the two horizontally scrollable regions
+  // Markdown produces (overflow-x: auto in project-detail.css and
+  // global.css .prose). Chrome/Safari do not make scrollable regions
+  // keyboard-focusable on their own, so a wide spec table or long code
+  // line was unreachable by keyboard alone — tabindex puts the region
+  // itself in the tab order, where arrow keys scroll it and the global
+  // :focus-visible ring shows where you are. Raw HTML is escaped above
+  // and code samples are entity-escaped by marked, so a literal
+  // "<table>"/"<pre>" in the output can only be a generated element,
+  // never authored text.
+  return marked
+    .parse(md, { async: false })
+    .replace(/<table>/g, '<table tabindex="0">')
+    .replace(/<pre>/g, '<pre tabindex="0">');
 }
