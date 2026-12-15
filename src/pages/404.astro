@@ -1,10 +1,11 @@
 ---
 import RefPage from '../components/RefPage.astro';
 import { withBase } from '../lib/paths';
+import { profile } from '../lib/content';
 ---
 
 <RefPage
-  title="Page not found — Taha Mohammed"
+  title={`Page not found — ${profile.name}`}
   description="This page does not exist."
   noindex
   narrow
@@ -24,6 +25,7 @@ import { withBase } from '../lib/paths';
     <a class="ref-pill ref-pill--light" href={withBase('/projects')}>Projects</a>
     <a class="ref-pill ref-pill--light" href={withBase('/about')}>About</a>
     <a class="ref-pill ref-pill--light" href={withBase('/resume')}>Resume</a>
+    <a class="ref-pill ref-pill--light" href={withBase('/contact')}>Contact</a>
   </div>
 </div>
 </RefPage>

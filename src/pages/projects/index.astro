@@ -2,7 +2,7 @@
 import RefPage from '../../components/RefPage.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
-import { projects, activeCategories, allProjectTags } from '../../lib/content';
+import { projects, activeCategories, allProjectTags, profile } from '../../lib/content';
 import { abs, breadcrumbLd, personRef, websiteId } from '../../lib/seo';
 import { withBase } from '../../lib/paths';
 
@@ -16,7 +16,7 @@ const jsonLd = [
     '@type': 'CollectionPage',
     '@id': `${projectsUrl}#webpage`,
     url: projectsUrl,
-    name: 'Selected work — Taha Mohammed',
+    name: `Selected work — ${profile.name}`,
     description,
     isPartOf: { '@id': websiteId(site) },
     about: personRef(site),
@@ -41,7 +41,7 @@ const hasProjects = projects.length > 0;
 ---
 
 <RefPage
-  title="Selected work — Taha Mohammed"
+  title={`Selected work — ${profile.name}`}
   description={description}
   jsonLd={jsonLd}
   current="work"
