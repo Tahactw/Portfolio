@@ -340,6 +340,7 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
         }}
         onBlur={() => add(draft)}
         className={inputCls}
+        aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, spec, error)}
       />
       <datalist id={listId}>
@@ -371,6 +372,8 @@ function StringListField({ spec, value, onChange, error }: FieldProps) {
               type="text"
               value={s}
               aria-label={`${spec.label} ${i + 1}`}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={describedBy(id, spec, error)}
               onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))}
               className={inputCls}
             />
@@ -387,6 +390,8 @@ function StringListField({ spec, value, onChange, error }: FieldProps) {
       </div>
       <button
         type="button"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, spec, error)}
         onClick={() => onChange([...items, ''])}
         className="mono text-[0.75rem] border border-line-strong text-muted hover:text-text rounded px-3 py-2.5 min-h-[44px] mt-2 transition-colors"
       >
@@ -434,6 +439,7 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
         {path && <span className="mono text-[0.72rem] text-muted break-all">{path}</span>}
         <button
           type="button"
+          aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, spec, error)}
           onClick={() => openPicker(spec.mediaKind ?? 'image', spec.mediaDir ?? 'projects', onChange)}
           className="mono text-[0.75rem] border border-line-strong text-text rounded px-3 py-2.5 min-h-[44px] hover:border-accent transition-colors"
@@ -509,6 +515,8 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
       )}
       <button
         type="button"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(id, spec, error)}
         onClick={() =>
           openPicker(spec.mediaKind ?? 'image', spec.mediaDir ?? 'projects', (p) =>
             onChange([...items, p]),
