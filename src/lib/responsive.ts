@@ -5,11 +5,15 @@
  * no srcset and render exactly as before.
  */
 import { VARIANT_WIDTHS, isVariantSource, variantPath } from './image-variants.mjs';
-import { withBase } from './paths';
+import { stripBase, withBase } from './paths';
 
 export function responsiveSrcSet(path: string): string | undefined {
-  if (!isVariantSource(path)) return undefined;
-  return VARIANT_WIDTHS.map((w) => `${withBase(variantPath(path, w))} ${w}w`).join(', ');
+  // Variant names derive from the stored base-relative form; a
+  // base-prefixed reference renders through withBase but would fail
+  // isVariantSource and silently lose its srcset.
+  const rel = stripBase(path);
+  if (!isVariantSource(rel)) return undefined;
+  return VARIANT_WIDTHS.map((w) => `${withBase(variantPath(rel, w))} ${w}w`).join(', ');
 }
 
 /*

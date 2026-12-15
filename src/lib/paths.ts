@@ -20,6 +20,25 @@ export const PROJECT_STATUS_LABEL: Record<Project['status'], string> = {
  * served from / or /RepoName/. Everything that renders a MediaRef goes
  * through withBase().
  */
+/**
+ * Inverse of withBase for consumers that need the stored base-relative
+ * form: the responsive-srcset builder (variant names are derived from
+ * "/media/...") and the OG-card cover resolver (files live under
+ * public/). Content is stored base-relative, but a hand-edited
+ * base-prefixed reference ("/Portfolio/media/x.webp") renders fine
+ * through withBase — without this strip it silently lost its srcset
+ * and its OG backdrop while the <img> itself worked.
+ */
+export function stripBase(p: string): string {
+  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  if (
+    base &&
+    (p === base || p.startsWith(`${base}/`) || p.startsWith(`${base}?`) || p.startsWith(`${base}#`))
+  )
+    return p.slice(base.length) || '/';
+  return p;
+}
+
 export function withBase(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
   if (!p) return p;
@@ -34,8 +53,7 @@ export function withBase(p: string): string {
   // markdown.ts guarded this for authored links, every caller gets it
   // now. Strip the base and let the normal path below re-add it, so the
   // page-route trailing slash still lands (/Portfolio/resume -> .../resume/).
-  if (base && (p === base || p.startsWith(`${base}/`) || p.startsWith(`${base}?`) || p.startsWith(`${base}#`)))
-    p = p.slice(base.length) || '/';
+  p = stripBase(p);
   // Query/hash suffixes ride along untouched: the page-route trailing
   // slash must land before them (/resume#top -> /Portfolio/resume/#top),
   // never after, where it would corrupt the anchor/query value.
