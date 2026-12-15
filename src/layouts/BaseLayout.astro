@@ -270,13 +270,16 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
         // rules), so it shows as "resume" with aria-pressed false until
         // playback actually begins; aria-pressed only ever means playing.
         const label = () => {
-          btn.textContent = ambience.on
+          // re-query: ClientRouter swaps the button, and the audio error /
+          // pause handlers below outlive the button that created the audio
+          const current = document.getElementById('ambience-toggle') ?? btn;
+          current.textContent = ambience.on
             ? 'Sound: on'
             : ambience.pref
               ? 'Sound: resume'
               : 'Sound: off';
-          btn.setAttribute('aria-pressed', String(ambience.on));
-          btn.setAttribute(
+          current.setAttribute('aria-pressed', String(ambience.on));
+          current.setAttribute(
             'aria-label',
             ambience.on
               ? 'Turn ambient sound off'
@@ -300,6 +303,22 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
               ambience.audio = new Audio(btn.dataset.src ?? '');
               ambience.audio.loop = true;
               ambience.audio.volume = 0.3;
+              // A stream error after play() resolved must not leave the
+              // toggle claiming "Sound: on" over silence.
+              ambience.audio.addEventListener('error', () => {
+                ambience.on = false;
+                ambience.pref = false;
+                persistAmbience();
+                label();
+              });
+              // An external pause (OS interruption) keeps the preference,
+              // so the toggle honestly drops to "Sound: resume"; our own
+              // toggle-off clears `on` before pausing and is ignored here.
+              ambience.audio.addEventListener('pause', () => {
+                if (!ambience.on) return;
+                ambience.on = false;
+                label();
+              });
             }
             // Persist only once playback really starts (or clear the
             // preference when it fails) so storage, label and the actual
