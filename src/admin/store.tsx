@@ -76,6 +76,8 @@ interface StoreValue {
   forceSaveCollection: (spec: CollectionSpec, items: Item[], message: string) => Promise<void>;
   loadProfile: () => Promise<ProfileState>;
   saveProfile: (data: Item, message: string) => Promise<void>;
+  /** Refetch from GitHub, then write `data` over it (used after a 409). */
+  forceSaveProfile: (data: Item, message: string) => Promise<void>;
   uploadMedia: (dir: string, filename: string, blob: Blob) => Promise<string>;
   deleteMedia: (path: string, sha: string) => Promise<void>;
 }
@@ -200,16 +202,35 @@ export function StoreProvider({
     return state;
   }, [client, updateProfile]);
 
+  const writeProfile = useCallback(
+    async (data: Item, message: string, sha: string) => {
+      const checked = checkedForBuild(validateProfile, data);
+      const body = utf8ToBase64(`${JSON.stringify(checked, null, 2)}\n`);
+      const res = await client.putFile(PROFILE_FILE, body, message, sha);
+      updateProfile({ data: checked, sha: res.sha });
+    },
+    [client, updateProfile],
+  );
+
   const saveProfile = useCallback(
     (data: Item, message: string) =>
       locked(async () => {
         const cur = profileRef.current ?? (await loadProfile());
-        const checked = checkedForBuild(validateProfile, data);
-        const body = utf8ToBase64(`${JSON.stringify(checked, null, 2)}\n`);
-        const res = await client.putFile(PROFILE_FILE, body, message, cur.sha);
-        updateProfile({ data: checked, sha: res.sha });
+        await writeProfile(data, message, cur.sha);
       }),
-    [client, loadProfile, locked, updateProfile],
+    [loadProfile, writeProfile, locked],
+  );
+
+  // Parity with forceSaveCollection: refetch and write inside the same
+  // lock hold, so no queued write can slip between the refetch and the
+  // write and re-stale the sha the retry just fetched.
+  const forceSaveProfile = useCallback(
+    (data: Item, message: string) =>
+      locked(async () => {
+        const fresh = await loadProfile();
+        await writeProfile(data, message, fresh.sha);
+      }),
+    [loadProfile, writeProfile, locked],
   );
 
   const uploadMedia = useCallback(
@@ -250,6 +271,7 @@ export function StoreProvider({
       forceSaveCollection,
       loadProfile,
       saveProfile,
+      forceSaveProfile,
       uploadMedia,
       deleteMedia,
     }),
@@ -263,6 +285,7 @@ export function StoreProvider({
       forceSaveCollection,
       loadProfile,
       saveProfile,
+      forceSaveProfile,
       uploadMedia,
       deleteMedia,
     ],

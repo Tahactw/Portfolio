@@ -179,16 +179,16 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     } catch (e) {
       if (e instanceof GitHubError && e.status === 409) {
         // Same recovery the collection editors offer: instead of a
-        // dead-end reload that loses these edits, confirm, refetch the
-        // newest profile (which refreshes the stored sha), and write
-        // this form's values over it.
+        // dead-end reload that loses these edits, confirm, then refetch
+        // the newest profile and write this form's values over it —
+        // atomically inside the write lock (forceSaveProfile), so no
+        // queued write can re-stale the fetched sha in between.
         const retry = window.confirm(
           `${e.message}\n\nLoad the newest version and apply your change on top of it?`,
         );
         if (retry) {
           try {
-            await store.loadProfile();
-            await store.saveProfile(value, 'Update profile');
+            await store.forceSaveProfile(value, 'Update profile');
             toast({
               kind: 'ok',
               text: 'Saved. Your site updates in about a minute.',
