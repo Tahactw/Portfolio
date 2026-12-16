@@ -291,10 +291,13 @@ export function validateItem(
 
   for (const f of spec.fields) {
     const v = item[f.key];
+    // Whitespace-only counts as empty: validate.ts str() rejects blank
+    // required strings at build, so spaces here must flag inline instead
+    // of passing to the checkedForBuild toast with no field marker.
     const empty =
       v === undefined ||
       v === null ||
-      v === '' ||
+      (typeof v === 'string' ? !v.trim() : v === '') ||
       (Array.isArray(v) && v.length === 0 && f.required);
     if (f.required && empty) {
       errors[f.key] = f.requiredMessage ?? `${f.label} is required.`;
@@ -358,7 +361,7 @@ export function validateItem(
       v.forEach((entry, i) => {
         for (const sub of f.fields!) {
           const sv = (entry as Record<string, unknown>)[sub.key];
-          if (sub.required && (sv === undefined || sv === null || sv === '')) {
+          if (sub.required && (sv === undefined || sv === null || (typeof sv === 'string' ? !sv.trim() : sv === ''))) {
             errors[`${f.key}.${i}.${sub.key}`] =
               sub.requiredMessage ?? `${sub.label} is required.`;
           }
