@@ -23,6 +23,26 @@ function fail(where: string, msg: string): never {
   throw new ContentError(`${where}: ${msg}`);
 }
 
+/* A bare prefix check let "https://" (no host), "https:///path" (the
+   path parsed as the host), userinfo ("https://user@host") and control
+   characters through to rendered hrefs / JSON-LD sameAs. Parse for real
+   and require a plain host with no credentials. */
+function validHttpsUrl(raw: string): boolean {
+  if (/[\u0000-\u001f\u007f\s]/.test(raw)) return false;
+  if (!/^https:\/\/[^\/?#]+/i.test(raw)) return false;
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === 'https:' &&
+      Boolean(parsed.hostname) &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
 function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -230,8 +250,7 @@ export function validateProjects(data: unknown): Project[] {
     for (const l of o['links'] as Record<string, unknown>[]) {
       str(l, 'label', `${where} › link`);
       const url = str(l, 'url', `${where} › link`);
-      if (!/^https:\/\//.test(url)) fail(where, `link "${url}" must start with https://`);
-      if (/\s/.test(url)) fail(where, `link "${url}" must not contain spaces`);
+      if (!validHttpsUrl(url)) fail(where, `link "${url}" must be a valid https:// URL`);
       const kind = str(l, 'kind', `${where} › link`);
       if (!['repo', 'demo', 'paper', 'other'].includes(kind))
         fail(where, 'link kind must be repo, demo, paper or other');
@@ -353,9 +372,8 @@ export function validateTestimonials(data: unknown): Testimonial[] {
     str(o, 'title', where);
     str(o, 'organisation', where, false);
     const link = str(o, 'link', where, false);
-    if (link && !/^https:\/\//.test(link))
-      fail(where, `link "${link}" must start with https://`);
-    if (link && /\s/.test(link)) fail(where, `link "${link}" must not contain spaces`);
+    if (link && !validHttpsUrl(link))
+      fail(where, `link "${link}" must be a valid https:// URL`);
     bool(o, 'published', where);
     sampleFlag(o, where);
   }
@@ -406,13 +424,11 @@ export function validateProfile(data: unknown): Profile {
   for (const [key, link] of Object.entries(socials)) {
     if (link === undefined || link === '') continue;
     if (typeof link !== 'string') fail(where, `"socials.${key}" must be text`);
-    if (!/^https:\/\//.test(link))
-      fail(where, `"socials.${key}" must start with https://`);
-    // A trailing space passes the https:// check but would be emitted
-    // verbatim into rel="me" links and JSON-LD sameAs; the same URL
-    // under two keys would duplicate both. Reject like duplicate
-    // freeTimePhotos/strArr entries instead of publishing either.
-    if (/\s/.test(link)) fail(where, `"socials.${key}" must not contain spaces`);
+    if (!validHttpsUrl(link))
+      fail(where, `"socials.${key}" must be a valid https:// URL`);
+    // The same URL under two keys would duplicate rel="me" links and
+    // JSON-LD sameAs. Reject like duplicate freeTimePhotos/strArr
+    // entries instead of publishing either.
     if (seenSocials.has(link)) fail(where, `"socials.${key}" duplicates another social link`);
     seenSocials.add(link);
   }
