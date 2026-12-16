@@ -36,7 +36,10 @@ export function wireModelViewers(root: ParentNode = document): void {
         if (aborted || !host.isConnected) return;
         const mv = document.createElement('model-viewer');
         mv.setAttribute('src', host.dataset.src ?? '');
-        mv.setAttribute('alt', host.dataset.alt ?? '3D model');
+        // ?? only falls back when the attribute is absent; the admin
+        // preview renders a partially filled model row with data-alt=""
+        // (label still blank), which would leave the viewer unnamed.
+        mv.setAttribute('alt', host.dataset.alt?.trim() || '3D model');
         // the viewer frames the model from its bounding box, so wrongly
         // scaled or off-origin exports still land centred in the slot
         mv.setAttribute('camera-controls', '');
@@ -116,7 +119,10 @@ export function wireVideos(root: ParentNode = document): void {
           : `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1`;
       const iframe = document.createElement('iframe');
       iframe.src = src;
-      iframe.title = host.dataset.label ?? 'Video';
+      // Same empty-string trap as the model alt above: a preview video
+      // row with an id but no label yet gets data-label="", and ??
+      // would title the frame with nothing for screen readers.
+      iframe.title = host.dataset.label?.trim() || 'Video';
       iframe.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
