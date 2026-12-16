@@ -156,10 +156,13 @@ const issuers = [...groups.keys()];
       clearBtn?.classList.toggle('hidden', !active);
       for (const f of facets) f.setAttribute('aria-pressed', String(f.dataset.value === active));
       if (status) {
-        status.textContent =
-          shown > 0
-            ? `Showing ${shown} certificate${shown === 1 ? '' : 's'}`
-            : 'No certificates match this filter.';
+        // Name the active skill: the chips show it visually, but the live
+        // region is the only confirmation a screen-reader user gets.
+        status.textContent = active
+          ? shown > 0
+            ? `Showing ${shown} certificate${shown === 1 ? '' : 's'} for ${active}`
+            : `No certificates match "${active}".`
+          : `Showing ${shown} certificate${shown === 1 ? '' : 's'}`;
       }
       if (pushUrl) syncUrl();
     }
