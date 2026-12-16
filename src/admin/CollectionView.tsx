@@ -111,7 +111,14 @@ export default function CollectionView({
             // screen, whose next action would just conflict again.
             const fresh = await store.loadCollection(spec).catch(() => null);
             if (fresh) setItems(sortForList(spec, fresh.items));
-            toast({ kind: 'error', text: e2 instanceof Error ? e2.message : 'Save failed.' });
+            toast({
+              kind: 'error',
+              text:
+                (e2 instanceof Error ? e2.message : 'Save failed.') +
+                (fresh
+                  ? ''
+                  : ' Refreshing the latest list also failed, so the rows below may be out of date — reload before trying again.'),
+            });
           }
         } else {
           // Declining the overwrite leaves the same stale list behind:
@@ -119,6 +126,11 @@ export default function CollectionView({
           // from truth instead of conflicting again.
           const fresh = await store.loadCollection(spec).catch(() => null);
           if (fresh) setItems(sortForList(spec, fresh.items));
+          else
+            toast({
+              kind: 'error',
+              text: 'Your change was not applied, and refreshing the latest list failed, so the rows below may be out of date — reload before trying again.',
+            });
         }
       } else {
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
