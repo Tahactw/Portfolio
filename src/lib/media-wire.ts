@@ -7,6 +7,21 @@
  */
 
 export function wireModelViewers(root: ParentNode = document): void {
+  // Admin preview re-renders on every keystroke and re-runs this wiring,
+  // but a loaded viewer's host is already [data-wired] and its children
+  // were replaced outside React — a label/poster edit after power-on
+  // would leave the mounted viewer with the old alt/poster. (A src edit
+  // remounts the host via its React key, so only these need syncing.)
+  // On the public page dataset never changes, so this is a no-op there.
+  for (const host of root.querySelectorAll<HTMLElement>('[data-model-host][data-wired]')) {
+    const mv = host.querySelector('model-viewer');
+    if (!mv) continue;
+    const alt = host.dataset.alt?.trim() || '3D model';
+    if (mv.getAttribute('alt') !== alt) mv.setAttribute('alt', alt);
+    const poster = host.dataset.poster ?? '';
+    if (poster && mv.getAttribute('poster') !== poster) mv.setAttribute('poster', poster);
+    if (!poster && mv.hasAttribute('poster')) mv.removeAttribute('poster');
+  }
   const hosts = root.querySelectorAll<HTMLElement>('[data-model-host]:not([data-wired])');
   for (const host of hosts) {
     host.dataset.wired = '1';
@@ -98,6 +113,15 @@ export function wireModelViewers(root: ParentNode = document): void {
 }
 
 export function wireVideos(root: ParentNode = document): void {
+  // Parity with wireModelViewers above: a label edit after play in the
+  // admin preview must reach the mounted iframe's title (its accessible
+  // name); an id/provider edit remounts the host via its React key.
+  for (const host of root.querySelectorAll<HTMLElement>('[data-video-host][data-wired]')) {
+    const iframe = host.querySelector<HTMLIFrameElement>('iframe.video-iframe');
+    if (!iframe) continue;
+    const title = host.dataset.label?.trim() || 'Video';
+    if (iframe.title !== title) iframe.title = title;
+  }
   const hosts = root.querySelectorAll<HTMLElement>('[data-video-host]:not([data-wired])');
   for (const host of hosts) {
     host.dataset.wired = '1';
