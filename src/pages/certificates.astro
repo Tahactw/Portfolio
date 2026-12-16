@@ -62,7 +62,7 @@ const issuers = [...groups.keys()];
   <EmptyState
     heading="Nothing here yet"
     message="Certificates will appear here as they are earned."
-    actionHref={withBase('/about')}
+    actionHref={withBase('/about/')}
     actionLabel={`About ${profile.name.trim().split(/\s+/)[0] || profile.name}`}
   />
 ) : (

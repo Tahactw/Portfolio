@@ -2,10 +2,10 @@
 import { withBase } from '../lib/paths';
 
 const links = [
-  { href: withBase('/projects'), label: 'Projects' },
-  { href: withBase('/certificates'), label: 'Certificates' },
-  { href: withBase('/about'), label: 'About' },
-  { href: withBase('/contact'), label: 'Contact' },
+  { href: withBase('/projects/'), label: 'Projects' },
+  { href: withBase('/certificates/'), label: 'Certificates' },
+  { href: withBase('/about/'), label: 'About' },
+  { href: withBase('/contact/'), label: 'Contact' },
 ];
 
 const current = Astro.url.pathname.replace(/\/$/, '');
