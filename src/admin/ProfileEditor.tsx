@@ -124,6 +124,9 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     setErrors(errs);
     if (Object.keys(errs).length > 0) {
       toast({ kind: 'error', text: 'Not saved yet — a few fields need attention below.' });
+      // move focus to the error summary for keyboard/screen-reader users;
+      // it mounts with this state update, so focus after the render
+      requestAnimationFrame(() => document.getElementById('profile-errors')?.focus());
       return;
     }
     savingRef.current = true;
@@ -221,6 +224,20 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
         Everything here appears somewhere on the public site — the hero, the About page, the
         footer, the contact page.
       </p>
+
+      {Object.keys(errors).length > 0 && (
+        <div
+          id="profile-errors"
+          tabIndex={-1}
+          role="alert"
+          className="border border-accent rounded p-4 mt-4 text-[0.9rem] outline-none"
+        >
+          {Object.keys(errors).length === 1
+            ? 'One field needs attention'
+            : `${Object.keys(errors).length} fields need attention`}{' '}
+          — each is marked below in the form.
+        </div>
+      )}
 
       <form
         className="mt-8 max-w-2xl"

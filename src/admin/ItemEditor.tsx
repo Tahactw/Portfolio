@@ -188,8 +188,9 @@ export default function ItemEditor({
     if (Object.keys(errs).length > 0) {
       setTab('edit');
       toast({ kind: 'error', text: 'Not saved yet — a few fields need attention. They are marked below.' });
-      // move focus to the error summary for keyboard/screen-reader users
-      document.getElementById('editor-errors')?.focus();
+      // move focus to the error summary for keyboard/screen-reader users;
+      // it mounts with this state update, so focus after the render
+      requestAnimationFrame(() => document.getElementById('editor-errors')?.focus());
       return;
     }
 
