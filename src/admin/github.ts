@@ -86,7 +86,22 @@ export class GitHubClient {
   }
 
   private async request(path: string, init?: RequestInit): Promise<Response> {
-    return fetch(`${API}${path}`, { ...init, headers: { ...this.headers(), ...init?.headers } });
+    try {
+      return await fetch(`${API}${path}`, {
+        ...init,
+        headers: { ...this.headers(), ...init?.headers },
+      });
+    } catch {
+      // A dropped connection rejects fetch with a raw TypeError
+      // ("Failed to fetch"), which every caller prints verbatim in its
+      // toast/load error. Normalize here, once, so reads, writes and
+      // deletes all surface the same plain message validate() uses;
+      // status 0 marks "never reached GitHub" vs an HTTP refusal.
+      throw new GitHubError(
+        'Could not reach GitHub. Check your internet connection and try again.',
+        0,
+      );
+    }
   }
 
   /**
