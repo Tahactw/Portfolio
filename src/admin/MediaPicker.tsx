@@ -129,6 +129,9 @@ export default function MediaPicker({
 
   const handleFile = useCallback(
     async (file: File) => {
+      // One file at a time: a second pick/drop while processing or
+      // uploading would race setPending*/setError against the first.
+      if (busyRef.current) return;
       setError(null);
       setPendingImage(null);
       setPendingFile(null);
@@ -308,16 +311,18 @@ export default function MediaPicker({
                 <div className="flex flex-wrap justify-center gap-3 mt-4">
                   <button
                     type="button"
+                    disabled={busy}
                     onClick={() => fileInput.current?.click()}
-                    className="mono text-[0.8rem] bg-accent text-accent-ink rounded px-4 py-2.5 min-h-[44px] hover:opacity-90 transition-opacity"
+                    className="mono text-[0.8rem] bg-accent text-accent-ink rounded px-4 py-2.5 min-h-[44px] hover:opacity-90 transition-opacity disabled:opacity-50"
                   >
                     Choose a file
                   </button>
                   {kind === 'image' && (
                     <button
                       type="button"
+                      disabled={busy}
                       onClick={() => cameraInput.current?.click()}
-                      className="mono text-[0.8rem] border border-line-strong text-text rounded px-4 py-2.5 min-h-[44px] hover:border-accent transition-colors"
+                      className="mono text-[0.8rem] border border-line-strong text-text rounded px-4 py-2.5 min-h-[44px] hover:border-accent transition-colors disabled:opacity-50"
                     >
                       Take a photo
                     </button>
