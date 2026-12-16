@@ -20,7 +20,14 @@ import { VARIANT_WIDTHS } from '../src/lib/image-variants.mjs';
 
 const SOURCE_RE = /\.(?:webp|jpe?g|png)$/i;
 const VARIANT_RE = new RegExp(`^(.+)-(?:${VARIANT_WIDTHS.join('|')})w\\.webp$`);
+// Priority order shared by build and dev: when two originals share a stem
+// (foo.jpg + foo.png, e.g. committed by hand), both map to the same
+// foo-<width>w.webp variant names, so exactly one must win — the same
+// one in dev and in the deployed build.
 const SOURCE_EXTS = ['.webp', '.jpg', '.jpeg', '.png'];
+// SOURCE_RE is case-insensitive, so a committed photo.JPG builds variants
+// in production; dev must resolve the uppercase original too, not 404.
+const DEV_SOURCE_EXTS = SOURCE_EXTS.flatMap((ext) => [ext, ext.toUpperCase()]);
 
 async function* walk(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -54,9 +61,27 @@ export default function responsiveImages() {
         const outRoot = path.join(fileURLToPath(dir), 'media');
         let count = 0;
         let bytes = 0;
+        const sources = [];
         for await (const file of walk(mediaDir)) {
-          if (!SOURCE_RE.test(file)) continue;
+          if (SOURCE_RE.test(file)) sources.push(file);
+        }
+        // Same-stem originals collide on every variant name; process in
+        // SOURCE_EXTS priority order (as dev does) and skip the rest
+        // instead of letting readdir order silently overwrite variants.
+        const priority = (file) =>
+          SOURCE_EXTS.indexOf(path.extname(file).toLowerCase());
+        sources.sort((a, b) => priority(a) - priority(b));
+        const seenStems = new Set();
+        for (const file of sources) {
           const rel = path.relative(mediaDir, file);
+          const stem = rel.replace(SOURCE_RE, '');
+          if (seenStems.has(stem)) {
+            logger.warn(
+              `responsive-images: skipping ${rel} — another original already provides the ${stem}-<width>w.webp variants`,
+            );
+            continue;
+          }
+          seenStems.add(stem);
           for (const width of VARIANT_WIDTHS) {
             const out = path.join(outRoot, rel.replace(SOURCE_RE, `-${width}w.webp`));
             const buf = await renderVariant(file, width);
@@ -84,7 +109,7 @@ export default function responsiveImages() {
             const width = Number(rel.match(/-(\d+)w\.webp$/)[1]);
 
             let sourceAbs = null;
-            for (const ext of SOURCE_EXTS) {
+            for (const ext of DEV_SOURCE_EXTS) {
               const candidate = path.join(mediaDir, match[1] + ext);
               if (!candidate.startsWith(mediaDir + path.sep)) return next();
               if (existsSync(candidate)) {
