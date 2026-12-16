@@ -27,16 +27,26 @@ export interface ProjectArticleProps {
   project: Project;
   /** Markdown body pre-rendered by src/lib/markdown.ts (raw HTML escaped). */
   bodyHtml: string;
+  /** View-transition names only make sense on the live detail page, where
+   * they pair with the list cards. In the admin preview the id may be
+   * blank or half-typed (an invalid/duplicate name aborts the whole
+   * transition), so the preview opts out. */
+  enableViewTransitions?: boolean;
 }
 
-export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleProps) {
+export default function ProjectArticle({
+  project: p,
+  bodyHtml,
+  enableViewTransitions = true,
+}: ProjectArticleProps) {
+  const vt = enableViewTransitions && p.id.length > 0;
   return (
     <article className="ref-project">
       <header className="ref-project__header">
         <p className="ref-project__category">{p.category}</p>
         <h1
           className="ref-project__title"
-          style={{ viewTransitionName: `ptitle-${p.id}` }}
+          style={vt ? { viewTransitionName: `ptitle-${p.id}` } : undefined}
         >
           {p.title}
         </h1>
@@ -83,7 +93,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
             alt={`Cover image for ${p.title}`}
             width={1200}
             height={800}
-            style={{ viewTransitionName: `cover-${p.id}` }}
+            style={vt ? { viewTransitionName: `cover-${p.id}` } : undefined}
           />
         </figure>
       )}
