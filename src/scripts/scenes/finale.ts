@@ -42,6 +42,13 @@ function render(p: number): void {
   // reachable there by default.
   const interactive = opacity >= 0.5;
   cta.style.pointerEvents = interactive ? 'auto' : 'none';
+  // Reverse scroll can cross the threshold while the mailto link inside
+  // the CTA container holds keyboard focus. Release that focus before
+  // inert lands, so it never stays stranded on an invisible link (Enter
+  // would fire mailto unseen) in browsers that do not blur on inert.
+  if (!interactive && cta.contains(document.activeElement)) {
+    (document.activeElement as HTMLElement).blur();
+  }
   cta.toggleAttribute('inert', !interactive);
 }
 
