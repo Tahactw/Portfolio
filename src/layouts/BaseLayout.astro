@@ -57,7 +57,11 @@ try {
     .filter((f) => /^display.*\.woff2$/i.test(f))
     .slice(0, 4)
     .map((f) => ({
-      href: withBase(`/fonts/${f}`),
+      // Percent-encode the filename: it is interpolated into an inline
+      // <style> url('...') below, so a quote/backslash/space/# in the
+      // name would break out of the CSS string (and 404). encodeURIComponent
+      // leaves ' alone, so encode that too.
+      href: withBase(`/fonts/${encodeURIComponent(f).replace(/'/g, '%27')}`),
       weight: /bold|700/i.test(f) ? 700 : /medium|500/i.test(f) ? 500 : 400,
     }));
 } catch {
