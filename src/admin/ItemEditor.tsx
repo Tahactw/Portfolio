@@ -7,6 +7,7 @@ import { useToast } from './Toast';
 import { Field } from './fields';
 import MediaPicker from './MediaPicker';
 import Preview from './Preview';
+import { onTabListKeyDown } from './tablist';
 
 interface PickerState {
   kind: MediaKind;
@@ -331,11 +332,12 @@ export default function ItemEditor({
           {itemId ? `Edit ${spec.itemNoun}` : `New ${spec.itemNoun}`}
         </h1>
         {spec.name === 'projects' && (
-          <div className="flex gap-1" role="tablist" aria-label="Editor view">
+          <div className="flex gap-1" role="tablist" aria-label="Editor view" onKeyDown={onTabListKeyDown}>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'edit'}
+              tabIndex={tab === 'edit' ? 0 : -1}
               onClick={() => setTab('edit')}
               className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] transition-colors ${tab === 'edit' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
             >
@@ -345,6 +347,7 @@ export default function ItemEditor({
               type="button"
               role="tab"
               aria-selected={tab === 'preview'}
+              tabIndex={tab === 'preview' ? 0 : -1}
               onClick={() => setTab('preview')}
               className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] transition-colors ${tab === 'preview' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
             >

@@ -7,6 +7,7 @@ import { collections } from './schema';
 import { useStore } from './store';
 import { useToast } from './Toast';
 import { formatBytes } from './image';
+import { onTabListKeyDown } from './tablist';
 import type { TreeEntry } from './github';
 
 interface MediaRow extends TreeEntry {
@@ -140,11 +141,12 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
       </button>
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
         <h1 className="h2" ref={headingRef} tabIndex={-1}>Media library</h1>
-        <div className="flex gap-1" role="tablist" aria-label="Filter">
+        <div className="flex gap-1" role="tablist" aria-label="Filter" onKeyDown={onTabListKeyDown}>
           <button
             type="button"
             role="tab"
             aria-selected={filter === 'all'}
+            tabIndex={filter === 'all' ? 0 : -1}
             onClick={() => setFilter('all')}
             className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] transition-colors ${filter === 'all' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
           >
@@ -154,6 +156,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
             type="button"
             role="tab"
             aria-selected={filter === 'unused'}
+            tabIndex={filter === 'unused' ? 0 : -1}
             onClick={() => setFilter('unused')}
             className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] transition-colors ${filter === 'unused' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
           >
