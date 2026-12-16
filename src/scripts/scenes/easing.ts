@@ -206,7 +206,10 @@ motionPreference.addEventListener('change', renderCurrentProgress);
 registerScene({
   id: 'easing',
   onProgress(p) {
-    currentProgress = p;
+    // Clamp on entry like every sibling scene, so the stored progress
+    // replayed on resize / motion-preference change is always in [0, 1]
+    // (and never NaN), not only the value render() derives from it.
+    currentProgress = clamp01(p);
     renderCurrentProgress();
   },
 });
