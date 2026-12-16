@@ -36,6 +36,12 @@ export default function Dashboard({
   );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [removingSamples, setRemovingSamples] = useState(false);
+  // True until the initial per-collection load finishes. The sample
+  // banner appears as soon as the first loaded collection reports
+  // samples, but removeAllSamples only cleans rows already counted —
+  // clicking mid-load would skip collections not yet loaded and still
+  // toast "All sample content removed". Gate the button on this.
+  const [loadingCollections, setLoadingCollections] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +80,7 @@ export default function Dashboard({
           );
         }
       }
+      if (!cancelled) setLoadingCollections(false);
     })();
     return () => {
       cancelled = true;
@@ -84,6 +91,7 @@ export default function Dashboard({
   const totalSamples = rows.reduce((n, r) => n + r.samples, 0);
 
   async function removeAllSamples() {
+    if (loadingCollections) return;
     if (
       !window.confirm(
         'Remove every sample item from all collections? Your own items are kept. This cannot be undone from here.',
@@ -157,7 +165,8 @@ export default function Dashboard({
         <div className="border border-accent rounded p-4 sm:p-5 mt-6 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[0.95rem] font-semibold">
-              Your content still contains {totalSamples} sample item{totalSamples === 1 ? '' : 's'}.
+              Your content still contains {loadingCollections ? 'at least ' : ''}
+              {totalSamples} sample item{totalSamples === 1 ? '' : 's'}.
             </p>
             <p className="text-muted text-[0.85rem] mt-1">
               Sample items are hidden from the public site. Replace them with your own work
@@ -167,10 +176,14 @@ export default function Dashboard({
           <button
             type="button"
             onClick={removeAllSamples}
-            disabled={removingSamples}
+            disabled={removingSamples || loadingCollections}
             className="mono text-[0.8rem] border border-accent text-accent-text rounded px-4 py-2.5 min-h-[44px] hover:bg-accent hover:text-accent-ink transition-colors disabled:opacity-60"
           >
-            {removingSamples ? 'Removing…' : 'Remove all samples'}
+            {removingSamples
+              ? 'Removing…'
+              : loadingCollections
+                ? 'Loading content…'
+                : 'Remove all samples'}
           </button>
         </div>
       )}
