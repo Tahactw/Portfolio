@@ -43,7 +43,15 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         if (!list.includes(source)) list.push(source);
         referenced.set(key, list);
       };
-      const mediaPathPattern = /\/media\/[^\s)"'\]]+/gi;
+      // Filenames may contain parentheses (part_(rev1).png, committed by
+      // hand or typed into markdown), so the pattern must not stop at the
+      // first ')': that truncated the reference, the live asset read "not
+      // used anywhere", and Delete was offered for it. The match instead
+      // runs to whitespace/quote/angle bracket and may swallow the
+      // markdown closer or sentence punctuation after the path, so note
+      // the raw match AND every trailing-punctuation trim of it — a false
+      // "used" is harmless, a false "unused" here is deletable.
+      const mediaPathPattern = /\/media\/[^\s"'<>]+/gi;
       const scan = (v: unknown, source: string) => {
         if (typeof v === 'string') {
           if (v.startsWith('/media/') && !/\s/.test(v)) {
@@ -53,7 +61,12 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
             // longer string; without this those images look unused and
             // deletable here while a case study still shows them.
             for (const match of v.matchAll(mediaPathPattern)) {
-              note(match[0], source);
+              let candidate = match[0];
+              note(candidate, source);
+              while (/[).,;:!?\]]$/.test(candidate)) {
+                candidate = candidate.slice(0, -1);
+                note(candidate, source);
+              }
             }
           }
         } else if (Array.isArray(v)) {
