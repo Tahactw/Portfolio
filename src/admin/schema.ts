@@ -312,8 +312,20 @@ export function validateItem(
     if (f.maxLength && typeof v === 'string' && v.length > f.maxLength) {
       errors[f.key] = `${f.label} is ${v.length} characters — keep it under ${f.maxLength}.`;
     }
-    if (f.type === 'date' && typeof v === 'string' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
-      errors[f.key] = 'Use the date picker — the date must look like 2026-03-14.';
+    if (f.type === 'date' && typeof v === 'string' && v) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        errors[f.key] = 'Use the date picker — the date must look like 2026-03-14.';
+      } else {
+        // Shape alone is not a date: validate.ts date() also requires a
+        // real calendar day (UTC round-trip), so 2026-02-30 arriving via
+        // a restored draft or existing item passed here and only failed
+        // at the checkedForBuild toast with no field marked.
+        const [y = 0, m = 0, d = 0] = v.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+          errors[f.key] = 'That date does not exist — pick a real calendar day.';
+        }
+      }
     }
     if (
       f.type === 'select' &&
