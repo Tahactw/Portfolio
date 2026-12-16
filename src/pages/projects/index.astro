@@ -219,9 +219,12 @@ const hasProjects = projects.length > 0;
             const dx = before.left - after.left;
             const dy = before.top - after.top;
             if (Math.abs(dx) + Math.abs(dy) < 2) continue;
+            // fill backwards: with a stagger delay and the default fill,
+            // the card sits at its destination during the delay, then
+            // snaps back to the FLIP offset when the animation starts.
             card.animate(
               [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
-              { duration: 420, easing: POP, delay: Math.min(moveIdx * 30, 150) },
+              { duration: 420, easing: POP, delay: Math.min(moveIdx * 30, 150), fill: 'backwards' },
             );
             moveIdx += 1;
           }
@@ -231,7 +234,7 @@ const hasProjects = projects.length > 0;
                 { opacity: 0, transform: 'translateY(14px) scale(0.96)' },
                 { opacity: 1, transform: 'none' },
               ],
-              { duration: 420, easing: POP, delay: Math.min(i * 40, 200) },
+              { duration: 420, easing: POP, delay: Math.min(i * 40, 200), fill: 'backwards' },
             );
           });
         };
