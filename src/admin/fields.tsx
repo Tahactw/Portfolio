@@ -291,9 +291,19 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
   const tags = Array.isArray(value) ? (value as string[]) : [];
 
   function add(raw: string) {
-    const t = raw.trim();
-    if (!t) return;
-    if (!tags.includes(t)) onChange([...tags, t]);
+    // Comma is already a delimiter on keydown, so a pasted
+    // "React, Astro, WebGL" must split the same way instead of
+    // landing as one corrupted chip.
+    const parts = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length === 0) return;
+    const next = [...tags];
+    for (const t of parts) {
+      if (!next.includes(t)) next.push(t);
+    }
+    if (next.length !== tags.length) onChange(next);
     setDraft('');
   }
 
@@ -439,6 +449,7 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
         {path && <span className="mono text-[0.72rem] text-muted break-all">{path}</span>}
         <button
           type="button"
+          aria-label={`${path ? 'Replace' : 'Choose'} ${spec.label}`}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, spec, error)}
           onClick={() => openPicker(spec.mediaKind ?? 'image', spec.mediaDir ?? 'projects', onChange)}
@@ -449,6 +460,7 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
         {path && (
           <button
             type="button"
+            aria-label={`Remove ${spec.label}`}
             onClick={() => onChange('')}
             className="mono text-[0.75rem] text-muted hover:text-accent-text px-2 py-2.5 min-h-[44px] transition-colors"
           >
@@ -558,6 +570,7 @@ function RepeatField({ spec, value, onChange, errorsByPath = {}, pathPrefix = ''
               </span>
               <button
                 type="button"
+                aria-label={`Remove ${noun} ${i + 1}`}
                 onClick={() => onChange(items.filter((_, j) => j !== i))}
                 className="mono text-[0.72rem] text-muted hover:text-accent-text px-2 py-2 min-h-[36px] transition-colors"
               >
