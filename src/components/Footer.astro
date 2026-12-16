@@ -4,9 +4,13 @@ import { withBase } from '../lib/paths';
 
 const year = new Date().getFullYear();
 const rev = `${year}.${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-const gh = profile.socials.github;
-const li = profile.socials.linkedin;
-const x = profile.socials.x;
+// Guard a missing socials object / blank values the same way seo.ts's
+// profileSocialUrls() does — admin-edited JSON could drop `socials`, and
+// profile.socials.github would throw at build time on every page.
+const socials = profile.socials ?? {};
+const gh = socials.github?.trim() || undefined;
+const li = socials.linkedin?.trim() || undefined;
+const x = socials.x?.trim() || undefined;
 ---
 
 <footer class="site-footer border-t hairline mt-auto">
