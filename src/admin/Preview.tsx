@@ -98,8 +98,8 @@ export default function Preview({ spec, value }: { spec: CollectionSpec; value: 
           )}
           {Array.isArray(value['highlights']) && (value['highlights'] as string[]).length > 0 && (
             <ul className="mt-3 space-y-1.5">
-              {(value['highlights'] as string[]).map((h) => (
-                <li key={h} className="flex gap-3 text-[0.95rem]">
+              {(value['highlights'] as string[]).map((h, i) => (
+                <li key={`${h}-${i}`} className="flex gap-3 text-[0.95rem]">
                   <span className="text-accent-text mono select-none" aria-hidden="true">
                     —
                   </span>
@@ -110,8 +110,8 @@ export default function Preview({ spec, value }: { spec: CollectionSpec; value: 
           )}
           {Array.isArray(value['skills']) && (value['skills'] as string[]).length > 0 && (
             <ul className="flex flex-wrap gap-1.5 mt-3">
-              {(value['skills'] as string[]).map((s) => (
-                <li key={s} className="mono text-[0.72rem] text-muted border hairline rounded px-2 py-0.5">
+              {(value['skills'] as string[]).map((s, i) => (
+                <li key={`${s}-${i}`} className="mono text-[0.72rem] text-muted border hairline rounded px-2 py-0.5">
                   {s}
                 </li>
               ))}
