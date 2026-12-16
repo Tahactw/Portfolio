@@ -111,18 +111,44 @@ type InlineToken = {
  */
 function plainAltText(tokens: InlineToken[] | undefined, fallback: string): string {
   if (!tokens?.length) return fallback;
+  // Typographic named entities authors paste from rich text (&mdash;,
+  // &rsquo;, &hellip;) must decode here too: left as-is, escapeHtml
+  // re-encodes their ampersand and screen readers announce the literal
+  // "&mdash;" instead of the dash. &amp; decodes last so an authored
+  // "&amp;mdash;" (literal text) is not collapsed into a dash.
+  const named: Record<string, string> = {
+    quot: '"',
+    apos: "'",
+    lt: '<',
+    gt: '>',
+    nbsp: ' ',
+    ndash: '–',
+    mdash: '—',
+    lsquo: '‘',
+    rsquo: '’',
+    ldquo: '“',
+    rdquo: '”',
+    hellip: '…',
+  };
+  const fromCodePoint = (entity: string, code: number): string =>
+    // An out-of-range or surrogate numeric entity (&#999999999;) makes
+    // String.fromCodePoint throw and would crash the whole build over
+    // one alt text; keep the authored entity literal instead.
+    code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+      ? String.fromCodePoint(code)
+      : entity;
   const decodeEntities = (s: string): string =>
     s
-      .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-        String.fromCodePoint(Number.parseInt(hex, 16)),
+      .replace(/&#x([0-9a-f]+);/gi, (entity, hex: string) =>
+        fromCodePoint(entity, Number.parseInt(hex, 16)),
       )
-      .replace(/&#(\d+);/g, (_, dec: string) =>
-        String.fromCodePoint(Number.parseInt(dec, 10)),
+      .replace(/&#(\d+);/g, (entity, dec: string) =>
+        fromCodePoint(entity, Number.parseInt(dec, 10)),
       )
-      .replace(/&quot;/g, '"')
-      .replace(/&apos;/g, "'")
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
+      .replace(
+        /&(quot|apos|lt|gt|nbsp|ndash|mdash|lsquo|rsquo|ldquo|rdquo|hellip);/g,
+        (entity, name: string) => named[name] ?? entity,
+      )
       .replace(/&amp;/g, '&');
   const walk = (list: InlineToken[]): string =>
     list
