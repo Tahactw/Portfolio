@@ -248,6 +248,17 @@ export default function ItemEditor({
               );
               retryCandidate = { ...candidate, order: maxOrder + 1 };
             }
+            // If the item was deleted remotely since the editor opened,
+            // mapping over the fresh list would silently drop the edit
+            // while afterSave() still claimed success (and cleared the
+            // draft). Stop instead, keeping the editor and draft intact.
+            if (itemId && !fresh.items.some((i) => String(i['id']) === itemId)) {
+              toast({
+                kind: 'error',
+                text: 'Not saved — this item was deleted on GitHub since you opened it. Your edits stay here as a draft; copy anything you need, then leave without saving.',
+              });
+              return;
+            }
             const freshNext = itemId
               ? fresh.items.map((i) => (String(i['id']) === itemId ? retryCandidate : i))
               : [
