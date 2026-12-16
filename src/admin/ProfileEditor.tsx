@@ -84,7 +84,13 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     const errs: Record<string, string> = {};
     for (const f of profileFields) {
       const v = value[f.key];
-      if (f.required && (v === undefined || v === null || v === '')) {
+      // Whitespace-only counts as empty: validateProfile's str() rejects
+      // it as blank, so catching only '' here let "   " through to a
+      // generic save toast instead of this field's inline message.
+      if (
+        f.required &&
+        (v === undefined || v === null || (typeof v === 'string' && !v.trim()))
+      ) {
         errs[f.key] = f.requiredMessage ?? `${f.label} is required.`;
       }
     }
@@ -105,15 +111,33 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
         errs['categories'] = 'Remove duplicate categories — each category name must be unique.';
       }
     }
+    // The media picker appends without deduping, so picking the same
+    // photo twice reaches save; validateProfile rejects blank, padded
+    // and duplicate entries, but only as a generic toast. Name it here,
+    // under the field, like categories above.
+    const freeTimeValue = value['freeTimePhotos'];
+    if (Array.isArray(freeTimeValue)) {
+      const photos = freeTimeValue.map((p) => (typeof p === 'string' ? p : ''));
+      if (photos.some((p) => !p.trim() || p !== p.trim())) {
+        errs['freeTimePhotos'] = 'Remove the blank free-time photo entry — or pick a photo for it.';
+      } else if (new Set(photos).size !== photos.length) {
+        errs['freeTimePhotos'] = 'The same free-time photo is listed twice — remove one of them.';
+      }
+    }
     const socials = (value['socials'] as Record<string, unknown> | undefined) ?? {};
     const seenSocialUrls = new Set<string>();
     for (const k of ['github', 'linkedin', 'x'] as const) {
       const link = socials[k];
       if (link !== undefined && link !== null && link !== '') {
+        // Require a host after https:// too: a bare "https://" passed
+        // the prefix check and only failed in validateProfile's
+        // validHttpsUrl, as a generic toast with no field marked.
         if (typeof link !== 'string' || !/^https:\/\//.test(link)) {
           errs[`socials.${k}`] = 'Enter the full address, starting with https://, or leave it empty.';
         } else if (/\s/.test(link)) {
           errs[`socials.${k}`] = 'Remove spaces from the address.';
+        } else if (!/^https:\/\/[^\s/?#@]+(?:[/?#]\S*)?$/.test(link)) {
+          errs[`socials.${k}`] = 'Enter the full address, starting with https://, or leave it empty.';
         } else if (seenSocialUrls.has(link)) {
           errs[`socials.${k}`] = 'Each social link should point to a different profile.';
         } else {
