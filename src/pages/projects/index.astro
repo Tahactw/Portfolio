@@ -53,11 +53,7 @@ const hasProjects = projects.length > 0;
 
 {hasProjects ? (
   <>
-    <form
-      id="filter-form"
-      aria-label="Filter projects"
-      onsubmit="return false;"
-    >
+    <form id="filter-form" aria-label="Filter projects">
       <div class="ref-filterbar">
         <label class="sr-only" for="project-search">Search projects</label>
         <input
@@ -281,6 +277,12 @@ const hasProjects = projects.length > 0;
       return rawQ !== q || (cat !== '' && state.cat === '') || wanted.length !== state.tags.size;
     }
 
+    // Enter in the search box must not submit/reload and wipe facets.
+    // Wired here, not inline onsubmit, so no page carries an inline
+    // event handler (same invariant as RefPage's print triggers).
+    document
+      .getElementById('filter-form')
+      ?.addEventListener('submit', (ev) => ev.preventDefault());
     search?.addEventListener('input', () => {
       state.q = search.value.trim().replace(/\s+/g, ' ').toLowerCase();
       apply(true);
