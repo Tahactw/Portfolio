@@ -215,10 +215,14 @@ export class GitHubClient {
       .map((t) => ({ path: t.path, size: t.size ?? 0, sha: t.sha }));
   }
 
-  /** Public raw URL for displaying repo files (repo is public — Pages needs that). */
+  /** Public raw URL for displaying repo files (repo is public — Pages needs that).
+   * The path goes through encodePath like every other method here: a
+   * hand-committed media file named e.g. "spec #2.png" or "diagram?.png"
+   * otherwise truncates at the fragment/query marker and its admin
+   * thumbnail 404s, even though getFile/putFile/deleteFile address it fine. */
   rawUrl(path: string): string {
     const { owner, repo, branch } = this.ref;
-    return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${path}`;
+    return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodePath(path)}`;
   }
 
   actionsUrl(): string {
