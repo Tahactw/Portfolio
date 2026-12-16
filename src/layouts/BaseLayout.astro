@@ -9,7 +9,7 @@ import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/paths';
 import { PUBLIC_CSP } from '../lib/security';
 import { profile } from '../lib/content';
-import { websiteLd, type JsonLd } from '../lib/seo';
+import { profileSocialUrls, websiteLd, type JsonLd } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -94,13 +94,7 @@ const ogImageType = ({
 } as Record<string, string | undefined>)[
   ogImageUrl.pathname.split('.').pop()?.toLowerCase() ?? ''
 ];
-const socialUrls = [
-  ...new Set(
-    Object.values(profile.socials)
-      .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
-      .map((url) => url.trim()),
-  ),
-];
+const socialUrls = profileSocialUrls();
 const jsonLdEntries: JsonLd[] = noindex
   ? []
   : [
