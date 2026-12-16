@@ -72,6 +72,23 @@ function str(o: Record<string, unknown>, key: string, where: string, required = 
   return v;
 }
 
+/* Single media references (cover, poster, certificate image, profile
+   photo/resume) go through withBase() exactly as stored, so a padded
+   value (" /media/x.webp ") emits a broken URL — the same failure the
+   gallery/freeTimePhotos list guards and the model-src guard already
+   reject. These five fields only had str(), which accepts padding. */
+function mediaRef(
+  o: Record<string, unknown>,
+  key: string,
+  where: string,
+  required = true,
+): string {
+  const v = str(o, key, where, required);
+  if (v && v !== v.trim())
+    fail(where, `"${key}" must not have leading or trailing spaces (got "${v}")`);
+  return v;
+}
+
 function bool(o: Record<string, unknown>, key: string, where: string): boolean {
   const v = o[key];
   if (typeof v !== 'boolean') fail(where, `"${key}" must be true or false`);
@@ -228,7 +245,7 @@ export function validateProjects(data: unknown): Project[] {
     str(o, 'category', where);
     filterTokens(strArr(o, 'tags', where), 'tags', where, ',|');
     strArr(o, 'stack', where);
-    str(o, 'cover', where);
+    mediaRef(o, 'cover', where);
     strArr(o, 'gallery', where);
     strArr(o, 'highlights', where);
     bool(o, 'featured', where);
@@ -264,7 +281,7 @@ export function validateProjects(data: unknown): Project[] {
       // Poster was the one optional field never validated: a whitespace
       // value is truthy, so it rendered a broken poster <img> and a
       // broken model-viewer poster instead of no poster at all.
-      str(m, 'poster', `${where} › model`, false);
+      mediaRef(m, 'poster', `${where} › model`, false);
     }
     for (const v of o['videos'] as Record<string, unknown>[]) {
       const p = str(v, 'provider', `${where} › video`);
@@ -330,7 +347,7 @@ export function validateCertificates(data: unknown): Certificate[] {
       fail(where, `expiry date (${expiryDate}) is before issue date (${issueDate})`);
     }
     str(o, 'credentialId', where, false);
-    str(o, 'image', where);
+    mediaRef(o, 'image', where);
     filterTokens(strArr(o, 'skills', where), 'skills', where, '|');
     bool(o, 'featured', where);
     bool(o, 'published', where);
@@ -422,8 +439,8 @@ export function validateProfile(data: unknown): Profile {
   str(data, 'availability', where);
   str(data, 'shortBio', where);
   str(data, 'longBio', where);
-  str(data, 'photo', where, false);
-  str(data, 'resumeFile', where, false);
+  mediaRef(data, 'photo', where, false);
+  mediaRef(data, 'resumeFile', where, false);
   const formspreeEndpoint = str(data, 'formspreeEndpoint', where, false);
   if (formspreeEndpoint && !/^https:\/\/formspree\.io\//.test(formspreeEndpoint))
     fail(where, 'formspreeEndpoint must start with https://formspree.io/');
