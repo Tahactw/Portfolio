@@ -31,11 +31,24 @@ export const PROJECT_STATUS_LABEL: Record<Project['status'], string> = {
  */
 export function stripBase(p: string): string {
   const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  if (!base) return p;
+  // The base segment is matched case-insensitively and with or without
+  // its leading slash: GitHub Pages serves /Portfolio/ and /portfolio/
+  // alike, so a hand-pasted lowercase or unslashed reference
+  // ("portfolio/media/x.webp") is the same already-prefixed path —
+  // case-sensitive matching double-prefixed it in withBase
+  // (/Portfolio/portfolio/...) and silently dropped its srcset and OG
+  // backdrop here, the exact failure this strip exists to prevent.
+  const normalized = p.startsWith('/') ? p : `/${p}`;
+  const lower = normalized.toLowerCase();
+  const baseLower = base.toLowerCase();
   if (
-    base &&
-    (p === base || p.startsWith(`${base}/`) || p.startsWith(`${base}?`) || p.startsWith(`${base}#`))
+    lower === baseLower ||
+    lower.startsWith(`${baseLower}/`) ||
+    lower.startsWith(`${baseLower}?`) ||
+    lower.startsWith(`${baseLower}#`)
   )
-    return p.slice(base.length) || '/';
+    return normalized.slice(base.length) || '/';
   return p;
 }
 
@@ -68,8 +81,11 @@ export function withBase(p: string): string {
   // file — a dotted route segment (/releases/v1.2) is still a page —
   // so only known static-asset extensions count as files.
   const last = path.split('/').pop() ?? '';
+  // Engineering artefacts count too: a project link to a CAD model,
+  // dataset or document (.stl/.step/.csv/.docx) is a file download, and
+  // the page-route slash after its extension 404s on GitHub Pages.
   const isFile =
-    /\.(?:png|jpe?g|webp|svg|gif|avif|ico|pdf|xml|json|txt|css|m?js|woff2?|mp3|mp4|webm|mov|wav|ogg|glb|gltf|html?|md|zip|webmanifest)$/i.test(
+    /\.(?:png|jpe?g|webp|svg|gif|avif|ico|pdf|xml|json|txt|css|m?js|ts|woff2?|ttf|otf|mp3|mp4|webm|mov|wav|ogg|glb|gltf|stl|step|stp|obj|dwg|dxf|csv|xlsx?|docx?|pptx?|epub|wasm|html?|md|zip|tar|gz|7z|webmanifest)$/i.test(
       last,
     );
   const isPage = path !== '/' && !path.endsWith('/') && !isFile;
