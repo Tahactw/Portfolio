@@ -14,6 +14,7 @@ export default function Login({
 
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
+    if (busy) return;
     const t = token.trim();
     if (!t) {
       setError('Paste your access token first — SETUP.md explains how to create one.');
@@ -26,8 +27,18 @@ export default function Login({
       repo: REPO_NAME,
       branch: REPO_BRANCH,
     });
-    const problem = await client.validate();
-    setBusy(false);
+    // validate() turns HTTP failures into a message, but a 200 whose body
+    // is truncated mid-download rejects at res.json() inside it — without
+    // this guard that throw stranded the form on a disabled
+    // "Checking with GitHub…" button with no error and no way to retry.
+    let problem: string | null;
+    try {
+      problem = await client.validate();
+    } catch {
+      problem = 'Could not reach GitHub. Check your internet connection and try again.';
+    } finally {
+      setBusy(false);
+    }
     if (problem) {
       setError(problem);
       return;
