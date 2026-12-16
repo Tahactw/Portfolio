@@ -187,15 +187,22 @@ const x = profile.socials.x;
         const err = document.getElementById(f.err);
         // checkValidity alone passes whitespace-only text/textarea values
         // ("   " satisfies required), so blank counts as invalid too.
-        if (input.checkValidity() && input.value.trim()) {
+        const valid = input.checkValidity() && !!input.value.trim();
+        if (valid) {
           err?.classList.add('hidden');
-          input.setAttribute('aria-invalid', 'false');
         } else if (f.input === 'cf-email' && err && !err.classList.contains('hidden')) {
           // Keep a visible email error truthful while typing: "Add your
           // email" must not stay up once characters are in the box.
           err.textContent = input.value.trim()
             ? "That email doesn't look complete — check it and try again."
             : 'Add your email so I can reply.';
+        }
+        // Once aria-invalid has been set (submit, or typing to valid),
+        // keep it truthful on every keystroke: clearing a valid field
+        // back to empty must not leave a stale "false" on a required
+        // field. Error text stays hidden until submit, as before.
+        if (input.hasAttribute('aria-invalid')) {
+          input.setAttribute('aria-invalid', String(!valid));
         }
       });
     }
