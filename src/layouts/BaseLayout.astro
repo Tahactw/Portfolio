@@ -200,10 +200,13 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
 
     <script is:inline>
       // Theme before first paint: stored choice wins, else system preference.
-      // Re-applied after every client-side navigation swap.
+      // Stamped onto the incoming document before every client-side
+      // navigation swap, so its built-in data-theme="dark" class="no-js"
+      // never touches the live DOM (a light-theme flash on every nav).
       (function () {
-        function applyTheme() {
-          document.documentElement.classList.remove('no-js');
+        function applyTheme(root) {
+          var el = root || document.documentElement;
+          el.classList.remove('no-js');
           var stored = null;
           try {
             stored = localStorage.getItem('theme');
@@ -214,14 +217,27 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
               : window.matchMedia('(prefers-color-scheme: light)').matches
                 ? 'light'
                 : 'dark';
-          document.documentElement.setAttribute('data-theme', theme);
+          el.setAttribute('data-theme', theme);
         }
         applyTheme();
         // Bind once: this inline script can re-evaluate across client-side
-        // navigations, and duplicate after-swap handlers would stack up.
+        // navigations, and duplicate swap handlers would stack up.
         if (!window.__themeSwapBound) {
           window.__themeSwapBound = true;
-          document.addEventListener('astro:after-swap', applyTheme);
+          document.addEventListener('astro:before-swap', function (ev) {
+            if (!ev.newDocument) return;
+            applyTheme(ev.newDocument.documentElement);
+            // A theme turn still in flight keeps its transition class
+            // across the swap instead of cutting off mid-animation.
+            if (document.documentElement.classList.contains('theme-turn')) {
+              ev.newDocument.documentElement.classList.add('theme-turn');
+            }
+          });
+          // Safety net for any swap path that bypasses before-swap;
+          // re-applying the same values is a no-op otherwise.
+          document.addEventListener('astro:after-swap', function () {
+            applyTheme();
+          });
           // ClientRouter removes the clicked link with the old DOM, so
           // keyboard/screen-reader focus falls to <body> and the next Tab
           // restarts from the header on every navigation. Land it on
