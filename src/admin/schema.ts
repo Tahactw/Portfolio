@@ -346,6 +346,12 @@ export function validateItem(
       const entries = v.filter((x): x is string => typeof x === 'string');
       if (entries.some((x) => !x.trim())) {
         errors[f.key] = `Remove the blank entry in ${f.label.toLowerCase()} — or fill it in.`;
+      } else if (entries.some((x) => x !== x.trim())) {
+        // validate.ts strArr/freeTimePhotos reject padded entries at
+        // build; stringlist rows keep raw typed text, so a leading
+        // space in a highlight passed here and only failed the
+        // checkedForBuild toast with no field marked.
+        errors[f.key] = `Remove leading or trailing spaces in ${f.label.toLowerCase()}.`;
       } else {
         const dup = entries.find((x, i) => entries.indexOf(x) !== i);
         if (dup !== undefined) {
