@@ -78,8 +78,16 @@ export default function CollectionView({
                 merged.splice(Math.min(idx, merged.length), 0, it);
               }
             });
-            await store.saveCollection(spec, merged, message);
-            setItems(sortForList(spec, merged));
+            // Reapplied changes carry pre-conflict `order` values (and a
+            // duplicated copy shares its source's), so merged items can
+            // collide with concurrently added/reordered ones. Sort by
+            // that intended order first, then renumber 1..N so no two
+            // items share a sort key in the saved collection.
+            const finalItems = spec.orderable
+              ? sortForList(spec, merged).map((it, i) => ({ ...it, order: i + 1 }))
+              : merged;
+            await store.saveCollection(spec, finalItems, message);
+            setItems(sortForList(spec, finalItems));
             toast({ kind: 'ok', text: 'Saved on top of the newer version. Your site updates in about a minute.' });
           } catch (e2) {
             // The change did not land, and the retry already
