@@ -129,8 +129,13 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     const freeTimeValue = value['freeTimePhotos'];
     if (Array.isArray(freeTimeValue)) {
       const photos = freeTimeValue.map((p) => (typeof p === 'string' ? p : ''));
-      if (photos.some((p) => !p.trim() || p !== p.trim())) {
+      if (photos.some((p) => !p.trim())) {
         errs['freeTimePhotos'] = 'Remove the blank free-time photo entry — or pick a photo for it.';
+      } else if (photos.some((p) => p !== p.trim())) {
+        // A padded (non-blank) path was told it was blank, sending the
+        // owner hunting for an empty entry that is not there; name the
+        // spaces, like categories above.
+        errs['freeTimePhotos'] = 'Remove leading or trailing spaces from free-time photo paths.';
       } else if (new Set(photos).size !== photos.length) {
         errs['freeTimePhotos'] = 'The same free-time photo is listed twice — remove one of them.';
       }
