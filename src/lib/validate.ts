@@ -248,7 +248,18 @@ export function validateProjects(data: unknown): Project[] {
       });
     }
     for (const m of o['models'] as Record<string, unknown>[]) {
-      str(m, 'src', `${where} › model`);
+      const src = str(m, 'src', `${where} › model`);
+      // The viewer fetches the GLB, and the public CSP allows
+      // connect-src 'self' only — an external http(s)://, scheme-relative
+      // or data: model can never load, it just strands visitors on the
+      // load-error retry. Images may be external (img-src https:), models
+      // may not: require the site-local path the media picker produces.
+      // Padding breaks withBase the same way padded list entries did.
+      if (src !== src.trim() || /^[a-z][a-z\d+.-]*:/i.test(src) || src.startsWith('//'))
+        fail(
+          `${where} › model`,
+          `"src" must be a site-local path like /media/models/arm.glb, not a URL (got "${src}")`,
+        );
       str(m, 'label', `${where} › model`);
       // Poster was the one optional field never validated: a whitespace
       // value is truthy, so it rendered a broken poster <img> and a
