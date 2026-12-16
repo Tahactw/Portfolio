@@ -103,7 +103,12 @@ export default function MediaPicker({
     store.client
       .listTree('public/media/')
       .then((entries) => {
-        if (!cancelled) setLibrary(entries.filter((e) => KIND_EXT[kind].test(e.path)));
+        if (!cancelled) {
+          // A retry that succeeds must not leave the earlier failure banner
+          // sitting above the loaded library.
+          setError(null);
+          setLibrary(entries.filter((e) => KIND_EXT[kind].test(e.path)));
+        }
       })
       .catch(() => {
         if (!cancelled)
@@ -268,7 +273,12 @@ export default function MediaPicker({
               type="button"
               role="tab"
               aria-selected={tab === 'upload'}
-              onClick={() => setTab('upload')}
+              onClick={() => {
+                // Errors belong to the tab that produced them; carrying one
+                // across tabs shows a stale alert over unrelated content.
+                setError(null);
+                setTab('upload');
+              }}
               className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] rounded transition-colors ${tab === 'upload' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
             >
               Upload new
@@ -277,7 +287,10 @@ export default function MediaPicker({
               type="button"
               role="tab"
               aria-selected={tab === 'library'}
-              onClick={() => setTab('library')}
+              onClick={() => {
+                setError(null);
+                setTab('library');
+              }}
               className={`mono text-[0.8rem] px-3 py-2.5 min-h-[44px] rounded transition-colors ${tab === 'library' ? 'text-accent-text' : 'text-muted hover:text-text'}`}
             >
               Library
