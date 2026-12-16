@@ -65,6 +65,17 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     [],
   );
 
+  // Editing a field retires its stale save-time error immediately;
+  // full validation still runs on the next save (same as ItemEditor).
+  const clearError = useCallback((key: string) => {
+    setErrors((cur) => {
+      if (!cur[key]) return cur;
+      const next = { ...cur };
+      delete next[key];
+      return next;
+    });
+  }, []);
+
   async function save() {
     // Single-flight: the Save button disables while saving, but Enter in
     // the form re-fires onSubmit — a second concurrent saveProfile would
@@ -226,7 +237,10 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
             key={f.key}
             spec={f}
             value={value[f.key]}
-            onChange={(v) => setValue({ ...value, [f.key]: v })}
+            onChange={(v) => {
+              clearError(f.key);
+              setValue({ ...value, [f.key]: v });
+            }}
             error={errors[f.key]}
             openPicker={openPicker}
           />
@@ -252,12 +266,13 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
                   autoComplete="off"
                   placeholder={`https://${k === 'x' ? 'x' : k}.com/…`}
                   value={socials[k] ?? ''}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    clearError(`socials.${k}`);
                     setValue({
                       ...value,
                       socials: { ...socials, [k]: e.target.value || undefined },
-                    })
-                  }
+                    });
+                  }}
                   className="w-full bg-panel border border-line-strong rounded px-3.5 py-3 text-text text-[1rem]"
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? `social-${k}-err` : undefined}

@@ -141,6 +141,16 @@ export default function ItemEditor({
 
   const setField = useCallback(
     (key: string, v: unknown) => {
+      // Editing a field retires its stale save-time error immediately;
+      // full validation still runs on the next save. The auto-slug
+      // follows the title, so a title edit also retires the slug error.
+      setErrors((cur) => {
+        const keys = key === spec.titleKey && !slugTouched.current ? [key, 'id'] : [key];
+        if (!keys.some((k) => cur[k])) return cur;
+        const next = { ...cur };
+        for (const k of keys) delete next[k];
+        return next;
+      });
       setValue((cur) => {
         if (!cur) return cur;
         const next = { ...cur, [key]: v };
