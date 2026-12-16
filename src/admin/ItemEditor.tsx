@@ -384,6 +384,12 @@ export default function ItemEditor({
                 }
                 setValue(draftOffer);
                 slugTouched.current = true;
+                // Save-time errors describe the pre-restore edits, not
+                // the restored draft: leaving them marks fields that
+                // may now be valid (and keeps the error banner up).
+                // Clear them like an edit does — full validation still
+                // runs on the next save.
+                setErrors({});
                 setDraftOffer(null);
               }}
               className="mono text-[0.75rem] bg-accent text-accent-ink rounded px-3 py-2.5 min-h-[44px] hover:opacity-90 transition-opacity"
