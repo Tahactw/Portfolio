@@ -143,7 +143,19 @@ function coverPath(project: Project): string | null {
   // or existsSync misses and the card silently loses its backdrop.
   const stripped = stripBase(project.cover);
   const cut = stripped.search(/[?#]/);
-  const rel = normalize((cut === -1 ? stripped : stripped.slice(0, cut)).replace(/^\/+/, ''));
+  const rawRel = (cut === -1 ? stripped : stripped.slice(0, cut)).replace(/^\/+/, '');
+  // A percent-encoded cover (my%20rover.webp, copied from a URL bar)
+  // renders fine — the server decodes it — but the file on disk has the
+  // decoded name, so decode before the lookup or the backdrop is lost.
+  // Decode after the ?/# cut so %23 stays a filename character, and
+  // before normalize so an encoded %2e%2e still hits the .. guard.
+  let decoded = rawRel;
+  try {
+    decoded = decodeURIComponent(rawRel);
+  } catch {
+    /* Malformed percent-encoding: fall back to the raw path string. */
+  }
+  const rel = normalize(decoded);
   if (rel.startsWith('..')) return null;
   const abs = join(process.cwd(), 'public', rel);
   return existsSync(abs) ? abs : null;
