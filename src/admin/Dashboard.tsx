@@ -101,22 +101,21 @@ export default function Dashboard({
       for (const row of rows) {
         if (row.samples === 0) continue;
         const state = await store.loadCollection(row.spec);
-        // Sample items can also be unpublished drafts (the sample projects
-        // are), so removing them must lower the drafts count too — updating
-        // only count/samples left the card claiming drafts that were gone.
-        const removedDrafts = state.items.filter(
-          (i) => i['sample'] === true && i['published'] === false,
-        ).length;
         const kept = state.items.filter((i) => i['sample'] !== true);
         await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
         cleaned += 1;
+        // Counts come from the freshly loaded `kept`, not the row closure:
+        // subtracting row.samples from the count captured at dashboard load
+        // drifts if items were added/removed since (another tab, an edit
+        // before returning here). Sample items can also be unpublished
+        // drafts (the sample projects are), so drafts recount from kept too.
         setRows((rs) =>
           rs.map((r) =>
             r.spec.name === row.spec.name
               ? {
                   ...r,
-                  count: r.count === null ? null : r.count - r.samples,
-                  drafts: Math.max(0, r.drafts - removedDrafts),
+                  count: kept.length,
+                  drafts: kept.filter((i) => i['published'] === false).length,
                   samples: 0,
                 }
               : r,
