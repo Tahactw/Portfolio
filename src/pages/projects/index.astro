@@ -195,10 +195,14 @@ const hasProjects = projects.length > 0;
         const first = new Map<HTMLElement, DOMRect>();
         for (const card of cards)
           if (!card.classList.contains('hidden')) first.set(card, card.getBoundingClientRect());
+        let leaving = 0;
         for (const [card, show] of target)
-          if (!show && !card.classList.contains('hidden')) card.classList.add('is-leaving');
+          if (!show && !card.classList.contains('hidden')) {
+            card.classList.add('is-leaving');
+            leaving += 1;
+          }
         window.clearTimeout(flipTimer);
-        flipTimer = window.setTimeout(() => {
+        const commit = () => {
           const appearing: HTMLElement[] = [];
           for (const [card, show] of target) {
             card.classList.remove('is-leaving');
@@ -230,7 +234,13 @@ const hasProjects = projects.length > 0;
               { duration: 420, easing: POP, delay: Math.min(i * 40, 200) },
             );
           });
-        }, 170);
+        };
+        // No departing cards (clearing/relaxing from zero matches): commit
+        // now instead of waiting 170ms for an exit that never plays, which
+        // hid the empty state while every card was still hidden — a blank
+        // grid flash. With departures, keep the power-down beat.
+        if (leaving === 0) commit();
+        else flipTimer = window.setTimeout(commit, 170);
       }
       if (count) {
         const total = cards.length;
