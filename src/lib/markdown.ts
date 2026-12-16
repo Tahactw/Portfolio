@@ -94,6 +94,48 @@ function safeImageHref(value: string): string | null {
   return baseRelative(href);
 }
 
+type InlineToken = {
+  type: string;
+  text?: string;
+  tokens?: InlineToken[];
+};
+
+/**
+ * Alt text is read verbatim by screen readers, but marked hands the image
+ * renderer the raw Markdown source as `text` — "Figure 1: *Servo* curve"
+ * kept its asterisks (and backticks, link syntax, raw tags) in the alt
+ * attribute. Walk the inline tokens instead and keep only their plain
+ * text: emphasis/code/link wrappers contribute their inner text, raw
+ * HTML tags contribute nothing, and entities authored in the source
+ * ("&amp;") are decoded so escapeHtml re-encodes them exactly once.
+ */
+function plainAltText(tokens: InlineToken[] | undefined, fallback: string): string {
+  if (!tokens?.length) return fallback;
+  const decodeEntities = (s: string): string =>
+    s
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
+        String.fromCodePoint(Number.parseInt(hex, 16)),
+      )
+      .replace(/&#(\d+);/g, (_, dec: string) =>
+        String.fromCodePoint(Number.parseInt(dec, 10)),
+      )
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  const walk = (list: InlineToken[]): string =>
+    list
+      .map((token) => {
+        if (token.type === 'html') return '';
+        if (token.type === 'br') return ' ';
+        if (token.tokens?.length) return walk(token.tokens);
+        return decodeEntities(token.text ?? '');
+      })
+      .join('');
+  return walk(tokens);
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -137,9 +179,10 @@ marked.use({
         : '';
       return `<a href="${escapeHtml(target.href)}"${titleAttribute}${externalAttributes}>${text}${newTabNote}</a>`;
     },
-    image({ href, title, text }: Tokens.Image) {
+    image({ href, title, text, tokens }: Tokens.Image) {
+      const alt = plainAltText(tokens as InlineToken[] | undefined, text);
       const src = safeImageHref(href);
-      if (src === null) return escapeHtml(text);
+      if (src === null) return escapeHtml(alt);
 
       const titleAttribute =
         title == null ? '' : ` title="${escapeHtml(title)}"`;
@@ -150,7 +193,7 @@ marked.use({
       const responsiveAttributes = srcSet
         ? ` srcset="${escapeHtml(srcSet)}" sizes="${PROSE_SIZES}"`
         : '';
-      return `<img src="${escapeHtml(src)}"${responsiveAttributes} alt="${escapeHtml(text)}"${titleAttribute} loading="lazy" decoding="async">`;
+      return `<img src="${escapeHtml(src)}"${responsiveAttributes} alt="${escapeHtml(alt)}"${titleAttribute} loading="lazy" decoding="async">`;
     },
   },
 });
