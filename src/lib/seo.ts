@@ -7,6 +7,22 @@ export function abs(site: URL, path: string): string {
   return new URL(withBase(path), site).href;
 }
 
+/**
+ * The profile's social URLs, trimmed and deduped — the single source for
+ * both JSON-LD sameAs (below) and BaseLayout's <link rel="me"> tags, so
+ * the two can never drift. Guards a missing socials object (admin-edited
+ * JSON could drop it) instead of throwing on Object.values(undefined).
+ */
+export function profileSocialUrls(): string[] {
+  return [
+    ...new Set(
+      Object.values(profile.socials ?? {})
+        .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
+        .map((url) => url.trim()),
+    ),
+  ];
+}
+
 export function personId(site: URL): string {
   return new URL('#person', abs(site, '/')).href;
 }
@@ -47,13 +63,7 @@ export function personLd(
     .filter((part) => part.length > 0);
   const country = locationParts.length > 1 ? locationParts[locationParts.length - 1] : undefined;
   const locality = (country ? locationParts.slice(0, -1) : locationParts).join(', ');
-  const sameAs = [
-    ...new Set(
-      Object.values(profile.socials ?? {})
-        .filter((url): url is string => typeof url === 'string' && url.trim().length > 0)
-        .map((url) => url.trim()),
-    ),
-  ];
+  const sameAs = profileSocialUrls();
 
   return {
     '@context': 'https://schema.org',
