@@ -175,7 +175,12 @@ export default function CollectionView({
     if (spec.publishable) copy['published'] = false;
     delete copy['sample'];
     const next = [...items.slice(0, idx + 1), copy, ...items.slice(idx + 1)];
-    void persist(next, `Add ${spec.itemNoun}: ${String(copy[spec.titleKey])}`);
+    // The copy inherits the source's `order`, so an orderable collection
+    // would save two items sharing one sort key (the 409-retry path in
+    // persist already renumbers for exactly this collision). Renumber
+    // 1..N like move() so the copy keeps its slot after the source.
+    const ordered = spec.orderable ? next.map((it, i) => ({ ...it, order: i + 1 })) : next;
+    void persist(ordered, `Add ${spec.itemNoun}: ${String(copy[spec.titleKey])}`);
   }
 
   function remove(idx: number) {
