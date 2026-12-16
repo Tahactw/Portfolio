@@ -282,7 +282,7 @@ export function uniqueSlug(base: string, taken: Set<string>): string {
 export type FieldErrors = Record<string, string>;
 
 export function validateItem(
-  spec: { fields: FieldSpec[] },
+  spec: { name?: CollectionName; fields: FieldSpec[] },
   item: Record<string, unknown>,
   otherIds: Set<string>,
 ): FieldErrors {
@@ -350,6 +350,22 @@ export function validateItem(
         const dup = entries.find((x, i) => entries.indexOf(x) !== i);
         if (dup !== undefined) {
           errors[f.key] = `${f.label} contains "${dup}" twice — remove one of them.`;
+        } else {
+          // Filter vocabularies are separator-joined downstream
+          // (validate.ts filterTokens): project tags ride in
+          // data-tags/?tags= ("," and "|"), certificate skills in
+          // data-skills ("|"). A typed "|" passed here and only failed
+          // at the checkedForBuild toast with no field marked. Skill-
+          // group skills, stack and categories have no such ban.
+          const forbidden =
+            f.key === 'tags' ? ',|' : f.key === 'skills' && spec.name === 'certificates' ? '|' : '';
+          const bad = forbidden
+            ? entries.find((x) => [...forbidden].some((s) => x.includes(s)))
+            : undefined;
+          if (bad !== undefined) {
+            const sepLabel = [...forbidden].map((s) => `"${s}"`).join(' or ');
+            errors[f.key] = `${f.label} entry "${bad}" cannot contain ${sepLabel}.`;
+          }
         }
       }
     }
