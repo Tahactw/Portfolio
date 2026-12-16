@@ -41,11 +41,14 @@ function loadEntry(): void {
     .then(() => {
       entryLoaded = true;
       // The engine subscribed too late for the original page-load event;
-      // replay it once so it mounts on the current page. Boot's own
-      // handler early-returns because loadStarted is already true.
+      // signal it directly so it mounts on the current page. A scoped
+      // event, not a synthetic astro:page-load: scene modules already
+      // init() at module evaluation, and replaying page-load re-ran
+      // every scene init (pixel-lens re-allocating both offscreen
+      // canvases) plus every global page-load handler on the page.
       if (!mountEventDispatched && document.querySelector('.ref-home')) {
         mountEventDispatched = true;
-        document.dispatchEvent(new Event('astro:page-load'));
+        document.dispatchEvent(new Event('ref:engine-mount'));
       }
     })
     .catch(() => {
@@ -160,12 +163,12 @@ function onMotionChange(event: MediaQueryListEvent): void {
 
   if (event.matches) {
     if (entryLoaded) {
-      // The engine is already running: replay page-load (the same
-      // synthetic event used for the flip back to full motion below) so
+      // The engine is already running: signal it directly (the same
+      // scoped event used for the flip back to full motion below) so
       // it tears down GSAP/Lenis/pinning and applies .ref-static
       // itself, in that order — adding the class here first would make
       // the static layout fight the still-mounted pin spacer.
-      document.dispatchEvent(new Event('astro:page-load'));
+      document.dispatchEvent(new Event('ref:engine-mount'));
     } else {
       home.classList.add('ref-static');
     }
@@ -181,10 +184,10 @@ function onMotionChange(event: MediaQueryListEvent): void {
     // The bundle is already here but the engine mounted in
     // reduced-motion mode (flip during the lazy import, or arriving
     // home with reduce on): loadEntry() would early-return and strand
-    // the static layout. Replay page-load — the same synthetic event
-    // loadEntry dispatches after import — so the engine remounts in
+    // the static layout. Signal the engine directly — the same scoped
+    // event loadEntry dispatches after import — so it remounts in
     // full mode now that motion is allowed.
-    document.dispatchEvent(new Event('astro:page-load'));
+    document.dispatchEvent(new Event('ref:engine-mount'));
   } else {
     loadEntry();
   }

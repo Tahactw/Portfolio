@@ -398,9 +398,8 @@ const jsonLdScripts = jsonLdEntries.map((entry) =>
       // Scroll reveals: one fade-and-rise per element, triggered once.
       // Re-initialised after every client-side navigation.
       // One observer at a time: disconnect the previous page's before
-      // observing the new DOM, so repeated ClientRouter navigations (and
-      // the synthetic page-load reference-boot dispatches) never stack
-      // orphaned observers holding detached elements.
+      // observing the new DOM, so repeated ClientRouter navigations
+      // never stack orphaned observers holding detached elements.
       let revealIO: IntersectionObserver | null = null;
       function initReveals() {
         revealIO?.disconnect();
