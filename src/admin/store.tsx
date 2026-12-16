@@ -109,11 +109,25 @@ export function StoreProvider({
   // second queued save the previous save's stale sha and earn a 409.
   const filesRef = useRef<Record<string, FileState | undefined>>({});
   const profileRef = useRef<ProfileState | undefined>(undefined);
+  // Loads run outside the write lock (dashboard scan, collection view,
+  // media usage check can all fetch the same file), so a slow getFile
+  // started before a save can resolve after it and clobber the store
+  // with pre-save items and the old sha — the next save then earns a
+  // spurious 409 with no other editor involved. Every store update
+  // bumps a generation; a load that sees its generation move while it
+  // was in flight returns the newer state instead of overwriting it.
+  const fileGenRef = useRef<Record<string, number>>({});
+  const profileGenRef = useRef(0);
   const updateFile = useCallback((name: string, state: FileState) => {
+    fileGenRef.current = {
+      ...fileGenRef.current,
+      [name]: (fileGenRef.current[name] ?? 0) + 1,
+    };
     filesRef.current = { ...filesRef.current, [name]: state };
     setFiles(filesRef.current);
   }, []);
   const updateProfile = useCallback((state: ProfileState) => {
+    profileGenRef.current += 1;
     profileRef.current = state;
     setProfile(state);
   }, []);
@@ -128,7 +142,10 @@ export function StoreProvider({
 
   const loadCollection = useCallback(
     async (spec: CollectionSpec): Promise<FileState> => {
+      const gen = fileGenRef.current[spec.name] ?? 0;
       const file = await client.getFile(spec.file);
+      const newer = filesRef.current[spec.name];
+      if (newer && (fileGenRef.current[spec.name] ?? 0) !== gen) return newer;
       if (!file) {
         const state: FileState = { items: [], sha: '' };
         updateFile(spec.name, state);
@@ -179,7 +196,11 @@ export function StoreProvider({
   );
 
   const loadProfile = useCallback(async (): Promise<ProfileState> => {
+    const gen = profileGenRef.current;
     const file = await client.getFile(PROFILE_FILE);
+    if (profileRef.current && profileGenRef.current !== gen) {
+      return profileRef.current;
+    }
     if (!file) throw new Error('profile.json is missing from the repository.');
     // Same guard loadCollection already has: a hand-edited profile.json
     // that is malformed (or valid JSON but not an object) must surface
