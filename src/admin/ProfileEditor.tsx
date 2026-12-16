@@ -129,10 +129,28 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       onDone();
     } catch (e) {
       if (e instanceof GitHubError && e.status === 409) {
-        toast({
-          kind: 'error',
-          text: 'The profile changed on GitHub since you loaded it. Reload this page and re-apply your edits.',
-        });
+        // Same recovery the collection editors offer: instead of a
+        // dead-end reload that loses these edits, confirm, refetch the
+        // newest profile (which refreshes the stored sha), and write
+        // this form's values over it.
+        const retry = window.confirm(
+          `${e.message}\n\nLoad the newest version and apply your change on top of it?`,
+        );
+        if (retry) {
+          try {
+            await store.loadProfile();
+            await store.saveProfile(value, 'Update profile');
+            toast({
+              kind: 'ok',
+              text: 'Saved. Your site updates in about a minute.',
+              linkHref: store.client.actionsUrl(),
+              linkLabel: 'Watch the update',
+            });
+            onDone();
+          } catch (e2) {
+            toast({ kind: 'error', text: e2 instanceof Error ? e2.message : 'Save failed.' });
+          }
+        }
       } else {
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
       }
