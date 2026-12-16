@@ -63,7 +63,7 @@ export default function Preview({ spec, value }: { spec: CollectionSpec; value: 
             No cover image yet — the live page requires one before this can be saved.
           </p>
         )}
-        <ProjectArticle project={project} bodyHtml={bodyHtml} />
+        <ProjectArticle project={project} bodyHtml={bodyHtml} enableViewTransitions={false} />
       </div>
     );
   }
