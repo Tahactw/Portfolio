@@ -137,7 +137,9 @@ export default function ProjectArticle({
                   src={withBase(g)}
                   {...({ srcset: responsiveSrcSet(g) } as ResponsiveImgAttrs)}
                   sizes={GALLERY_SIZES}
-                  alt={`${p.title} — figure ${i + 2}`}
+                  // The cover is figure 1 only when one is rendered;
+                  // a coverless project starts its gallery at figure 1.
+                  alt={`${p.title} — figure ${i + (p.cover.length > 0 ? 2 : 1)}`}
                   width={1200}
                   height={800}
                   loading="lazy"
