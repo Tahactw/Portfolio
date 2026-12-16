@@ -33,15 +33,20 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
       const entries = await store.client.listTree('public/media/');
       // gather every media reference in every content file
       const referenced = new Map<string, string[]>();
+      // A reference may carry a ?query/#hash suffix or differ in case from
+      // the file on disk; keying on the raw string would mark a live asset
+      // "not used anywhere" and offer to delete it. Compare normalized.
+      const normalizeMediaKey = (p: string) => (p.split(/[?#]/)[0] ?? p).toLowerCase();
       const note = (path: string, source: string) => {
-        const list = referenced.get(path) ?? [];
+        const key = normalizeMediaKey(path);
+        const list = referenced.get(key) ?? [];
         if (!list.includes(source)) list.push(source);
-        referenced.set(path, list);
+        referenced.set(key, list);
       };
-      const mediaPathPattern = /\/media\/[^\s)"'\]]+/g;
+      const mediaPathPattern = /\/media\/[^\s)"'\]]+/gi;
       const scan = (v: unknown, source: string) => {
         if (typeof v === 'string') {
-          if (v.startsWith('/media/')) {
+          if (v.startsWith('/media/') && !/\s/.test(v)) {
             note(v, source);
           } else {
             // Markdown fields embed paths (![alt](/media/...)) inside a
@@ -69,7 +74,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         entries.map((e) => ({
           ...e,
           sitePath: e.path.replace(/^public/, ''),
-          usedBy: referenced.get(e.path.replace(/^public/, '')) ?? [],
+          usedBy: referenced.get(normalizeMediaKey(e.path.replace(/^public/, ''))) ?? [],
         })),
       );
       // The retry button unmounts with the error block; park focus on the
