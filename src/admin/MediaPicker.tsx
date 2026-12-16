@@ -141,6 +141,10 @@ export default function MediaPicker({
           setError('That file is not an image. Use a photo or a PNG/JPG/WebP file.');
           return;
         }
+        // Lock synchronously: busy state (and busyRef's render-time sync)
+        // only land on the next render, so a second pick in the same tick
+        // would slip past the guard above.
+        busyRef.current = true;
         setBusy(true);
         try {
           const processed = await processImage(file);
@@ -154,6 +158,7 @@ export default function MediaPicker({
         } catch (e) {
           setError(e instanceof Error ? e.message : 'Could not process that image.');
         } finally {
+          busyRef.current = false;
           setBusy(false);
         }
         return;
@@ -210,6 +215,12 @@ export default function MediaPicker({
   );
 
   async function confirmUpload() {
+    // Same one-at-a-time lock as handleFile: the button only disables once
+    // busy renders, so a rapid second activation could start a duplicate
+    // upload of the same file (the store serializes it into an
+    // "already exists" error after the first one already closed us).
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -229,6 +240,7 @@ export default function MediaPicker({
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed. Check your connection and try again.');
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   }
