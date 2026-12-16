@@ -43,14 +43,18 @@ function escapeXml(s: string): string {
     .replace(/'/g, '&apos;');
 }
 
-/** Greedy word wrap by character budget; hard-caps the line count. */
+/** Greedy word wrap by character budget; hard-caps the line count.
+ * Counts/slices by Unicode code point ([...str]), not UTF-16 code unit:
+ * an emoji in a title/tagline is a surrogate pair, and a .slice() landing
+ * between its halves leaves a lone surrogate that UTF-8 encoding turns
+ * into U+FFFD (�) on the rendered card. */
 function wrap(text: string, maxChars: number, maxLines: number): string[] {
   const words = text.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = '';
   for (const word of words) {
     const next = line ? `${line} ${word}` : word;
-    if (next.length <= maxChars || !line) {
+    if ([...next].length <= maxChars || !line) {
       line = next;
     } else {
       lines.push(line);
@@ -65,9 +69,12 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
   // A single word longer than the budget lands on its own line uncapped
   // (the greedy loop must place it somewhere) and would run off the
   // card edge; hard-cap every line to the budget with an ellipsis.
-  return lines.map((l) =>
-    l.length > maxChars ? `${l.slice(0, maxChars - 1).replace(/[\s.,;:—-]+$/, '')}…` : l,
-  );
+  return lines.map((l) => {
+    const chars = [...l];
+    return chars.length > maxChars
+      ? `${chars.slice(0, maxChars - 1).join('').replace(/[\s.,;:—-]+$/, '')}…`
+      : l;
+  });
 }
 
 function textLines(
