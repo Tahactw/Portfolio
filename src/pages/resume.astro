@@ -39,9 +39,19 @@ const jsonLd = [
 // stub entry never reads as finished work on the one-pager.
 const realProjects = projects.filter((p) => p.summary.trim().length >= 20);
 
-const contact = [profile.location, profile.email, profile.socials.github]
-  .filter(Boolean)
-  .join(' · ');
+// Structured items, not a joined string: email/GitHub must stay real
+// links (mailto / external) for visitors and screen readers, like
+// /contact/ — flattening them into text made both unclickable.
+const contactItems = [
+  profile.location?.trim() ? { text: profile.location.trim() } : null,
+  profile.email?.trim()
+    ? { text: profile.email.trim(), href: `mailto:${profile.email.trim()}` }
+    : null,
+  profile.socials?.github?.trim()
+    ? { text: profile.socials.github.trim(), href: profile.socials.github.trim(), external: true }
+    : null,
+].filter((item): item is NonNullable<typeof item> => item !== null);
+const availability = profile.availability?.trim();
 ---
 
 <RefPage
@@ -54,8 +64,30 @@ const contact = [profile.location, profile.email, profile.socials.github]
     <header>
       <h1>{profile.name}</h1>
       <p class="headline">{profile.headline}</p>
-      <p class="contact">{contact}</p>
-      <p class="contact">{profile.availability}</p>
+      {
+        contactItems.length > 0 && (
+          <p class="contact">
+            {contactItems.map((item, i) => (
+              <>
+                {i > 0 && ' · '}
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    {...(item.external
+                      ? { target: '_blank', rel: 'noopener noreferrer' }
+                      : {})}
+                  >
+                    {item.text}
+                  </a>
+                ) : (
+                  item.text
+                )}
+              </>
+            ))}
+          </p>
+        )
+      }
+      {availability && <p class="contact">{availability}</p>}
       <button type="button" class="print-button" data-print-trigger>
         Print / save as PDF
       </button>
@@ -174,6 +206,11 @@ const contact = [profile.location, profile.email, profile.socials.github]
   }
   .contact {
     margin: 0.25rem 0 0;
+  }
+  .contact a {
+    color: inherit;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
   }
   .print-button {
     margin-top: 1.25rem;
