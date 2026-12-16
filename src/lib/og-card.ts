@@ -14,8 +14,8 @@
  * card on the next build with no manual step. Nothing here invents
  * content: if a field is empty, its line is simply omitted.
  */
-import { existsSync, readFileSync } from 'node:fs';
-import { join, normalize } from 'node:path';
+import { readFileSync, statSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import sharp from 'sharp';
 import type { Profile, Project } from './types';
 import { PROJECT_STATUS_LABEL, stripBase } from './paths';
@@ -140,7 +140,7 @@ function coverPath(project: Project): string | null {
   // and the card silently loses its cover backdrop.
   // Same for a ?query/#hash suffix (cache-busting): paths.ts preserves
   // it for rendering, but the public/ file lookup must not include it
-  // or existsSync misses and the card silently loses its backdrop.
+  // or the file lookup misses and the card silently loses its backdrop.
   const stripped = stripBase(project.cover);
   const cut = stripped.search(/[?#]/);
   const rawRel = (cut === -1 ? stripped : stripped.slice(0, cut)).replace(/^\/+/, '');
@@ -148,17 +148,26 @@ function coverPath(project: Project): string | null {
   // renders fine — the server decodes it — but the file on disk has the
   // decoded name, so decode before the lookup or the backdrop is lost.
   // Decode after the ?/# cut so %23 stays a filename character, and
-  // before normalize so an encoded %2e%2e still hits the .. guard.
+  // before resolving so an encoded %2e%2e still hits the boundary guard.
   let decoded = rawRel;
   try {
     decoded = decodeURIComponent(rawRel);
   } catch {
     /* Malformed percent-encoding: fall back to the raw path string. */
   }
-  const rel = normalize(decoded);
-  if (rel.startsWith('..')) return null;
-  const abs = join(process.cwd(), 'public', rel);
-  return existsSync(abs) ? abs : null;
+  // Resolve against public/ and require the result strictly inside it:
+  // a cover of "/" (or "/Portfolio/") resolves to public/ itself, which
+  // existsSync happily reports as present, and a directory cover then
+  // throws EISDIR on read. Backslashes are separators on some systems,
+  // so normalize them before resolving or "..\\..\\x" slips the guard.
+  const publicDir = resolve(process.cwd(), 'public');
+  const abs = resolve(publicDir, decoded.replace(/\\/g, '/'));
+  if (!abs.startsWith(`${publicDir}${sep}`)) return null;
+  try {
+    return statSync(abs).isFile() ? abs : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Render one project's 1200×630 OG card as a PNG buffer. */
