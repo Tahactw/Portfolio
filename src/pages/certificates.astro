@@ -212,6 +212,40 @@ const issuers = [...groups.keys()];
       () => window.removeEventListener('popstate', onPopState),
       { once: true },
     );
+  } else if (!document.getElementById('skill-facets')) {
+    // No facet UI (<=1 distinct skill among published certificates), but
+    // the status region and cards still render. A stale ?skill= link —
+    // shared before certificates were unpublished or their skills
+    // collapsed to one — would otherwise strand in the URL claiming a
+    // filter that is not applied, and the live region would stay empty.
+    // Strip the param and announce the count, mirroring the facet path.
+    // (The skill-facets check keeps this off the already-wired re-entry
+    // path above, where facets exist but are all data-wired.)
+    const status = document.getElementById('cert-filter-status');
+    if (status) {
+      const cards = document.querySelectorAll('[data-skills]');
+      status.textContent = `Showing ${cards.length} certificate${cards.length === 1 ? '' : 's'}`;
+      const stripSkill = () => {
+        const p = new URLSearchParams(location.search);
+        if (!p.has('skill')) return;
+        p.delete('skill');
+        const qs = p.toString();
+        history.replaceState(history.state, '', (qs ? `?${qs}` : location.pathname) + location.hash);
+      };
+      stripSkill();
+      if (!status.dataset.wired) {
+        status.dataset.wired = '1';
+        window.addEventListener('popstate', stripSkill);
+        document.addEventListener(
+          'astro:before-swap',
+          () => {
+            window.removeEventListener('popstate', stripSkill);
+            delete status.dataset.wired;
+          },
+          { once: true },
+        );
+      }
+    }
   }
   }
   // Expiry is baked in at build time; a static deploy can outlive it, so
