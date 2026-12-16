@@ -86,7 +86,7 @@ const jsonLd = [
       {next && (
         <a class="ref-detail__next" href={withBase(`/projects/${next.id}`)}>
           <span class="ref-detail__next-label">Next project</span>
-          <span class="ref-detail__next-title" style={`view-transition-name: ptitle-${next.id}`}>{next.title} <span aria-hidden="true">→</span></span>
+          <span class="ref-detail__next-title" data-vt-name={`ptitle-${next.id}`} style={`view-transition-name: ptitle-${next.id}`}>{next.title} <span aria-hidden="true">→</span></span>
         </a>
       )}
     </main>
@@ -109,5 +109,36 @@ const jsonLd = [
 
 <script>
   import { wireProjectMedia } from '../../lib/media-wire';
-  document.addEventListener('astro:page-load', () => wireProjectMedia());
+
+  // The next-project title carries ptitle-<next.id> so it can morph into
+  // that project's hero when the next link is followed. Left in place for
+  // every other destination, it also morphs into the matching card/row
+  // (projects index, homepage work, resume) alongside this project's own
+  // title — two titles flying at once. Scope it to the next navigation:
+  // any other same-tab link clears it before ClientRouter snapshots the
+  // page, and following the next link restores it (e.g. after a
+  // ctrl-click elsewhere cleared it without navigating).
+  function initNextTitleTransition() {
+    const nextLink = document.querySelector<HTMLAnchorElement>('.ref-detail__next');
+    const nextTitle = document.querySelector<HTMLElement>('.ref-detail__next-title');
+    if (!nextLink || !nextTitle || nextLink.dataset.vtWired) return;
+    nextLink.dataset.vtWired = '1';
+    nextLink.addEventListener('click', () => {
+      nextTitle.style.viewTransitionName = nextTitle.dataset.vtName ?? '';
+    });
+    document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
+      if (link === nextLink) return;
+      link.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (link.target && link.target !== '_self') return;
+        nextTitle.style.viewTransitionName = 'none';
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    wireProjectMedia();
+    initNextTitleTransition();
+  });
 </script>
