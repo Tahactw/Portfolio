@@ -59,6 +59,13 @@ async function animatedPassthroughExt(file: File): Promise<'gif' | 'webp' | null
   const ascii = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to));
   if (head.length >= 6 && (ascii(0, 6) === 'GIF87a' || ascii(0, 6) === 'GIF89a')) return 'gif';
   if (head.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') {
+    // Animated WebP is extended-format: the first chunk is VP8X and its
+    // flags byte (fixed offset 20) carries the animation bit. Check it
+    // directly — walking to ANIM can run past this 64 KB head when a
+    // large ICCP profile chunk sits between VP8X and ANIM, which
+    // flattened such an upload to a still.
+    if (head.length > 20 && ascii(12, 16) === 'VP8X' && (head[20]! & 0x02) !== 0)
+      return 'webp';
     // Walk top-level chunks looking for ANIM (the animation chunk).
     let off = 12;
     while (off + 8 <= head.length) {
