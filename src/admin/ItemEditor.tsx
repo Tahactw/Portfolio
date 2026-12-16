@@ -95,7 +95,18 @@ export default function ItemEditor({
     // in storage before the owner chooses Restore or Discard — typing
     // first would otherwise destroy the stored draft silently. Once the
     // offer is resolved this effect re-runs and saves current edits.
-    if (!value || draftOffer || JSON.stringify(value) === baseline) return;
+    if (!value || draftOffer) return;
+    if (JSON.stringify(value) === baseline) {
+      // Edited back to the saved version: the autosaved draft no longer
+      // describes unsaved work, so drop it instead of re-offering those
+      // reverted edits as an earlier session's draft on the next open.
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
     try {
       localStorage.setItem(draftKey, JSON.stringify({ value, at: Date.now() }));
     } catch {
