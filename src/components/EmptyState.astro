@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/paths';
+
 interface Props {
   heading: string;
   message: string;
@@ -25,7 +27,11 @@ const { heading, message, actionHref, actionLabel, actionButtonId } = Astro.prop
       actionHref &&
       actionLabel?.trim() && (
         <p>
-          <a class="ref-pill ref-pill--light" href={actionHref}>
+          {/* Normalize here, not at call sites: a bare '/about/' would
+              escape the /Portfolio/ base on GitHub Pages. withBase is
+              idempotent and passes external/mailto/hash hrefs through,
+              so callers that already wrapped stay correct. */}
+          <a class="ref-pill ref-pill--light" href={withBase(actionHref)}>
             {actionLabel} <span aria-hidden="true">→</span>
           </a>
         </p>
