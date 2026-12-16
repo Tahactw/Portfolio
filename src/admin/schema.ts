@@ -427,6 +427,56 @@ export function validateItem(
           }
         }
       });
+      /* Repeat entries are keyed by one identifying field downstream
+         (validate.ts uniqueKeys: model src, video provider+id, link url,
+         metric label), so a duplicated entry passed here and only failed
+         the checkedForBuild toast with no entry marked. Flag the later
+         copy inline, on the field that makes it a duplicate. */
+      const uniqueBy: Record<
+        string,
+        { subKey: string; keyOf: (e: Record<string, unknown>) => string | null; message: string }
+      > = {
+        models: {
+          subKey: 'src',
+          keyOf: (e) => (typeof e['src'] === 'string' && e['src'].trim() ? e['src'] : null),
+          message: 'This 3D model file is already used above — remove one of them.',
+        },
+        videos: {
+          subKey: 'id',
+          keyOf: (e) =>
+            typeof e['provider'] === 'string' &&
+            e['provider'].trim() &&
+            typeof e['id'] === 'string' &&
+            e['id'].trim()
+              ? `${e['provider']}-${e['id']}`
+              : null,
+          message: 'This video is already listed above — remove one of them.',
+        },
+        links: {
+          subKey: 'url',
+          keyOf: (e) => (typeof e['url'] === 'string' && e['url'].trim() ? e['url'] : null),
+          message: 'This link address is already listed above — remove one of them.',
+        },
+        metrics: {
+          subKey: 'label',
+          keyOf: (e) => (typeof e['label'] === 'string' && e['label'].trim() ? e['label'] : null),
+          message: 'Another metric already uses this label — rename one of them.',
+        },
+      };
+      const rule = uniqueBy[f.key];
+      if (rule) {
+        const seen = new Set<string>();
+        v.forEach((entry, i) => {
+          const k = rule.keyOf(entry as Record<string, unknown>);
+          if (k === null) return;
+          const path = `${f.key}.${i}.${rule.subKey}`;
+          if (seen.has(k)) {
+            if (!errors[path]) errors[path] = rule.message;
+          } else {
+            seen.add(k);
+          }
+        });
+      }
     }
   }
 
