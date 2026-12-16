@@ -191,6 +191,24 @@ const issuers = [...groups.keys()];
     active = facets.some((f) => f.dataset.value === requested) ? requested : '';
     apply(false);
     if (requested && !active) syncUrl();
+
+    // Back/forward can land on a same-page history entry whose ?skill=
+    // differs from the current filter (e.g. an anchor entry created before
+    // the filter changed via replaceState) without a page swap re-running
+    // init — re-sync from the URL so cards/chips/status match it. Removed
+    // on swap so listeners never stack across visits.
+    const onPopState = () => {
+      const req = new URLSearchParams(location.search).get('skill') ?? '';
+      active = facets.some((f) => f.dataset.value === req) ? req : '';
+      apply(false);
+      if (req && !active) syncUrl();
+    };
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.removeEventListener('popstate', onPopState),
+      { once: true },
+    );
   }
   }
   // Expiry is baked in at build time; a static deploy can outlive it, so
