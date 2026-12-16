@@ -54,7 +54,10 @@ export default function Login({
               id="token"
               type="password"
               value={token}
-              onChange={(e) => setToken(e.target.value)}
+              onChange={(e) => {
+                setToken(e.target.value);
+                if (error) setError(null);
+              }}
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"
