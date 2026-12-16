@@ -22,10 +22,12 @@ const QUALITY = 0.82;
 /** Post-compression ceiling, per the content guidelines. */
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
-async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
+async function decode(
+  file: File,
+): Promise<{ source: ImageBitmap | HTMLImageElement; revoke: (() => void) | null }> {
   if ('createImageBitmap' in window) {
     try {
-      return await createImageBitmap(file);
+      return { source: await createImageBitmap(file), revoke: null };
     } catch {
       /* fall through to <img> path (some formats/browsers) */
     }
@@ -36,49 +38,56 @@ async function decode(file: File): Promise<ImageBitmap | HTMLImageElement> {
     img.decoding = 'async';
     img.src = url;
     await img.decode();
-    return img;
-  } finally {
+    // Revoke only after the caller has drawn the image: revoking here,
+    // before drawImage, is a lifecycle mismatch on the fallback path.
+    return { source: img, revoke: () => URL.revokeObjectURL(url) };
+  } catch (err) {
     URL.revokeObjectURL(url);
+    throw err;
   }
 }
 
 export async function processImage(file: File): Promise<ProcessedImage> {
-  const source = await decode(file);
-  const sw = 'width' in source ? source.width : 0;
-  const sh = 'height' in source ? source.height : 0;
-  if (!sw || !sh) throw new Error('That file could not be read as an image.');
+  const { source, revoke } = await decode(file);
+  try {
+    const sw = 'width' in source ? source.width : 0;
+    const sh = 'height' in source ? source.height : 0;
+    if (!sw || !sh) throw new Error('That file could not be read as an image.');
 
-  const scale = Math.min(1, MAX_EDGE / Math.max(sw, sh));
-  const w = Math.round(sw * scale);
-  const h = Math.round(sh * scale);
+    const scale = Math.min(1, MAX_EDGE / Math.max(sw, sh));
+    const w = Math.round(sw * scale);
+    const h = Math.round(sh * scale);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Your browser could not process the image (no canvas support).');
-  ctx.drawImage(source, 0, 0, w, h);
-  if ('close' in source) source.close();
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Your browser could not process the image (no canvas support).');
+    ctx.drawImage(source, 0, 0, w, h);
 
-  const tryEncode = (type: string, q: number) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
+    const tryEncode = (type: string, q: number) =>
+      new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
 
-  let blob = await tryEncode('image/webp', QUALITY);
-  let ext: 'webp' | 'jpg' = 'webp';
-  if (!blob || blob.type !== 'image/webp') {
-    blob = await tryEncode('image/jpeg', 0.85);
-    ext = 'jpg';
+    let blob = await tryEncode('image/webp', QUALITY);
+    let ext: 'webp' | 'jpg' = 'webp';
+    if (!blob || blob.type !== 'image/webp') {
+      blob = await tryEncode('image/jpeg', 0.85);
+      ext = 'jpg';
+    }
+    if (!blob) throw new Error('Your browser could not encode the image.');
+
+    return {
+      blob,
+      width: w,
+      height: h,
+      originalBytes: file.size,
+      finalBytes: blob.size,
+      ext,
+    };
+  } finally {
+    if ('close' in source) source.close();
+    revoke?.();
   }
-  if (!blob) throw new Error('Your browser could not encode the image.');
-
-  return {
-    blob,
-    width: w,
-    height: h,
-    originalBytes: file.size,
-    finalBytes: blob.size,
-    ext,
-  };
 }
 
 export function formatBytes(n: number): string {
