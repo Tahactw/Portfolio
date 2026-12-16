@@ -191,7 +191,13 @@ const hasProjects = projects.length > 0;
           card.classList.toggle('hidden', !show);
         }
       } else {
-        // FLIP: departing machines power down, survivors travel, arrivals rise
+        // FLIP: departing machines power down, survivors travel, arrivals rise.
+        // A card marked is-leaving by a still-pending commit that matches
+        // again under the new filter (rapid category/tag chip switching
+        // inside the 170ms window) is a survivor now: clear the power-down
+        // at once, or it stays at opacity 0 until the next commit fires.
+        for (const [card, show] of target)
+          if (show) card.classList.remove('is-leaving');
         const first = new Map<HTMLElement, DOMRect>();
         for (const card of cards)
           if (!card.classList.contains('hidden')) first.set(card, card.getBoundingClientRect());
