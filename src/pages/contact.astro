@@ -160,7 +160,16 @@ const x = profile.socials.x;
   // and an in-page status line instead of a full navigation.
   function initContactForm() {
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  if (form && !form.dataset.wired) {
+  if (form && form.dataset.wired) {
+    // Same node re-shown (history/bfcache restore): a send from the previous
+    // view may have died with it, stranding aria-disabled + 'Sending…' and
+    // blocking every later submit. Page-load means a fresh view: reset.
+    delete form.dataset.sending;
+    form.removeAttribute('aria-busy');
+    form.querySelector('button[type="submit"]')?.removeAttribute('aria-disabled');
+    const status = document.getElementById('cf-status');
+    if (status?.textContent === 'Sending…' || status?.textContent === 'Already sending your message…') status.textContent = '';
+  } else if (form) {
     form.dataset.wired = '1';
     const status = document.getElementById('cf-status');
     const fields = [
@@ -192,14 +201,13 @@ const x = profile.socials.x;
     }
 
     const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    let sending = false;
     // Navigating away mid-POST must not strand the in-flight state on this
     // form: clear it on swap, mirroring clearCopyStatus below. once:true so
     // repeat visits never stack document listeners over detached forms.
     document.addEventListener(
       'astro:before-swap',
       () => {
-        sending = false;
+        delete form.dataset.sending;
         form.removeAttribute('aria-busy');
         submitBtn?.removeAttribute('aria-disabled');
         if (status?.textContent === 'Sending…' || status?.textContent === 'Already sending your message…') status.textContent = '';
@@ -211,7 +219,7 @@ const x = profile.socials.x;
       // One message at a time: a double-click / repeated Enter while the
       // POST is in flight would otherwise send duplicates. aria-disabled
       // (not disabled) keeps focus on the button instead of dropping it.
-      if (sending) {
+      if (form.dataset.sending) {
         // aria-disabled keeps the button activatable, so a repeat click/Enter
         // must not be a silent no-op: re-announce via the live status line
         // (changing the text is what makes assistive tech speak it again).
@@ -258,7 +266,7 @@ const x = profile.socials.x;
         (f) =>
           (document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement).value,
       );
-      sending = true;
+      form.dataset.sending = '1';
       form.setAttribute('aria-busy', 'true');
       submitBtn?.setAttribute('aria-disabled', 'true');
       status.textContent = 'Sending…';
@@ -293,7 +301,7 @@ const x = profile.socials.x;
         if (!form.isConnected) return;
         status.textContent = 'No connection. Try again, or email me directly instead.';
       } finally {
-        sending = false;
+        delete form.dataset.sending;
         form.removeAttribute('aria-busy');
         submitBtn?.removeAttribute('aria-disabled');
       }
@@ -347,6 +355,18 @@ const x = profile.socials.x;
       }, 4000);
     });
   }
+  // bfcache restore freezes the page mid-POST; the fetch may never settle,
+  // so finally{} never clears the in-flight state. Reset on persisted show.
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) return;
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form) return;
+    delete form.dataset.sending;
+    form.removeAttribute('aria-busy');
+    form.querySelector('button[type="submit"]')?.removeAttribute('aria-disabled');
+    const status = document.getElementById('cf-status');
+    if (status?.textContent === 'Sending…' || status?.textContent === 'Already sending your message…') status.textContent = '';
+  });
   document.addEventListener('astro:page-load', initContactForm);
   document.addEventListener('astro:page-load', initCopyEmail);
   document.addEventListener('astro:before-swap', clearCopyStatus);
