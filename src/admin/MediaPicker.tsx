@@ -12,6 +12,7 @@ import { useStore } from './store';
 import { formatBytes, mediaFilename, processImage, MAX_IMAGE_BYTES } from './image';
 import type { ProcessedImage } from './image';
 import type { TreeEntry } from './github';
+import { onTabListKeyDown } from './tablist';
 
 const GLB_MAX = 15 * 1024 * 1024;
 const GLB_WARN = 8 * 1024 * 1024;
@@ -268,11 +269,12 @@ export default function MediaPicker({
         className="bg-ink border hairline sm:rounded w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto outline-none"
       >
         <div className="sticky top-0 bg-ink border-b hairline flex items-center justify-between px-5 py-3 z-10">
-          <div className="flex gap-1" role="tablist" aria-label="Source">
+          <div className="flex gap-1" role="tablist" aria-label="Source" onKeyDown={onTabListKeyDown}>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'upload'}
+              tabIndex={tab === 'upload' ? 0 : -1}
               onClick={() => {
                 // Errors belong to the tab that produced them; carrying one
                 // across tabs shows a stale alert over unrelated content.
@@ -287,6 +289,7 @@ export default function MediaPicker({
               type="button"
               role="tab"
               aria-selected={tab === 'library'}
+              tabIndex={tab === 'library' ? 0 : -1}
               onClick={() => {
                 setError(null);
                 setTab('library');
