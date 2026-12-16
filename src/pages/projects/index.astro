@@ -285,6 +285,17 @@ const hasProjects = projects.length > 0;
       state.q = search.value.trim().replace(/\s+/g, ' ').toLowerCase();
       apply(true);
     });
+    // Escape clears just the query (category/tag facets stay), keeping
+    // state, grid and ?q= in sync — native type=search Escape clears the
+    // field in some browsers without reliably firing 'input'.
+    search?.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && search.value) {
+        ev.preventDefault();
+        state.q = '';
+        search.value = '';
+        apply(true);
+      }
+    });
     for (const chip of catChips)
       chip.addEventListener('click', () => {
         state.cat = state.cat === chip.dataset.value ? '' : (chip.dataset.value ?? '');
