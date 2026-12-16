@@ -63,10 +63,16 @@ export function withBase(p: string): string {
   const path = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
   // Page routes are directories on GitHub Pages: canonical URLs and the
   // sitemap already use the trailing-slash form, so link straight there
-  // instead of bouncing through the host's 301 redirect. Files (last
-  // segment carries an extension) and already-slashed paths pass through.
+  // instead of bouncing through the host's 301 redirect. Files and
+  // already-slashed paths pass through. A dot alone does not make a
+  // file — a dotted route segment (/releases/v1.2) is still a page —
+  // so only known static-asset extensions count as files.
   const last = path.split('/').pop() ?? '';
-  const isPage = path !== '/' && !path.endsWith('/') && !last.includes('.');
+  const isFile =
+    /\.(?:png|jpe?g|webp|svg|gif|avif|ico|pdf|xml|json|txt|css|m?js|woff2?|mp3|mp4|webm|mov|wav|ogg|glb|gltf|html?|md|zip|webmanifest)$/i.test(
+      last,
+    );
+  const isPage = path !== '/' && !path.endsWith('/') && !isFile;
   return `${base}${path}${isPage ? '/' : ''}${suffix}`;
 }
 
