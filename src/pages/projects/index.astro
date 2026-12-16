@@ -340,6 +340,18 @@ const hasProjects = projects.length > 0;
       { once: true },
     );
 
+    // Back/forward can land on a same-page history entry whose filter
+    // params differ from the current state without a page swap re-running
+    // init — re-sync from the URL (no FLIP: land directly, like first
+    // paint). Removed on swap so listeners never stack across visits.
+    const onPopState = () => apply(readUrl(), false);
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener(
+      'astro:before-swap',
+      () => window.removeEventListener('popstate', onPopState),
+      { once: true },
+    );
+
     // Clean stale params from the URL immediately, like certificates.
     // No FLIP on first paint: land directly on the filtered state.
     apply(readUrl(), false);
