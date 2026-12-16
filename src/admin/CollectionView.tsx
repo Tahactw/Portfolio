@@ -37,6 +37,10 @@ export default function CollectionView({
   }, [spec.name]);
 
   async function persist(next: Item[], message: string) {
+    // Snapshot the list this change was derived from, so a 409 retry can
+    // reapply just this change onto the newest version (like ItemEditor)
+    // instead of force-saving the stale array over concurrent edits.
+    const base = items ?? [];
     setBusy(true);
     try {
       await store.saveCollection(spec, next, message);
@@ -54,11 +58,31 @@ export default function CollectionView({
         );
         if (retry) {
           try {
-            await store.forceSaveCollection(spec, next, message);
-            setItems(sortForList(spec, next));
-            toast({ kind: 'ok', text: 'Saved over the newer version. Your site updates in about a minute.' });
+            const fresh = await store.loadCollection(spec);
+            const baseById = new Map(base.map((it) => [String(it['id']), it]));
+            const nextById = new Map(next.map((it) => [String(it['id']), it]));
+            // Keep fresh items this change never touched (including ones
+            // added concurrently), drop ones it deleted, and take its
+            // version of ones it changed (toggle/reorder).
+            const merged = fresh.items
+              .filter((it) => !baseById.has(String(it['id'])) || nextById.has(String(it['id'])))
+              .map((it) => {
+                const changed = nextById.get(String(it['id']));
+                return changed && JSON.stringify(changed) !== JSON.stringify(baseById.get(String(it['id'])))
+                  ? changed
+                  : it;
+              });
+            // Insert items this change added (duplicate) at their position.
+            next.forEach((it, idx) => {
+              if (!baseById.has(String(it['id'])) && !merged.some((m) => String(m['id']) === String(it['id']))) {
+                merged.splice(Math.min(idx, merged.length), 0, it);
+              }
+            });
+            await store.saveCollection(spec, merged, message);
+            setItems(sortForList(spec, merged));
+            toast({ kind: 'ok', text: 'Saved on top of the newer version. Your site updates in about a minute.' });
           } catch (e2) {
-            // The change did not land, and forceSaveCollection already
+            // The change did not land, and the retry already
             // loaded the newest remote version into the store — resync
             // the list to it instead of leaving pre-conflict rows on
             // screen, whose next action would just conflict again.
