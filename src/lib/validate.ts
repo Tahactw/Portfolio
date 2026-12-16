@@ -18,6 +18,12 @@ export class ContentError extends Error {}
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/* media-wire builds the embed URL from the bare ID, so a pasted watch URL
+   or share link would be percent-encoded into the embed path and the
+   player would never load. Reject anything that is not a bare ID here,
+   where the admin can show the mistake before save. */
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+const VIMEO_ID = /^\d+$/;
 
 function fail(where: string, msg: string): never {
   throw new ContentError(`${where}: ${msg}`);
@@ -244,7 +250,14 @@ export function validateProjects(data: unknown): Project[] {
     for (const v of o['videos'] as Record<string, unknown>[]) {
       const p = str(v, 'provider', `${where} › video`);
       if (p !== 'youtube' && p !== 'vimeo') fail(where, 'video provider must be youtube or vimeo');
-      str(v, 'id', `${where} › video`);
+      const vid = str(v, 'id', `${where} › video`);
+      if (p === 'youtube' && !YOUTUBE_ID.test(vid))
+        fail(
+          `${where} › video`,
+          `"id" must be the 11-character YouTube video ID, not a URL (got "${vid}")`,
+        );
+      if (p === 'vimeo' && !VIMEO_ID.test(vid))
+        fail(`${where} › video`, `"id" must be the numeric Vimeo video ID, not a URL (got "${vid}")`);
       str(v, 'label', `${where} › video`);
     }
     for (const l of o['links'] as Record<string, unknown>[]) {
