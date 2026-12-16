@@ -42,6 +42,7 @@ export default function MediaPicker({
   const [pendingImage, setPendingImage] = useState<(ProcessedImage & { name: string }) | null>(null);
   const [pendingFile, setPendingFile] = useState<{ file: File; warn?: string } | null>(null);
   const [library, setLibrary] = useState<TreeEntry[] | null>(null);
+  const [libraryRetry, setLibraryRetry] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -118,7 +119,7 @@ export default function MediaPicker({
     return () => {
       cancelled = true;
     };
-  }, [tab, library, store.client, kind]);
+  }, [tab, library, store.client, kind, libraryRetry]);
 
   // One object URL per processed image, revoked when it is replaced or the
   // picker closes — creating it in render leaked a new blob URL (pinning the
@@ -443,7 +444,24 @@ export default function MediaPicker({
 
           {tab === 'library' && (
             <div>
-              {library === null && <p className="mono text-[0.8rem] text-muted">Loading library…</p>}
+              {library === null && !error && (
+                <p className="mono text-[0.8rem] text-muted">Loading library…</p>
+              )}
+              {library === null && error && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    // The failed listTree left library null, so bumping the
+                    // retry counter re-runs the effect; clearing the error
+                    // first swaps the banner back to the loading state.
+                    setError(null);
+                    setLibraryRetry((n) => n + 1);
+                  }}
+                  className="mono text-[0.8rem] border hairline rounded px-4 py-2.5 min-h-[44px] hover:border-accent transition-colors"
+                >
+                  Try loading again
+                </button>
+              )}
               {library !== null && library.length === 0 && (
                 <p className="text-muted text-[0.95rem]">
                   Nothing of this type has been uploaded yet — the Upload tab is the place to start.
