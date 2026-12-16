@@ -75,7 +75,8 @@ function render(p: number): void {
       );
       const easedProgress = smootherstep(localProgress);
 
-      path.style.strokeDasharray = String(length);
+      // strokeDasharray is set once in measurePath (refreshRefs runs
+      // before every render of fresh refs); only the offset scrubs.
       path.style.strokeDashoffset = String(
         length * (1 - easedProgress),
       );
