@@ -31,6 +31,11 @@ const ACCENT = '#F0A63C';
 
 function escapeXml(s: string): string {
   return s
+    // XML 1.0 forbids C0 controls (except tab/newline/CR) even
+    // entity-encoded; one pasted into a title/tagline/name/headline
+    // (PDF/terminal paste) makes sharp's SVG parser throw and fails
+    // the whole build. Strip them — never valid visible text.
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
