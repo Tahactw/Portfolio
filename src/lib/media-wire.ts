@@ -52,7 +52,12 @@ export function wireModelViewers(root: ParentNode = document): void {
         }
         if (host.dataset.poster) mv.setAttribute('poster', host.dataset.poster);
         mv.className = 'model-viewer-el';
-        mv.setAttribute('tabindex', '-1');
+        // camera-controls makes this an interactive widget (arrow-key
+        // orbit), so it must stay in the tab order: tabindex="-1" let the
+        // focus() below land once, but a keyboard visitor who tabbed past
+        // the viewer could never Shift+Tab back into it. The detail
+        // stylesheet already gives [tabindex]:focus-visible a ring.
+        mv.setAttribute('tabindex', '0');
         // A model that fails to load (missing/corrupt file) fires 'error'
         // on the viewer; without this the poster, label and button are
         // already replaced, leaving a blank slot with no way back — the
