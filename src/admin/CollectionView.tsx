@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CollectionSpec } from './schema';
 import { useStore, GitHubError } from './store';
 import type { Item } from './store';
@@ -19,20 +19,35 @@ export default function CollectionView({
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const loadInFlight = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Same load/retry shape as MediaLibrary and ProfileEditor: a failed
+  // first load (flaky connection) offers Retry in place instead of
+  // stranding the admin on an error banner whose only exit is back to
+  // the dashboard and in again.
+  async function load(isRetry = false) {
+    if (loadInFlight.current) return;
+    loadInFlight.current = true;
+    setLoading(true);
+    try {
+      const s = await store.loadCollection(spec);
+      setError(null);
+      setItems(sortForList(spec, s.items));
+      // The retry button unmounts with the error block; park focus on
+      // the heading instead of dropping it to <body>.
+      if (isRetry) headingRef.current?.focus();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load this collection.');
+    } finally {
+      loadInFlight.current = false;
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
-    let cancelled = false;
-    store
-      .loadCollection(spec)
-      .then((s) => {
-        if (!cancelled) setItems(sortForList(spec, s.items));
-      })
-      .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Could not load this collection.');
-      });
-    return () => {
-      cancelled = true;
-    };
+    void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spec.name]);
 
@@ -179,7 +194,7 @@ export default function CollectionView({
         <span aria-hidden="true">←</span> Dashboard
       </button>
       <div className="flex flex-wrap items-center justify-between gap-4 mt-2">
-        <h1 className="h2">{spec.label}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="h2">{spec.label}</h1>
         <button
           type="button"
           onClick={() => onEdit(null)}
@@ -192,7 +207,16 @@ export default function CollectionView({
 
       {error && (
         <div role="alert" className="border border-accent rounded p-4 mt-6 text-[0.9rem]">
-          {error}
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={() => void load(true)}
+            disabled={loading}
+            aria-busy={loading || undefined}
+            className="mono text-[0.8rem] border border-line-strong rounded px-3 py-2 min-h-[44px] mt-3 hover:border-accent hover:text-accent-text transition-colors disabled:opacity-50"
+          >
+            {loading ? 'Retrying…' : 'Retry'}
+          </button>
         </div>
       )}
 
