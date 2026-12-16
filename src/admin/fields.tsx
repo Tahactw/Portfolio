@@ -298,7 +298,13 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    if (parts.length === 0) return;
+    // A whitespace/comma-only draft adds nothing, but leaving it in the
+    // box strands stray characters the owner has to delete by hand
+    // after blur/Enter already "committed" it — clear like a real add.
+    if (parts.length === 0) {
+      setDraft('');
+      return;
+    }
     const next = [...tags];
     for (const t of parts) {
       if (!next.includes(t)) next.push(t);
