@@ -174,7 +174,7 @@ const x = profile.socials.x;
     for (const f of fields) {
       const input = document.getElementById(f.input) as HTMLInputElement | HTMLTextAreaElement | null;
       input?.addEventListener('input', () => {
-        if (status && status.textContent !== 'Sending…') status.textContent = '';
+        if (status && status.textContent !== 'Sending…' && status.textContent !== 'Already sending your message…') status.textContent = '';
         const err = document.getElementById(f.err);
         // checkValidity alone passes whitespace-only text/textarea values
         // ("   " satisfies required), so blank counts as invalid too.
@@ -202,7 +202,7 @@ const x = profile.socials.x;
         sending = false;
         form.removeAttribute('aria-busy');
         submitBtn?.removeAttribute('aria-disabled');
-        if (status?.textContent === 'Sending…') status.textContent = '';
+        if (status?.textContent === 'Sending…' || status?.textContent === 'Already sending your message…') status.textContent = '';
       },
       { once: true },
     );
@@ -211,7 +211,13 @@ const x = profile.socials.x;
       // One message at a time: a double-click / repeated Enter while the
       // POST is in flight would otherwise send duplicates. aria-disabled
       // (not disabled) keeps focus on the button instead of dropping it.
-      if (sending) return;
+      if (sending) {
+        // aria-disabled keeps the button activatable, so a repeat click/Enter
+        // must not be a silent no-op: re-announce via the live status line
+        // (changing the text is what makes assistive tech speak it again).
+        if (status) status.textContent = 'Already sending your message…';
+        return;
+      }
       let ok = true;
       let invalidCount = 0;
       for (const f of fields) {
