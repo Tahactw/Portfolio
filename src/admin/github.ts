@@ -151,12 +151,20 @@ export class GitHubClient {
   /** Latest commit touching a path — used for "last edited" on the dashboard. */
   async lastCommitDate(path: string): Promise<string | null> {
     const { owner, repo, branch } = this.ref;
-    const res = await this.request(
-      `/repos/${owner}/${repo}/commits?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(branch)}&per_page=1`,
-    );
-    if (!res.ok) return null;
-    const data = (await res.json()) as { commit?: { committer?: { date?: string } } }[];
-    return data[0]?.commit?.committer?.date ?? null;
+    // Cosmetic only: a network drop or truncated reply here must not
+    // throw into the dashboard's per-collection load, where it would
+    // discard the already-loaded count/drafts/samples and mark the
+    // row "Could not load". No date is a fine answer.
+    try {
+      const res = await this.request(
+        `/repos/${owner}/${repo}/commits?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(branch)}&per_page=1`,
+      );
+      if (!res.ok) return null;
+      const data = (await res.json()) as { commit?: { committer?: { date?: string } } }[];
+      return data[0]?.commit?.committer?.date ?? null;
+    } catch {
+      return null;
+    }
   }
 
   /**
