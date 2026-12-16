@@ -101,12 +101,23 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
     const endpoint = String(value['formspreeEndpoint'] ?? '');
     if (endpoint && !/^https:\/\/formspree\.io\//.test(endpoint)) {
       errs['formspreeEndpoint'] = 'The Formspree address must start with https://formspree.io/';
+    } else if (endpoint && /\s/.test(endpoint)) {
+      // A pasted endpoint with a stray space passes the prefix check
+      // above, then validateProfile rejects it at save as a generic
+      // toast with no field marked — name it here, like socials below.
+      errs['formspreeEndpoint'] = 'Remove spaces from the Formspree address.';
     }
     const categoryValue = value['categories'];
     if (Array.isArray(categoryValue)) {
       const names = categoryValue.map((c) => (typeof c === 'string' ? c : ''));
       if (names.some((c) => !c.trim())) {
         errs['categories'] = 'Remove blank categories — every category needs a name.';
+      } else if (names.some((c) => c !== c.trim())) {
+        // validateProfile's strArr rejects padded entries (a padded
+        // name slips past the duplicate check and renders as a second,
+        // visually identical filter pill); flag it inline instead of
+        // letting save fail as a generic toast.
+        errs['categories'] = 'Remove leading or trailing spaces from category names.';
       } else if (new Set(names).size !== names.length) {
         errs['categories'] = 'Remove duplicate categories — each category name must be unique.';
       }
