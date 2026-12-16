@@ -14,7 +14,7 @@ export interface ProcessedImage {
   height: number;
   originalBytes: number;
   finalBytes: number;
-  ext: 'webp' | 'jpg';
+  ext: 'webp' | 'jpg' | 'gif';
 }
 
 const MAX_EDGE = 1920;
@@ -47,8 +47,53 @@ async function decode(
   }
 }
 
+/**
+ * Animated images must not go through the canvas: drawImage keeps only the
+ * first frame, so an uploaded GIF (or animated WebP) would silently become
+ * a static still. Detect them by magic bytes / chunk walk — not by the
+ * file name or MIME type, which a renamed file can fake — and pass the
+ * original bytes through untouched.
+ */
+async function animatedPassthroughExt(file: File): Promise<'gif' | 'webp' | null> {
+  const head = new Uint8Array(await file.slice(0, 64 * 1024).arrayBuffer());
+  const ascii = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to));
+  if (head.length >= 6 && (ascii(0, 6) === 'GIF87a' || ascii(0, 6) === 'GIF89a')) return 'gif';
+  if (head.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') {
+    // Walk top-level chunks looking for ANIM (the animation chunk).
+    let off = 12;
+    while (off + 8 <= head.length) {
+      const type = ascii(off, off + 4);
+      if (type === 'ANIM') return 'webp';
+      const size =
+        head[off + 4]! | (head[off + 5]! << 8) | (head[off + 6]! << 16) | (head[off + 7]! << 24);
+      if (size < 0) break;
+      off += 8 + size + (size % 2);
+    }
+  }
+  return null;
+}
+
 export async function processImage(file: File): Promise<ProcessedImage> {
+  const passthrough = await animatedPassthroughExt(file);
   const { source, revoke } = await decode(file);
+  if (passthrough) {
+    try {
+      const sw = 'width' in source ? source.width : 0;
+      const sh = 'height' in source ? source.height : 0;
+      if (!sw || !sh) throw new Error('That file could not be read as an image.');
+      return {
+        blob: file,
+        width: sw,
+        height: sh,
+        originalBytes: file.size,
+        finalBytes: file.size,
+        ext: passthrough,
+      };
+    } finally {
+      if ('close' in source) source.close();
+      revoke?.();
+    }
+  }
   try {
     const sw = 'width' in source ? source.width : 0;
     const sh = 'height' in source ? source.height : 0;

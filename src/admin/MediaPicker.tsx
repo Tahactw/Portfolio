@@ -156,7 +156,11 @@ export default function MediaPicker({
           const processed = await processImage(file);
           if (processed.finalBytes > MAX_IMAGE_BYTES) {
             setError(
-              `Even after compression this image is ${formatBytes(processed.finalBytes)} — the limit is 5 MB. Crop it or use a smaller original.`,
+              processed.ext === 'gif' || processed.finalBytes === processed.originalBytes
+                ? // Animated images upload as-is (no compression), so
+                  // "even after compression" would be a lie.
+                  `This image is ${formatBytes(processed.finalBytes)} — the limit is 5 MB. Use a smaller original.`
+                : `Even after compression this image is ${formatBytes(processed.finalBytes)} — the limit is 5 MB. Crop it or use a smaller original.`,
             );
             return;
           }
