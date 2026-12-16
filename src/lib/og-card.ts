@@ -138,7 +138,12 @@ function coverPath(project: Project): string | null {
   // Stored base-relative, but a base-prefixed cover renders fine on the
   // page through withBase — strip the base or the public/ lookup misses
   // and the card silently loses its cover backdrop.
-  const rel = normalize(stripBase(project.cover).replace(/^\/+/, ''));
+  // Same for a ?query/#hash suffix (cache-busting): paths.ts preserves
+  // it for rendering, but the public/ file lookup must not include it
+  // or existsSync misses and the card silently loses its backdrop.
+  const stripped = stripBase(project.cover);
+  const cut = stripped.search(/[?#]/);
+  const rel = normalize((cut === -1 ? stripped : stripped.slice(0, cut)).replace(/^\/+/, ''));
   if (rel.startsWith('..')) return null;
   const abs = join(process.cwd(), 'public', rel);
   return existsSync(abs) ? abs : null;

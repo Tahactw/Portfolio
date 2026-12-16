@@ -11,9 +11,17 @@ export function responsiveSrcSet(path: string): string | undefined {
   // Variant names derive from the stored base-relative form; a
   // base-prefixed reference renders through withBase but would fail
   // isVariantSource and silently lose its srcset.
-  const rel = stripBase(path);
+  const stripped = stripBase(path);
+  // paths.ts preserves ?query/#hash suffixes (cache-busting); the
+  // variant regex anchors on the extension, so split the suffix off
+  // before matching or a suffixed cover silently loses its srcset
+  // and mobile downloads the full-size original. Re-attach it so
+  // cache-busting propagates to the variants too.
+  const cut = stripped.search(/[?#]/);
+  const rel = cut === -1 ? stripped : stripped.slice(0, cut);
+  const suffix = cut === -1 ? '' : stripped.slice(cut);
   if (!isVariantSource(rel)) return undefined;
-  return VARIANT_WIDTHS.map((w) => `${withBase(variantPath(rel, w))} ${w}w`).join(', ');
+  return VARIANT_WIDTHS.map((w) => `${withBase(variantPath(rel, w))}${suffix} ${w}w`).join(', ');
 }
 
 /*
