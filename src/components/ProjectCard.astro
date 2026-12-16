@@ -31,12 +31,12 @@ const detail = p.metrics[0] ?? null;
     {p.category} · {year} · {PROJECT_STATUS_LABEL[p.status]}
   </p>
   <Heading class="ref-card__title" style={`view-transition-name: ptitle-${p.id}`}>
-    <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
+    <a href={withBase(`/projects/${p.id}/`)}>{p.title}</a>
   </Heading>
   <hr class="ref-card__rule" />
   <p class="ref-card__summary">{p.summary}</p>
   <div class="ref-card__foot">
-    <a class="ref-pill" href={withBase(`/projects/${p.id}`)} tabindex="-1" aria-hidden="true">View project<span class="ref-pill__arrow" aria-hidden="true">→</span></a>
+    <a class="ref-pill" href={withBase(`/projects/${p.id}/`)} tabindex="-1" aria-hidden="true">View project<span class="ref-pill__arrow" aria-hidden="true">→</span></a>
     {detail && (
       <span class="ref-card__metric">{detail.label}: {detail.value}</span>
     )}

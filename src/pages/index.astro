@@ -47,8 +47,8 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
         <span class="ref-nav__rule" aria-hidden="true"></span>
         <ul class="ref-nav__links">
           <li><a href="#work">Work</a></li>
-          <li><a href={withBase('/resume')}>Resume</a></li>
-          <li><a href={withBase('/contact')}>Contact</a></li>
+          <li><a href={withBase('/resume/')}>Resume</a></li>
+          <li><a href={withBase('/contact/')}>Contact</a></li>
         </ul>
       </nav>
     </header>
@@ -325,7 +325,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
             const hasRole = role.length > 0 && !/^\[\s*todo\b[^\]]*\]$/i.test(role);
 
             return (
-              <a class="ref-card" href={withBase('/projects/' + project.id)}>
+              <a class="ref-card" href={withBase('/projects/' + project.id + '/')}>
                 {/* alt="" — the card link text already names the project. */}
                 <img
                   src={withBase(project.cover)}
@@ -372,8 +372,8 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
             links are the quickest way to learn more or get in touch.
           </p>
           <nav class="ref-work__empty-actions" aria-label="Next steps">
-            <a class="ref-work__empty-action" href={withBase('/projects')}>All projects</a>
-            <a class="ref-work__empty-action" href={withBase('/resume')}>Resume</a>
+            <a class="ref-work__empty-action" href={withBase('/projects/')}>All projects</a>
+            <a class="ref-work__empty-action" href={withBase('/resume/')}>Resume</a>
             {profile.socials.github && (
               <a
                 class="ref-work__empty-action"
