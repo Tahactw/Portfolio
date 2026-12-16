@@ -154,7 +154,14 @@ export function StoreProvider({
       let items: Item[];
       try {
         const parsed = JSON.parse(file.text) as unknown;
-        items = Array.isArray(parsed) ? (parsed as Item[]) : [];
+        // A hand-edited collection file that is valid JSON but not an
+        // array must surface the recovery instruction below, not load
+        // as an empty list whose next save (with the real sha) would
+        // silently wipe the file's contents.
+        if (!Array.isArray(parsed)) {
+          throw new Error('Invalid collection array');
+        }
+        items = parsed as Item[];
       } catch {
         throw new Error(
           `${spec.file} in the repository is not valid JSON. Restore it from GitHub's file history before editing here.`,
