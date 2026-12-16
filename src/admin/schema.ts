@@ -263,13 +263,19 @@ export function slugify(s: string): string {
     .normalize('NFKD')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 60);
+    .slice(0, 60)
+    // the 60-char cut can land right after a separator, leaving a trailing
+    // hyphen that SLUG_RE rejects
+    .replace(/-+$/, '');
 }
 
 export function uniqueSlug(base: string, taken: Set<string>): string {
-  let s = base || 'item';
+  // an all-symbol / non-Latin title slugifies to '', so the fallback stem
+  // must drive the collision suffix too — `${base}-2` would be '-2'
+  const stem = base.replace(/^-+|-+$/g, '') || 'item';
+  let s = stem;
   let n = 2;
-  while (taken.has(s)) s = `${base}-${n++}`;
+  while (taken.has(s)) s = `${stem}-${n++}`;
   return s;
 }
 
