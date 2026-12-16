@@ -92,8 +92,8 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
         <section className="ref-project__section">
           <h2 className="ref-project__section-title">At a glance</h2>
           <ul className="ref-project__highlights">
-            {p.highlights.map((h) => (
-              <li key={h}>{h}</li>
+            {p.highlights.map((h, i) => (
+              <li key={`${i}-${h}`}>{h}</li>
             ))}
           </ul>
         </section>
@@ -107,8 +107,8 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
         <section className="ref-project__section">
           <h2 className="ref-project__section-title">By the numbers</h2>
           <dl className="ref-project__metrics">
-            {p.metrics.map((m) => (
-              <div key={m.label} className="ref-project__metric">
+            {p.metrics.map((m, i) => (
+              <div key={`${i}-${m.label}`} className="ref-project__metric">
                 <dt className="ref-project__metric-label">{m.label}</dt>
                 <dd className="ref-project__metric-value">{m.value}</dd>
               </div>
@@ -122,7 +122,7 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
           <h2 className="ref-project__section-title">Figures</h2>
           <div className="ref-project__gallery">
             {p.gallery.map((g, i) => (
-              <figure key={g} className="ref-project__figure">
+              <figure key={`${i}-${g}`} className="ref-project__figure">
                 <img
                   src={withBase(g)}
                   {...({ srcset: responsiveSrcSet(g) } as ResponsiveImgAttrs)}
@@ -142,9 +142,9 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
       {p.models.length > 0 && (
         <section className="ref-project__section">
           <h2 className="ref-project__section-title">3D model</h2>
-          {p.models.map((m) => (
+          {p.models.map((m, i) => (
             <div
-              key={m.src}
+              key={`${i}-${m.src}`}
               className="ref-project__media-host"
               data-model-host
               data-src={withBase(m.src)}
@@ -186,9 +186,9 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
       {p.videos.length > 0 && (
         <section className="ref-project__section">
           <h2 className="ref-project__section-title">Video</h2>
-          {p.videos.map((v) => (
+          {p.videos.map((v, i) => (
             <div
-              key={`${v.provider}-${v.id}`}
+              key={`${i}-${v.provider}-${v.id}`}
               className="ref-project__media-host"
               data-video-host
               data-provider={v.provider}
@@ -227,8 +227,8 @@ export default function ProjectArticle({ project: p, bodyHtml }: ProjectArticleP
           <section className="ref-project__section">
             <h2 className="ref-project__section-title">Links</h2>
             <ul className="ref-project__links">
-              {p.links.map((l) => (
-                <li key={l.url}>
+              {p.links.map((l, i) => (
+                <li key={`${i}-${l.url}`}>
                   <a
                     href={withBase(l.url)}
                     target="_blank"
