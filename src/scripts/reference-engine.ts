@@ -721,5 +721,11 @@ const mountAutoEngine = (): void => {
 
 if (typeof document !== 'undefined') {
   document.addEventListener('astro:page-load', mountAutoEngine);
+  // reference-boot dispatches this scoped event after its lazy import
+  // resolves and on motion-preference flips, instead of a synthetic
+  // astro:page-load that would re-run every scene/global page-load
+  // handler. mountAutoEngine's same-root/same-motion guard makes a
+  // redundant signal a no-op.
+  document.addEventListener('ref:engine-mount', mountAutoEngine);
   document.addEventListener('astro:before-swap', destroyAutoEngine);
 }
