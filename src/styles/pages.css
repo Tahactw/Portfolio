@@ -1070,6 +1070,18 @@ body:has(.ref-page) {
     display: none !important;
   }
 
+  /* Filter controls are screen interaction, not document content: the
+     search box, chip facets and clear buttons (including the no-matches
+     box's clear action) would print as dead controls above the cards.
+     The result count stays — it confirms the printed subset matches the
+     filtered screen — and filtered-out cards stay hidden. */
+  .ref-filterbar,
+  .ref-facet,
+  .ref-clear,
+  .ref-empty button {
+    display: none !important;
+  }
+
   .ref-page__main {
     max-width: none;
     margin: 0;
