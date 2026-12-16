@@ -55,8 +55,10 @@ export async function processImage(file: File): Promise<ProcessedImage> {
     if (!sw || !sh) throw new Error('That file could not be read as an image.');
 
     const scale = Math.min(1, MAX_EDGE / Math.max(sw, sh));
-    const w = Math.round(sw * scale);
-    const h = Math.round(sh * scale);
+    // Floor at 1px: an extreme aspect ratio (e.g. 1×6000) would otherwise
+    // round the short edge to 0 and fail encoding a valid image.
+    const w = Math.max(1, Math.round(sw * scale));
+    const h = Math.max(1, Math.round(sh * scale));
 
     const canvas = document.createElement('canvas');
     canvas.width = w;
