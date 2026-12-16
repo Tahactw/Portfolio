@@ -238,6 +238,14 @@ export function validateProjects(data: unknown): Project[] {
     num(o, 'order', where);
     for (const k of ['models', 'videos', 'links', 'metrics'] as const) {
       if (!Array.isArray(o[k])) fail(where, `"${k}" must be a list (use [] when empty)`);
+      // A null (or text/number) entry reaches str() below unchecked:
+      // null throws a raw TypeError instead of the plain-language
+      // ContentError this file promises, and a text entry reports a
+      // misleading "label is required". Name the list and entry here,
+      // like asArray does for top-level items.
+      (o[k] as unknown[]).forEach((entry, i) => {
+        if (!isObj(entry)) fail(where, `"${k}" entry ${i + 1} is not an object`);
+      });
     }
     for (const m of o['models'] as Record<string, unknown>[]) {
       str(m, 'src', `${where} › model`);
