@@ -329,7 +329,15 @@ export default function MediaPicker({
                   e.preventDefault();
                   setDragOver(true);
                 }}
-                onDragLeave={() => setDragOver(false)}
+                onDragLeave={(e) => {
+                  // dragleave also fires when the pointer crosses into a
+                  // child (the text, the Choose button): clearing then
+                  // made the accent border flicker off and back on via
+                  // the bubbling dragover while still inside the zone.
+                  // Only clear when the pointer truly leaves the zone.
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+                    setDragOver(false);
+                }}
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragOver(false);
