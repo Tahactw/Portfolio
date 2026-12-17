@@ -3,7 +3,7 @@
  * 390px with touch targets ≥44px; every error is tied to its input with
  * aria-describedby.
  */
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { FieldSpec, MediaKind } from './schema';
 import { renderMarkdown } from '../lib/markdown';
 import { useStore } from './store';
@@ -47,6 +47,30 @@ function Help({ id, spec, error }: { id: string; spec: FieldSpec; error?: string
 function describedBy(id: string, spec: FieldSpec, error?: string): string | undefined {
   const ids = [error ? `${id}-err` : null, spec.help ? `${id}-help` : null].filter(Boolean);
   return ids.length ? ids.join(' ') : undefined;
+}
+
+/* Removing a list entry unmounts the focused Remove button (always for
+   tag chips and the single media Remove; for the last entry in the
+   index-keyed lists), dropping keyboard focus to <body> so the next
+   Tab restarts at the page top. After the change renders, move focus
+   to the control that takes its place. */
+function refocusAfterChange(
+  container: HTMLElement | null,
+  pick: (root: HTMLElement) => HTMLElement | null,
+) {
+  requestAnimationFrame(() => {
+    if (!container?.isConnected) return;
+    const target = pick(container);
+    if (target && !(target as HTMLButtonElement).disabled) target.focus();
+  });
+}
+
+function pickRemoveOrAdd(root: HTMLElement, index: number): HTMLElement | null {
+  const removes = [...root.querySelectorAll<HTMLButtonElement>('[data-list-remove]')];
+  return (
+    removes[Math.min(index, removes.length - 1)] ??
+    root.querySelector<HTMLElement>('[data-list-add]')
+  );
 }
 
 export function Field(props: FieldProps) {
@@ -288,6 +312,7 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
   const id = useId();
   const listId = useId();
   const [draft, setDraft] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const tags = Array.isArray(value) ? (value as string[]) : [];
 
   function add(raw: string) {
@@ -330,7 +355,10 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
               <button
                 type="button"
                 aria-label={`Remove ${t}`}
-                onClick={() => onChange(tags.filter((x) => x !== t))}
+                onClick={() => {
+                  onChange(tags.filter((x) => x !== t));
+                  refocusAfterChange(inputRef.current, (el) => el);
+                }}
                 className="text-muted hover:text-accent-text px-2 py-2 min-h-[36px] transition-colors"
               >
                 ×
@@ -340,6 +368,7 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
         </ul>
       )}
       <input
+        ref={inputRef}
         id={id}
         type="text"
         list={listId}
@@ -378,10 +407,11 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
 
 function StringListField({ spec, value, onChange, error }: FieldProps) {
   const id = useId();
+  const rootRef = useRef<HTMLFieldSetElement>(null);
   const items = Array.isArray(value) ? (value as string[]) : [];
   const noun = spec.itemNoun ?? 'entry';
   return (
-    <fieldset>
+    <fieldset ref={rootRef}>
       <legend className={labelCls}>
         {spec.label}
         {spec.required && <span className="text-accent-text"> *</span>}
@@ -400,8 +430,12 @@ function StringListField({ spec, value, onChange, error }: FieldProps) {
             />
             <button
               type="button"
+              data-list-remove
               aria-label={`Remove ${noun} ${i + 1}`}
-              onClick={() => onChange(items.filter((_, j) => j !== i))}
+              onClick={() => {
+                onChange(items.filter((_, j) => j !== i));
+                refocusAfterChange(rootRef.current, (root) => pickRemoveOrAdd(root, i));
+              }}
               className="mono text-muted hover:text-accent-text border hairline rounded px-3 min-h-[44px] transition-colors shrink-0"
             >
               ×
@@ -411,6 +445,7 @@ function StringListField({ spec, value, onChange, error }: FieldProps) {
       </div>
       <button
         type="button"
+        data-list-add
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, spec, error)}
         onClick={() => onChange([...items, ''])}
@@ -448,6 +483,7 @@ function MediaThumb({ path }: { path: string }) {
 
 function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
   const id = useId();
+  const chooseRef = useRef<HTMLButtonElement>(null);
   const path = typeof value === 'string' ? value : '';
   return (
     <div>
@@ -459,6 +495,7 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
         {path && <MediaThumb path={path} />}
         {path && <span className="mono text-[0.72rem] text-muted break-all">{path}</span>}
         <button
+          ref={chooseRef}
           type="button"
           aria-label={`${path ? 'Replace' : 'Choose'} ${spec.label}`}
           aria-invalid={error ? true : undefined}
@@ -472,7 +509,10 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
           <button
             type="button"
             aria-label={`Remove ${spec.label}`}
-            onClick={() => onChange('')}
+            onClick={() => {
+              onChange('');
+              refocusAfterChange(chooseRef.current, (el) => el);
+            }}
             className="mono text-[0.75rem] text-muted hover:text-accent-text px-2 py-2.5 min-h-[44px] transition-colors"
           >
             Remove
@@ -486,9 +526,10 @@ function MediaField({ spec, value, onChange, error, openPicker }: FieldProps) {
 
 function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps) {
   const id = useId();
+  const rootRef = useRef<HTMLFieldSetElement>(null);
   const items = Array.isArray(value) ? (value as string[]) : [];
   return (
-    <fieldset>
+    <fieldset ref={rootRef}>
       <legend className={labelCls}>{spec.label}</legend>
       {items.length > 0 && (
         <ol className="space-y-2 mb-2">
@@ -499,12 +540,24 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
               <div className="flex gap-1 shrink-0">
                 <button
                   type="button"
+                  data-move-up
                   aria-label={`Move item ${i + 1} up`}
                   disabled={i === 0}
                   onClick={() => {
                     const next = [...items];
                     [next[i - 1], next[i]] = [next[i]!, next[i - 1]!];
                     onChange(next);
+                    // The row key carries the index, so the focused
+                    // button remounts (and disables at the edge):
+                    // refocus the moved item's move control.
+                    refocusAfterChange(rootRef.current, (root) => {
+                      const ups = [...root.querySelectorAll<HTMLButtonElement>('[data-move-up]')];
+                      const downs = [
+                        ...root.querySelectorAll<HTMLButtonElement>('[data-move-down]'),
+                      ];
+                      const up = ups[i - 1];
+                      return up && !up.disabled ? up : (downs[i - 1] ?? null);
+                    });
                   }}
                   className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                 >
@@ -512,12 +565,21 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
                 </button>
                 <button
                   type="button"
+                  data-move-down
                   aria-label={`Move item ${i + 1} down`}
                   disabled={i === items.length - 1}
                   onClick={() => {
                     const next = [...items];
                     [next[i], next[i + 1]] = [next[i + 1]!, next[i]!];
                     onChange(next);
+                    refocusAfterChange(rootRef.current, (root) => {
+                      const ups = [...root.querySelectorAll<HTMLButtonElement>('[data-move-up]')];
+                      const downs = [
+                        ...root.querySelectorAll<HTMLButtonElement>('[data-move-down]'),
+                      ];
+                      const down = downs[i + 1];
+                      return down && !down.disabled ? down : (ups[i + 1] ?? null);
+                    });
                   }}
                   className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
                 >
@@ -525,8 +587,12 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
                 </button>
                 <button
                   type="button"
+                  data-list-remove
                   aria-label={`Remove item ${i + 1}`}
-                  onClick={() => onChange(items.filter((_, j) => j !== i))}
+                  onClick={() => {
+                    onChange(items.filter((_, j) => j !== i));
+                    refocusAfterChange(rootRef.current, (root) => pickRemoveOrAdd(root, i));
+                  }}
                   className="mono text-muted hover:text-accent-text border hairline rounded w-9 h-9 transition-colors"
                 >
                   ×
@@ -538,6 +604,7 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
       )}
       <button
         type="button"
+        data-list-add
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, spec, error)}
         onClick={() =>
@@ -556,6 +623,7 @@ function MediaListField({ spec, value, onChange, error, openPicker }: FieldProps
 
 function RepeatField({ spec, value, onChange, errorsByPath = {}, pathPrefix = '', openPicker }: FieldProps) {
   const id = useId();
+  const rootRef = useRef<HTMLFieldSetElement>(null);
   const items = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
   const noun = spec.itemNoun ?? 'entry';
   const subFields = spec.fields ?? [];
@@ -570,7 +638,7 @@ function RepeatField({ spec, value, onChange, errorsByPath = {}, pathPrefix = ''
   }
 
   return (
-    <fieldset>
+    <fieldset ref={rootRef}>
       <legend className={labelCls}>{spec.label}</legend>
       <div className="space-y-4">
         {items.map((entry, i) => (
@@ -581,8 +649,12 @@ function RepeatField({ spec, value, onChange, errorsByPath = {}, pathPrefix = ''
               </span>
               <button
                 type="button"
+                data-list-remove
                 aria-label={`Remove ${noun} ${i + 1}`}
-                onClick={() => onChange(items.filter((_, j) => j !== i))}
+                onClick={() => {
+                  onChange(items.filter((_, j) => j !== i));
+                  refocusAfterChange(rootRef.current, (root) => pickRemoveOrAdd(root, i));
+                }}
                 className="mono text-[0.72rem] text-muted hover:text-accent-text px-2 py-2 min-h-[36px] transition-colors"
               >
                 Remove
@@ -608,6 +680,7 @@ function RepeatField({ spec, value, onChange, errorsByPath = {}, pathPrefix = ''
       </div>
       <button
         type="button"
+        data-list-add
         onClick={() => onChange([...items, blank()])}
         className="mono text-[0.75rem] border border-line-strong text-muted hover:text-text rounded px-3 py-2.5 min-h-[44px] mt-3 transition-colors"
       >
