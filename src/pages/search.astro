@@ -1,0 +1,247 @@
+---
+/* Site-wide search — one page over everything published: projects,
+   certificates, experience, education and skill groups. Entries are
+   server-rendered (so the page works without JavaScript and crawlers
+   see real links) and filtered client-side by a data-search haystack.
+   Accessors filter published only; the sample flag is filtered here
+   too, so seed content can never surface as real. Supports ?q= so
+   links (and a future OpenSearch template) can land pre-filtered.
+   noindex: a search page should not compete with the pages it lists. */
+import RefPage from '../components/RefPage.astro';
+import {
+  profile,
+  projects,
+  certificates,
+  experience,
+  education,
+  skillGroups,
+} from '../lib/content';
+import { withBase, dateSpan } from '../lib/paths';
+
+const realProjects = projects.filter((p) => !p.sample);
+const realCertificates = certificates.filter((c) => !c.sample);
+const realExperience = experience.filter((e) => !e.sample);
+const realEducation = education.filter((e) => !e.sample);
+
+const total =
+  realProjects.length +
+  realCertificates.length +
+  realExperience.length +
+  realEducation.length +
+  skillGroups.length;
+
+const haystack = (parts: (string | string[] | undefined)[]) =>
+  parts
+    .flatMap((p) => (Array.isArray(p) ? p : [p ?? '']))
+    .join(' ')
+    .toLowerCase();
+---
+
+<RefPage
+  title={`Search — ${profile.name}`}
+  description={`Search projects, certificates, experience, education and skills of ${profile.name}.`}
+  narrow
+  noindex
+>
+  <p class="ref-label">Search</p>
+  <h1 class="ref-title">Search</h1>
+  <hr class="ref-rule" />
+
+  <form role="search" aria-label="Site search" onsubmit="return false;">
+    <label class="sr-only" for="site-search">Search the site</label>
+    <input
+      id="site-search"
+      class="ref-search"
+      type="search"
+      placeholder="Search projects, certificates, skills…"
+      autocomplete="off"
+    />
+    <p id="search-count" class="ref-count" role="status" aria-live="polite">
+      {total} result{total === 1 ? '' : 's'}
+    </p>
+  </form>
+
+  {realProjects.length > 0 && (
+    <section class="ref-section" data-search-section>
+      <div class="ref-section__head"><h2 class="ref-label">Projects</h2></div>
+      <ul class="ref-rows">
+        {realProjects.map((p) => (
+          <li
+            class="ref-row"
+            data-search-entry
+            data-search={haystack([p.title, p.tagline, p.summary, p.category, p.role, p.tags, p.stack])}
+          >
+            <div class="ref-row__dates">{dateSpan(p.startDate, p.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={withBase(`/projects/${p.id}`)}>{p.title}</a>
+              </h3>
+              <p class="ref-row__body">{p.tagline}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {realCertificates.length > 0 && (
+    <section class="ref-section" data-search-section>
+      <div class="ref-section__head"><h2 class="ref-label">Certificates</h2></div>
+      <ul class="ref-rows">
+        {realCertificates.map((c) => (
+          <li
+            class="ref-row"
+            data-search-entry
+            data-search={haystack([c.title, c.issuer, c.skills])}
+          >
+            <div class="ref-row__dates">{c.issueDate}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={withBase('/certificates')}>{c.title}</a>
+              </h3>
+              <p class="ref-row__body">{c.issuer}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {realExperience.length > 0 && (
+    <section class="ref-section" data-search-section>
+      <div class="ref-section__head"><h2 class="ref-label">Experience</h2></div>
+      <ul class="ref-rows">
+        {realExperience.map((e) => (
+          <li
+            class="ref-row"
+            data-search-entry
+            data-search={haystack([e.role, e.organisation, e.location, e.description, e.highlights])}
+          >
+            <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={withBase('/about')}>{e.role} — {e.organisation}</a>
+              </h3>
+              <p class="ref-row__body">{e.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {realEducation.length > 0 && (
+    <section class="ref-section" data-search-section>
+      <div class="ref-section__head"><h2 class="ref-label">Education</h2></div>
+      <ul class="ref-rows">
+        {realEducation.map((e) => (
+          <li
+            class="ref-row"
+            data-search-entry
+            data-search={haystack([e.qualification, e.institution, e.location, e.description, e.coursework])}
+          >
+            <div class="ref-row__dates">{dateSpan(e.startDate, e.endDate)}</div>
+            <div>
+              <h3 class="ref-row__title">
+                <a href={withBase('/about')}>{e.qualification} — {e.institution}</a>
+              </h3>
+              {e.description && <p class="ref-row__body">{e.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {skillGroups.length > 0 && (
+    <section class="ref-section" data-search-section>
+      <div class="ref-section__head"><h2 class="ref-label">Skills</h2></div>
+      <ul class="ref-rows">
+        {skillGroups.map((g) => (
+          <li
+            class="ref-row"
+            data-search-entry
+            data-search={haystack([g.label, g.skills])}
+          >
+            <div class="ref-row__dates"></div>
+            <div>
+              <h3 class="ref-row__title">{g.label}</h3>
+              <p class="ref-row__body">{g.skills.join(' · ')}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {total === 0 && (
+    <p class="ref-prose">
+      Nothing published to search yet. The work itself is on the
+      <a href={withBase('/projects')}>projects page</a>.
+    </p>
+  )}
+
+  <p id="search-empty" class="ref-prose" hidden>
+    No matches. Try a shorter word, or browse the
+    <a href={withBase('/projects')}>projects page</a>.
+  </p>
+</RefPage>
+
+<script>
+  const input = document.getElementById('site-search') as HTMLInputElement | null;
+  const count = document.getElementById('search-count');
+  const empty = document.getElementById('search-empty') as HTMLElement | null;
+  const entries = [...document.querySelectorAll<HTMLElement>('[data-search-entry]')];
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-search-section]')];
+
+  function apply() {
+    if (!input) return;
+    const q = (input.value || '').trim().toLowerCase();
+    const terms = q.split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const entry of entries) {
+      const hay = entry.getAttribute('data-search') || '';
+      const ok = terms.every((t) => hay.includes(t));
+      entry.hidden = !ok;
+      if (ok) shown += 1;
+    }
+    for (const section of sections) {
+      const any = [...section.querySelectorAll<HTMLElement>('[data-search-entry]')].some(
+        (e) => !e.hidden,
+      );
+      section.hidden = !any;
+    }
+    if (count) {
+      count.textContent = shown + (shown === 1 ? ' result' : ' results');
+    }
+    if (empty) empty.hidden = shown !== 0;
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  }
+
+  if (input) {
+    const initial = new URLSearchParams(window.location.search).get('q');
+    if (initial) input.value = initial;
+    input.addEventListener('input', apply);
+    apply();
+  }
+</script>
+
+<style>
+  /* .ref-row is display:grid in pages.css, which overrides the UA
+     [hidden] rule — without this, filtered-out entries stay visible. */
+  .ref-row[hidden],
+  .ref-section[hidden] {
+    display: none;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
