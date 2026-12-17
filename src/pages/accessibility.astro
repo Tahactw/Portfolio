@@ -1,0 +1,82 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+/**
+ * /accessibility — accessibility statement. Single new file following
+ * the about/colophon RefPage pattern. Deliberately honest in scope:
+ * it describes what the site does, names known limits (image-heavy
+ * project galleries, third-party embeds) instead of claiming a
+ * conformance level nobody has audited, and gives a direct contact
+ * route for anyone who hits a barrier. Linking it from the footer is
+ * a follow-up for whoever owns that shared file.
+ * Agent 4 — Squad 1
+ */
+const measures = [
+  ['Semantic structure', 'Pages use real headings, lists, landmarks, and labelled navigation, so assistive technology can move through them in order.'],
+  ['Keyboard access', 'Interactive elements are native links and buttons wherever possible, reachable and operable by keyboard alone.'],
+  ['Text alternatives', 'Meaningful images carry alternative text; decorative imagery is hidden from assistive technology.'],
+  ['Readable type', 'Body text is set at a comfortable size with strong contrast against its background, and layouts reflow on narrow screens without horizontal scrolling.'],
+  ['Motion', 'Animation is decorative only — no information is conveyed by movement alone, and content remains fully available without it.'],
+];
+const limits = [
+  'Project galleries are image-heavy; some screenshots of hardware and interfaces may not yet have full text descriptions.',
+  'Embedded or linked third-party content (for example hosted videos or external profiles) is outside this site\'s control and may not meet the same standard.',
+  'This statement has not been independently audited, so no formal WCAG conformance level is claimed.',
+];
+---
+
+<RefPage
+  title={`Accessibility — ${profile.name}`}
+  description={`Accessibility statement for ${profile.name}'s portfolio: what the site does, its known limits, and how to report a barrier.`}
+  narrow
+>
+  <p class="ref-label">Accessibility</p>
+  <h1 class="ref-title">Accessibility statement</h1>
+  <p class="ref-lede">
+    This site should be usable by everyone, including people using screen
+    readers, keyboard navigation, magnification, or voice control. Here is
+    what is done to make that true — and, honestly, where it may still
+    fall short.
+  </p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">What the site does</h2></div>
+    <ul class="ref-rows">
+      {measures.map(([term, detail]) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">{term}</div>
+          <div><p class="ref-row__body">{detail}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Known limits</h2></div>
+    <ul class="ref-rows">
+      {limits.map((limit) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">Limit</div>
+          <div><p class="ref-row__body">{limit}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Hit a barrier?</h2></div>
+    <p class="ref-row__body">
+      If anything on this site is hard or impossible to use with your
+      setup, please say so — the page, what happened, and the technology
+      you were using is enough to get it fixed. The same goes for content
+      you need in another format.
+    </p>
+    <p class="ref-row__meta">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+      <a href={withBase('/contact/')}>Contact page</a>
+    </p>
+  </section>
+</RefPage>
