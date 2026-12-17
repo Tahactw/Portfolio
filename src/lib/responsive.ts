@@ -24,13 +24,16 @@ export function responsiveSrcSet(path: string): string | undefined {
   // A hand-committed filename may carry literal spaces/commas (uploads
   // are slugified, hand commits are not): in srcset a space starts the
   // width descriptor and a comma starts the next candidate, so the raw
-  // URL parses into broken candidates. Percent-encode those two in the
-  // path portion only — an already-encoded %20 reference has no literal
-  // space/comma and passes through, and the generated variant file
-  // ("my cover-360w.webp") is served at the encoded URL.
+  // URL parses into broken candidates. Percent-encode those two — an
+  // already-encoded %20 reference has no literal space/comma and passes
+  // through, and the generated variant file ("my cover-360w.webp") is
+  // served at the encoded URL. The suffix needs the same treatment: a
+  // comma is legal in a query (?v=1,2) yet still splits srcset
+  // candidates, and a literal space starts the descriptor early.
+  // Encoding only space/comma leaves ? # = & delimiters untouched.
   const encodeSrcSetPath = (url: string) => url.replace(/ /g, '%20').replace(/,/g, '%2C');
   return VARIANT_WIDTHS.map(
-    (w) => `${encodeSrcSetPath(withBase(variantPath(rel, w)))}${suffix} ${w}w`,
+    (w) => `${encodeSrcSetPath(withBase(variantPath(rel, w)))}${encodeSrcSetPath(suffix)} ${w}w`,
   ).join(', ');
 }
 

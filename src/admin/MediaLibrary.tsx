@@ -8,6 +8,7 @@ import { useStore } from './store';
 import { useToast } from './Toast';
 import { formatBytes } from './image';
 import { onTabListKeyDown } from './tablist';
+import { stripBase } from '../lib/paths';
 import type { TreeEntry } from './github';
 
 interface MediaRow extends TreeEntry {
@@ -83,16 +84,24 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
           // it to "/media/my", so the live file read unused. Note the
           // whole value too — if it is really prose starting with a
           // path, the extra key simply never matches a file.
-          if (v.startsWith('/media/')) note(v.trim(), source);
+          // A base-prefixed direct value ("/Portfolio/media/my
+          // file.png") renders fine through withBase, so it must count
+          // as a reference too: keying the whole value only for the
+          // "/media/" form left the whitespace pattern to truncate it
+          // to "/media/my" and the live file read unused. stripBase
+          // normalizes both forms (and the unslashed/lowercase base).
+          const stripped = stripBase(v.trim());
+          if (stripped.startsWith('/media/')) note(stripped, source);
           // Markdown fields embed paths (![alt](/media/...)) inside a
           // longer string; without this those images look unused and
           // deletable here while a case study still shows them. The
           // angle-bracket destination (![alt](</media/my file.png>)) is
           // the one markdown form that may carry literal spaces, and
           // marked renders it — capture inside the brackets whole
-          // before the whitespace-stopping pattern truncates it.
-          for (const match of v.matchAll(/<(\/media\/[^<>]+)>/gi)) {
-            if (match[1]) note(match[1], source);
+          // before the whitespace-stopping pattern truncates it. The
+          // base-prefixed angle form needs the same capture.
+          for (const match of v.matchAll(/<([^<>]*\/media\/[^<>]+)>/gi)) {
+            if (match[1]) note(stripBase(match[1]), source);
           }
           for (const match of v.matchAll(mediaPathPattern)) {
             let candidate = match[0];
