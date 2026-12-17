@@ -294,6 +294,28 @@ export default function ItemEditor({
               });
               return;
             }
+            // A renamed id was checked against the pre-save snapshot
+            // only; if another item claimed that id remotely since the
+            // editor opened (one way this 409 arose), the field merge
+            // below would write two items with the same id and break
+            // the build's unique-id gate. Unlike a new item's
+            // auto-derived slug, a rename is the owner's chosen URL —
+            // stop and let them pick another instead of silently
+            // uniquing it.
+            if (
+              itemId &&
+              fresh.items.some(
+                (i) =>
+                  String(i['id']) !== itemId &&
+                  String(i['id']) === String(candidate['id']),
+              )
+            ) {
+              toast({
+                kind: 'error',
+                text: `Not saved — another item now uses the id "${String(candidate['id'])}" on GitHub. Your edits stay here as a draft; change the id, then save again.`,
+              });
+              return;
+            }
             // Overlay only the fields this edit actually changed (vs the
             // baseline the editor opened with) onto the fresh item, like
             // CollectionView's 409 retry: replacing the whole item with
