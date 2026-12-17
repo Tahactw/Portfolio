@@ -144,8 +144,26 @@ export class GitHubClient {
     );
     if (res.status === 404) return null;
     if (!res.ok) throw new GitHubError(await friendly(res, 'reading', path), res.status);
-    const data = (await res.json()) as { content?: string; sha: string; encoding?: string };
-    return { text: data.content ? base64ToUtf8(data.content) : '', sha: data.sha };
+    const data = (await res.json()) as {
+      content?: string;
+      sha: string;
+      encoding?: string;
+      size?: number;
+    };
+    if (data.content) return { text: base64ToUtf8(data.content), sha: data.sha };
+    if (!data.size) return { text: '', sha: data.sha };
+    // The Contents API stops inlining content above 1 MB (encoding
+    // "none", empty content) — a collection JSON that grows past that
+    // (long case-study markdown) read back as '' here, so the store
+    // reported valid JSON as corrupt and locked the owner out of
+    // editing it. The blob endpoint serves the same bytes by sha.
+    const blobRes = await this.request(`/repos/${owner}/${repo}/git/blobs/${data.sha}`);
+    if (!blobRes.ok) throw new GitHubError(await friendly(blobRes, 'reading', path), blobRes.status);
+    const blob = (await blobRes.json()) as { content?: string; encoding?: string };
+    if (!blob.content || blob.encoding !== 'base64') {
+      throw new GitHubError(`GitHub returned no readable content for ${path}.`, blobRes.status);
+    }
+    return { text: base64ToUtf8(blob.content), sha: data.sha };
   }
 
   /** Latest commit touching a path — used for "last edited" on the dashboard. */
