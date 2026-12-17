@@ -447,6 +447,20 @@ export function validateItem(
             const urlError = httpsUrlError(sv);
             if (urlError) errors[`${f.key}.${i}.${sub.key}`] = urlError;
           }
+          // validate.ts requires the bare video ID (11-char YouTube,
+          // numeric Vimeo); pasting the full watch URL — the mistake
+          // the field help anticipates — passed here and only failed
+          // at the checkedForBuild toast with no field marked.
+          if (f.key === 'videos' && sub.key === 'id' && typeof sv === 'string' && sv.trim()) {
+            const provider = (entry as Record<string, unknown>)['provider'];
+            if (provider === 'youtube' && !/^[A-Za-z0-9_-]{11}$/.test(sv)) {
+              errors[`${f.key}.${i}.${sub.key}`] =
+                'Paste only the 11-character video ID — the part after v= in the YouTube address, not the whole link.';
+            } else if (provider === 'vimeo' && !/^\d+$/.test(sv)) {
+              errors[`${f.key}.${i}.${sub.key}`] =
+                'Paste only the numeric Vimeo video ID, not the whole link.';
+            }
+          }
         }
       });
       /* Repeat entries are keyed by one identifying field downstream
