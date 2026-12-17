@@ -1,0 +1,57 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+/**
+ * /offline — offline fallback page. Single new file following the
+ * about/colophon RefPage pattern. Pairs with the web app manifest
+ * (PR #28): once a service worker or the browser shell needs a page
+ * to show without a connection, this is it. Deliberately dependency-
+ * free — no images, no external requests beyond the shared layout —
+ * and it reloads itself the moment the connection returns, so a
+ * visitor never has to guess whether they are back online.
+ * Agent 4 — Squad 1
+ */
+const links = [
+  ['Home', '/'],
+  ['Projects', '/projects/'],
+  ['About', '/about/'],
+  ['Contact', '/contact/'],
+];
+---
+
+<RefPage
+  title={`Offline — ${profile.name}`}
+  description={`You appear to be offline. This page reloads automatically when your connection to ${profile.name}'s portfolio returns.`}
+  narrow
+>
+  <p class="ref-label">Offline</p>
+  <h1 class="ref-title">No connection</h1>
+  <p class="ref-lede">
+    You appear to be offline, so this page cannot reach the rest of the
+    site right now. Nothing is lost — as soon as your connection
+    returns, this page reloads itself and you can carry on where you
+    left off.
+  </p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">When you are back</h2></div>
+    <ul class="ref-rows">
+      {links.map(([label, href]) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">{label}</div>
+          <div><p class="ref-row__body"><a href={withBase(href)}>{label}</a></p></div>
+        </li>
+      ))}
+    </ul>
+    <p class="ref-row__meta">
+      Still stuck once you are back online? <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </p>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('online', () => window.location.reload());
+  </script>
+</RefPage>
