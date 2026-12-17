@@ -30,10 +30,17 @@ export function responsiveSrcSet(path: string): string | undefined {
  * 1072px once the viewport reaches 1232px.
  */
 
-/** Project/certificate cards: 1 col, 2 from 640px, 3 from 1024px. */
-export const CARD_SIZES =
-  '(min-width: 1232px) 341px, (min-width: 1024px) calc((100vw - 8rem) / 3), ' +
-  '(min-width: 640px) calc((100vw - 6.5rem) / 2), calc(100vw - 2.5rem)';
+/**
+ * Certificate cards (.ref-cert-grid): 1 col to 820px, 2 cols above,
+ * 24px gap, 24px card padding, inside .ref-page__main (max 1360px,
+ * inline padding clamp(20px, 4vw, 48px)). The old value assumed a
+ * 3-column .wrap grid, so desktop browsers fetched a ~341w variant
+ * for a 572px slot and certificate images rendered blurry.
+ */
+export const CERT_SIZES =
+  '(min-width: 1360px) 572px, (min-width: 1200px) calc((100vw - 216px) / 2), ' +
+  '(min-width: 821px) calc(46vw - 60px), (min-width: 501px) calc(92vw - 48px), ' +
+  'calc(100vw - 88px)';
 
 /** Full content width: project cover, model poster. */
 export const COVER_SIZES =
