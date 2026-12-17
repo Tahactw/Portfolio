@@ -288,12 +288,30 @@ const hasProjects = projects.length > 0;
       const rawQ = p.get('q') ?? '';
       const q = rawQ.trim().replace(/\s+/g, ' ');
       state.q = q.toLowerCase();
+      // Category/tag values carry display casing ("Robotics", "PWA"), but a
+      // hand-typed or chat-lowercased shared link (?cat=robotics) must still
+      // filter: match case-insensitively and canonicalize state to the
+      // chip's exact value so decide()/aria-pressed/syncUrl stay exact.
       const cat = p.get('cat') ?? '';
-      state.cat = catChips.some((c) => c.dataset.value === cat) ? cat : '';
+      state.cat =
+        catChips.find((c) => c.dataset.value?.toLowerCase() === cat.toLowerCase())?.dataset
+          .value ?? '';
       const wanted = (p.get('tags') ?? '').split(',').filter(Boolean);
-      state.tags = new Set(wanted.filter((t) => tagChips.some((c) => c.dataset.value === t)));
+      const resolved: string[] = [];
+      for (const t of wanted) {
+        const match = tagChips.find(
+          (c) => c.dataset.value?.toLowerCase() === t.toLowerCase(),
+        )?.dataset.value;
+        if (match && !resolved.includes(match)) resolved.push(match);
+      }
+      state.tags = new Set(resolved);
       if (search) search.value = q;
-      return rawQ !== q || (cat !== '' && state.cat === '') || wanted.length !== state.tags.size;
+      return (
+        rawQ !== q ||
+        cat !== state.cat ||
+        wanted.length !== resolved.length ||
+        wanted.some((t, i) => t !== resolved[i])
+      );
     }
 
     // Enter in the search box must not submit/reload and wipe facets.
