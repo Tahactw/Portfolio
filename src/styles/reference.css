@@ -1667,7 +1667,10 @@ body:has(.ref-home) { background: #000; }
   transform: scale(0.98);
 }
 @media (prefers-reduced-motion: reduce) {
-  .ref-nav__links a {
+  /* :active included: its (0,2,1) specificity would otherwise beat the
+     plain-link rule and keep the press scale under reduced motion. */
+  .ref-nav__links a,
+  .ref-nav__links a:active {
     transition: none;
     transform: none;
   }
