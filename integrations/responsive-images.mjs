@@ -11,8 +11,8 @@
  * Originals are never modified, enlarged, or required to change: the
  * admin media flow is untouched.
  */
-import { existsSync } from 'node:fs';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { existsSync, statSync } from 'node:fs';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -37,8 +37,12 @@ async function* walk(dir) {
   }
 }
 
-function renderVariant(sourceAbs, width) {
-  return sharp(sourceAbs)
+async function renderVariant(sourceAbs, width) {
+  // Buffer input, not the path: sharp/libvips caches path inputs by
+  // filename, so an original overwritten in place during `astro dev`
+  // would keep rendering the old image even after the cache below
+  // notices the change (verified: same path, new bytes, stale output).
+  return sharp(await readFile(sourceAbs))
     .resize({ width, withoutEnlargement: true })
     .webp({ quality: 80 })
     .toBuffer();
@@ -121,11 +125,22 @@ export default function responsiveImages() {
             // variant is served statically as-is.
             if (!sourceAbs) return next();
 
+            // Key alone is not enough: overwriting the original in place
+            // (re-upload, re-export) must not serve the stale variant for
+            // the rest of the dev-server session.
+            const { mtimeMs, size } = statSync(sourceAbs);
             const key = `${sourceAbs}:${width}`;
-            if (!cache.has(key)) cache.set(key, await renderVariant(sourceAbs, width));
+            const hit = cache.get(key);
+            if (!hit || hit.mtimeMs !== mtimeMs || hit.size !== size) {
+              cache.set(key, {
+                mtimeMs,
+                size,
+                buf: await renderVariant(sourceAbs, width),
+              });
+            }
             res.setHeader('Content-Type', 'image/webp');
             res.setHeader('Cache-Control', 'no-cache');
-            res.end(cache.get(key));
+            res.end(cache.get(key).buf);
           } catch {
             next();
           }
