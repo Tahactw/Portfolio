@@ -347,6 +347,11 @@ function TagsField({ spec, value, onChange, error, suggestions = [] }: FieldProp
         placeholder="Type and press Enter"
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
+          // During IME composition Enter confirms the candidate text;
+          // committing it as a tag here would clear the unfinished draft.
+          // keyCode 229 covers browsers that report the confirming
+          // keydown without isComposing set.
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
           if (e.key === 'Enter' || e.key === ',') {
             e.preventDefault();
             add(draft);
