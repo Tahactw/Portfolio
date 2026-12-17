@@ -125,8 +125,17 @@ export default function CollectionView({
           // show the newest remote version so the next action starts
           // from truth instead of conflicting again.
           const fresh = await store.loadCollection(spec).catch(() => null);
-          if (fresh) setItems(sortForList(spec, fresh.items));
-          else
+          if (fresh) {
+            setItems(sortForList(spec, fresh.items));
+            // The list just changed under the owner (their reorder /
+            // toggle / delete / duplicate reverted to the remote
+            // version); say so, like every other persist outcome,
+            // instead of leaving them to guess whether it applied.
+            toast({
+              kind: 'error',
+              text: 'Your change was not applied. Showing the latest version from GitHub.',
+            });
+          } else
             toast({
               kind: 'error',
               text: 'Your change was not applied, and refreshing the latest list failed, so the rows below may be out of date — reload before trying again.',
