@@ -187,13 +187,19 @@ export default function ItemEditor({
     const otherIds = new Set(
       items.filter((i) => String(i['id']) !== itemId).map((i) => String(i['id'])),
     );
-    // auto-resolve an empty slug before validating
+    // Auto-resolve the slug before validating when it is empty or still
+    // auto-derived from the title on a new item: typing a title that
+    // slugifies to an existing item's id fills candidate.id eagerly
+    // (setField), so uniquing only an empty slug left that collision to
+    // fail validation instead of resolving to the -2 form. A slug the
+    // owner typed (or restored from a draft) is theirs — leave it for
+    // validation to flag if it collides.
     let candidate = value;
-    if (!candidate['id']) {
-      candidate = {
-        ...candidate,
-        id: uniqueSlug(slugify(String(candidate[spec.titleKey] ?? '')), otherIds),
-      };
+    if (!candidate['id'] || (!itemId && !slugTouched.current)) {
+      const base = candidate['id']
+        ? String(candidate['id'])
+        : slugify(String(candidate[spec.titleKey] ?? ''));
+      candidate = { ...candidate, id: uniqueSlug(base, otherIds) };
     }
     const errs = validateItem(specWithOptions, candidate, otherIds);
     setErrors(errs);
