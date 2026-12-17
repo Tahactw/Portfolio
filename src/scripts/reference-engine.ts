@@ -109,7 +109,7 @@ export function initReferenceEngine(): () => void {
   });
 
   const workLinks = Array.from(
-    document.querySelectorAll<HTMLAnchorElement>('a[href="#work"]'),
+    root.querySelectorAll<HTMLAnchorElement>('a[href="#work"]'),
   );
 
   const handleWorkClick = (event: Event): void => {
@@ -119,7 +119,7 @@ export function initReferenceEngine(): () => void {
       offset: 0,
       // Move keyboard/screen-reader focus with the visual scroll.
       onComplete: (): void => {
-        document
+        root
           .querySelector<HTMLElement>('.ref-work__title')
           ?.focus({ preventScroll: true });
       },
@@ -588,7 +588,7 @@ export function initReferenceEngine(): () => void {
       landingFrame = 0;
       ScrollTrigger.refresh();
       lenis.scrollTo('#work', { immediate: true, force: true });
-      document
+      root
         .querySelector<HTMLElement>('.ref-work__title')
         ?.focus({ preventScroll: true });
     });
