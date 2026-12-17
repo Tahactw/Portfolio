@@ -1,0 +1,65 @@
+---
+import RefPage from '../components/RefPage.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+/**
+ * /privacy — privacy notice. Single new file following the
+ * about/colophon/accessibility RefPage pattern. Scope checked against
+ * the repo on 2026-12-13: no analytics, gtag, or plausible code is
+ * present, and the site is static with no visitor accounts, so this
+ * notice says exactly that and no more. It does not claim anything
+ * about the hosting provider's own server logs beyond naming them,
+ * and it flags external links/embeds as governed by their owners.
+ * Linking it from the footer is a follow-up for whoever owns that
+ * shared file.
+ * Agent 4 — Squad 1
+ */
+const points = [
+  ['No accounts, no forms storing data', 'This is a static portfolio. There are no visitor accounts and nothing you type here is stored by this site; contacting me happens through your own email client or the linked profiles.'],
+  ['No analytics or advertising trackers', 'The site ships no analytics, advertising, or social-tracking scripts, and sets no cookies for tracking. If that ever changes, this page changes first.'],
+  ['Hosting logs', 'Like any website, the hosting provider may keep standard server logs (such as IP address, browser, and pages requested) for security and reliability. Those logs are the host\'s, under its own policy, and are not used to profile visitors.'],
+  ['Email you send', 'If you email me, your address and message are used only to reply and to continue that conversation. They are not sold or added to a mailing list.'],
+  ['External links and embeds', 'Links to external profiles, videos, and project pages leave this site; those services apply their own privacy policies and may set their own cookies.'],
+];
+---
+
+<RefPage
+  title={`Privacy — ${profile.name}`}
+  description={`Privacy notice for ${profile.name}'s portfolio: no accounts, no analytics or tracking cookies, what hosting logs mean, and how email is handled.`}
+  narrow
+>
+  <p class="ref-label">Privacy</p>
+  <h1 class="ref-title">Privacy notice</h1>
+  <p class="ref-lede">
+    Short version: this site does not track you. It is a static portfolio
+    with no visitor accounts and no analytics — here is the detail, and
+    the honest limits of that statement.
+  </p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">What happens with your data</h2></div>
+    <ul class="ref-rows">
+      {points.map(([term, detail]) => (
+        <li class="ref-row">
+          <div class="ref-row__dates">{term}</div>
+          <div><p class="ref-row__body">{detail}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ref-section">
+    <div class="ref-section__head"><h2 class="ref-label">Questions or removal</h2></div>
+    <p class="ref-row__body">
+      If you have emailed me and want that correspondence deleted, or you
+      spot anything on this site that contradicts this notice, say so and
+      it will be dealt with.
+    </p>
+    <p class="ref-row__meta">
+      <a href={`mailto:${profile.email}`}>{profile.email}</a> ·
+      <a href={withBase('/contact/')}>Contact page</a>
+    </p>
+  </section>
+</RefPage>
