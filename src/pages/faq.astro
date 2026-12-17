@@ -1,0 +1,73 @@
+---
+/* FAQ — answers only from verified profile content (src/content/profile.json
+   via the validated accessors). No invented facts: every answer is a field
+   Taha already publishes on /about and /resume, restated as a question a
+   recruiter actually asks. FAQPage JSON-LD mirrors the visible text. */
+import RefPage from '../components/RefPage.astro';
+import { profile, activeCategories } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const faqs = [
+  {
+    q: 'What does Taha do?',
+    a: `${profile.headline}. ${profile.shortBio}`,
+  },
+  {
+    q: 'Where is Taha based, and is he open to remote work or relocation?',
+    a: `Based in ${profile.location}. ${profile.availability}.`,
+  },
+  {
+    q: 'What kinds of roles is he looking for?',
+    a: 'A graduate role or internship in robotics, automation, or embedded systems — work where hardware has to keep working when nobody is watching it.',
+  },
+  {
+    q: 'Which areas does his work cover?',
+    a: activeCategories.length > 0
+      ? `Published work on this site spans ${activeCategories.join(', ')}.`
+      : `His focus areas are ${profile.categories.join(', ')}.`,
+  },
+  {
+    q: 'How can I contact him?',
+    a: `Email ${profile.email}${profile.socials.github ? `, or see his code on GitHub (${profile.socials.github})` : ''}.`,
+  },
+];
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  url: new URL(withBase('/faq'), site).href,
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<RefPage
+  title={`FAQ — ${profile.name}`}
+  description={`Frequently asked questions about ${profile.name}: ${profile.headline}. ${profile.availability}.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">FAQ</p>
+  <h1 class="ref-title">Questions, answered</h1>
+  <p class="ref-lede">{profile.headline} · {profile.location}</p>
+  <hr class="ref-rule" />
+
+  {faqs.map((f) => (
+    <section class="ref-section">
+      <h2 class="ref-label">{f.q}</h2>
+      <p class="ref-prose">{f.a}</p>
+    </section>
+  ))}
+
+  <section class="ref-section">
+    <p class="ref-prose">
+      Something else? <a href={`mailto:${profile.email}`}>Email {profile.email}</a>
+      {' '}or read the <a href={withBase('/about')}>about page</a> and{' '}
+      <a href={withBase('/resume')}>résumé</a>.
+    </p>
+  </section>
+</RefPage>
