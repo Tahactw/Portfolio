@@ -27,8 +27,16 @@ export type View =
   | { name: 'media' };
 
 function readToken(): string | null {
+  // Each tier guarded separately: a blocked sessionStorage must not hide a
+  // remembered localStorage token (and vice versa).
   try {
-    return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
+    const session = sessionStorage.getItem(TOKEN_KEY);
+    if (session) return session;
+  } catch {
+    /* fall through to the remembered tier */
+  }
+  try {
+    return localStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
   }
@@ -39,18 +47,33 @@ export default function AdminApp() {
   const [view, setView] = useState<View>({ name: 'dashboard' });
 
   const signIn = useCallback((t: string, remember: boolean) => {
+    // The chosen tier must be the only one holding a token: a stale token
+    // left in the other tier (e.g. remembered in one tab, then a
+    // session-only sign-in in another) would resurrect on the next visit
+    // once the session tier clears, undoing the session-only choice.
     try {
       if (remember) localStorage.setItem(TOKEN_KEY, t);
       else sessionStorage.setItem(TOKEN_KEY, t);
     } catch {
       /* storage unavailable: the session just won't persist */
     }
+    try {
+      if (remember) sessionStorage.removeItem(TOKEN_KEY);
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* ignore */
+    }
     setToken(t);
   }, []);
 
   const signOut = useCallback(() => {
+    // Guarded separately so one blocked tier cannot strand the other.
     try {
       sessionStorage.removeItem(TOKEN_KEY);
+    } catch {
+      /* ignore */
+    }
+    try {
       localStorage.removeItem(TOKEN_KEY);
     } catch {
       /* ignore */
