@@ -281,6 +281,32 @@ export function uniqueSlug(base: string, taken: Set<string>): string {
 
 export type FieldErrors = Record<string, string>;
 
+/* Mirror of validate.ts validHttpsUrl: a bare "https://" prefix check let
+   hostless ("https://"), padded, spaced and userinfo addresses pass the
+   form and only fail at the checkedForBuild toast with no field marked. */
+function validHttpsUrl(raw: string): boolean {
+  if (/[\u0000-\u001f\u007f\s]/.test(raw)) return false;
+  if (!/^https:\/\/[^/?#]+/i.test(raw)) return false;
+  try {
+    const parsed = new URL(raw);
+    return (
+      parsed.protocol === 'https:' &&
+      Boolean(parsed.hostname) &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+function httpsUrlError(v: string): string | null {
+  if (!/^https:\/\//i.test(v)) return 'The address must start with https://';
+  if (!validHttpsUrl(v))
+    return 'That address is not a complete https:// link — check it for spaces and try again.';
+  return null;
+}
+
 export function validateItem(
   spec: { name?: CollectionName; fields: FieldSpec[] },
   item: Record<string, unknown>,
@@ -392,10 +418,10 @@ export function validateItem(
       v &&
       (f.key === 'url' ||
         f.key === 'link' ||
-        (f.type === 'text' && f.key.toLowerCase().includes('endpoint'))) &&
-      !/^https:\/\//.test(v)
+        (f.type === 'text' && f.key.toLowerCase().includes('endpoint')))
     ) {
-      errors[f.key] = 'The address must start with https://';
+      const urlError = httpsUrlError(v);
+      if (urlError) errors[f.key] = urlError;
     }
     if (f.type === 'repeat' && Array.isArray(v) && f.fields) {
       v.forEach((entry, i) => {
@@ -417,13 +443,9 @@ export function validateItem(
             errors[`${f.key}.${i}.${sub.key}`] =
               `${sub.label} must be one of: ${sub.options.map((option) => option.label).join(', ')}.`;
           }
-          if (
-            (sub.key === 'url' || sub.key === 'link') &&
-            typeof sv === 'string' &&
-            sv &&
-            !/^https:\/\//.test(sv)
-          ) {
-            errors[`${f.key}.${i}.${sub.key}`] = 'The address must start with https://';
+          if ((sub.key === 'url' || sub.key === 'link') && typeof sv === 'string' && sv) {
+            const urlError = httpsUrlError(sv);
+            if (urlError) errors[`${f.key}.${i}.${sub.key}`] = urlError;
           }
         }
       });

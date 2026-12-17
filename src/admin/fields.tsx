@@ -87,7 +87,7 @@ function TextField({ spec, value, onChange, error }: FieldProps) {
      matching mobile keyboard and no autocapitalize/autocorrect/spellcheck,
      which would otherwise mangle them; prose fields stay untouched. */
   const machine =
-    spec.key === 'url' || spec.key === 'formspreeEndpoint'
+    spec.key === 'url' || spec.key === 'link' || spec.key === 'formspreeEndpoint'
       ? ({ type: 'url', inputMode: 'url' } as const)
       : spec.key === 'email'
         ? ({ type: 'email', inputMode: 'email' } as const)
