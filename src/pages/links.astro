@@ -1,0 +1,70 @@
+---
+/* Links — one short page collecting every public route and contact channel
+   already published on this site, for sharing a single URL (bio links,
+   email signatures, QR codes). Content-driven from the validated profile
+   accessor only: no invented facts, and the GitHub entry appears only
+   when profile.socials.github is set. ItemList JSON-LD mirrors the
+   visible links. */
+import RefPage from '../components/RefPage.astro';
+import { profile } from '../lib/content';
+import { withBase } from '../lib/paths';
+
+const links = [
+  { label: 'Work — published projects', href: withBase('/projects') },
+  { label: 'About', href: withBase('/about') },
+  { label: 'Résumé', href: withBase('/resume') },
+  { label: 'Certificates', href: withBase('/certificates') },
+  { label: 'Contact', href: withBase('/contact') },
+  { label: `Email — ${profile.email}`, href: `mailto:${profile.email}` },
+  ...(profile.socials.github
+    ? [{ label: 'GitHub', href: profile.socials.github }]
+    : []),
+];
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: `${profile.name} — links`,
+  url: new URL(withBase('/links'), site).href,
+  itemListElement: links.map((l, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: l.label,
+    url: l.href.startsWith('http') || l.href.startsWith('mailto:')
+      ? l.href
+      : new URL(l.href, site).href,
+  })),
+};
+---
+
+<RefPage
+  title={`Links — ${profile.name}`}
+  description={`All public links for ${profile.name}: work, résumé, certificates and contact. ${profile.headline}.`}
+  jsonLd={jsonLd}
+  narrow
+>
+  <p class="ref-label">Links</p>
+  <h1 class="ref-title">{profile.name}</h1>
+  <p class="ref-lede">{profile.headline} · {profile.location}</p>
+  <hr class="ref-rule" />
+
+  <section class="ref-section">
+    {links.map((l) => (
+      <p class="ref-prose">
+        <a
+          href={l.href}
+          {...(l.href.startsWith('http')
+            ? { target: '_blank', rel: 'me noopener noreferrer' }
+            : {})}
+        >
+          {l.label}
+        </a>
+      </p>
+    ))}
+  </section>
+
+  <section class="ref-section">
+    <p class="ref-prose">{profile.availability}.</p>
+  </section>
+</RefPage>
