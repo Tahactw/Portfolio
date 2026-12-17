@@ -218,6 +218,15 @@ export default function ProfileEditor({
           } catch (e2) {
             toast({ kind: 'error', text: e2 instanceof Error ? e2.message : 'Save failed.' });
           }
+        } else {
+          // Declining the retry was a silent no-op: no toast said the
+          // save had not landed (CollectionView already reports this
+          // outcome). The edits stay in the form; saving again
+          // re-offers applying them on top of the newest version.
+          toast({
+            kind: 'error',
+            text: 'Not saved — the version on GitHub changed since you opened this. Your edits stay here; press Save again to apply them on top of the newest version.',
+          });
         }
       } else {
         toast({ kind: 'error', text: e instanceof Error ? e.message : 'Save failed.' });
