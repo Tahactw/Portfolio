@@ -43,6 +43,24 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
         const list = referenced.get(key) ?? [];
         if (!list.includes(source)) list.push(source);
         referenced.set(key, list);
+        // A hand-committed file whose name needs URL-encoding (a space,
+        // say) is referenced percent-encoded — markdown cannot carry a
+        // literal space — while the tree entry carries the raw name, so
+        // keying only on the encoded string marks the live asset unused
+        // and offers Delete. Note the decoded form too. (Decoding the
+        // entry side instead would break a file literally named with
+        // "%20", whose reference is "%2520"; noting both reference forms
+        // can only over-report "used", which is harmless here.)
+        try {
+          const decoded = decodeURIComponent(path.split(/[?#]/)[0] ?? path).toLowerCase();
+          if (decoded !== key) {
+            const dlist = referenced.get(decoded) ?? [];
+            if (!dlist.includes(source)) dlist.push(source);
+            referenced.set(decoded, dlist);
+          }
+        } catch {
+          /* malformed %-escape: the raw key above still stands */
+        }
       };
       // Filenames may contain parentheses (part_(rev1).png, committed by
       // hand or typed into markdown), so the pattern must not stop at the
