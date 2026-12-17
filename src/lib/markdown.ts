@@ -41,14 +41,14 @@ function normalizeHref(href: string): string {
  * root-relative destinations with the deploy base like every MediaRef
  * render does. Query/hash suffixes ride along untouched so withBase's
  * page-route trailing slash lands before them (/resume#top ->
- * /Portfolio/resume/#top). Already-prefixed paths pass through.
+ * /Portfolio/resume/#top). Already-prefixed paths go through withBase
+ * too: it strips and re-adds the base, so a hand-pasted
+ * /Portfolio/resume (or /Portfolio#work) still gains the canonical
+ * trailing slash instead of bouncing through the host redirect — an
+ * early return here used to bypass that canonicalization.
  */
 function baseRelative(href: string): string {
   if (!href.startsWith('/') || href.startsWith('//')) return href;
-  const cut = href.search(/[?#]/);
-  const path = cut === -1 ? href : href.slice(0, cut);
-  const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
-  if (base && (path === base || path.startsWith(`${base}/`))) return href;
   // withBase is suffix-aware, so the whole href goes through as-is.
   return withBase(href);
 }
