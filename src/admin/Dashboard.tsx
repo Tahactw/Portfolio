@@ -221,13 +221,13 @@ export default function Dashboard({
             onClick={() => onOpenCollection(r.spec)}
             className="text-left border hairline rounded bg-panel p-5 hover:border-line-strong transition-colors min-h-[44px]"
           >
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-semibold">{r.spec.label}</h2>
+            <span className="flex items-baseline justify-between gap-3">
+              <span className="font-semibold">{r.spec.label}</span>
               <span className="mono-nums text-[1.3rem] text-accent-text">
                 {r.count === null ? (r.loadFailed ? '—' : '…') : r.count}
               </span>
-            </div>
-            <p className="mono text-[0.72rem] text-muted mt-2">
+            </span>
+            <span className="block mono text-[0.72rem] text-muted mt-2">
               {r.count === null
                 ? r.loadFailed
                   ? 'Could not load — open to retry'
@@ -241,7 +241,7 @@ export default function Dashboard({
                   ]
                     .filter(Boolean)
                     .join(' · ') || 'up to date'}
-            </p>
+            </span>
           </button>
         ))}
 
@@ -250,10 +250,10 @@ export default function Dashboard({
           onClick={onOpenProfile}
           className="text-left border hairline rounded bg-panel p-5 hover:border-line-strong transition-colors min-h-[44px]"
         >
-          <h2 className="font-semibold">Profile & site settings</h2>
-          <p className="mono text-[0.72rem] text-muted mt-2">
+          <span className="block font-semibold">Profile & site settings</span>
+          <span className="block mono text-[0.72rem] text-muted mt-2">
             Name, bio, photo, résumé, email, categories, contact form
-          </p>
+          </span>
         </button>
 
         <button
@@ -261,10 +261,10 @@ export default function Dashboard({
           onClick={onOpenMedia}
           className="text-left border hairline rounded bg-panel p-5 hover:border-line-strong transition-colors min-h-[44px]"
         >
-          <h2 className="font-semibold">Media library</h2>
-          <p className="mono text-[0.72rem] text-muted mt-2">
+          <span className="block font-semibold">Media library</span>
+          <span className="block mono text-[0.72rem] text-muted mt-2">
             Every uploaded image, model and document — reuse or clean up
-          </p>
+          </span>
         </button>
       </div>
 
