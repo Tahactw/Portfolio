@@ -105,36 +105,55 @@ export default function Dashboard({
     // counts claiming samples that were already gone, and a retry would
     // re-save those collections for nothing.
     let cleaned = 0;
+    const failed: string[] = [];
+    let firstDetail = '';
     try {
       for (const row of rows) {
-        // Decide from the freshly loaded collection, not the row snapshot:
-        // skipping rows that showed 0 samples at dashboard load missed
-        // samples added since (another tab), yet the success toast still
-        // claimed all samples were gone. Loading every collection also
-        // avoids a needless save when its samples were already removed.
-        const state = await store.loadCollection(row.spec);
-        const kept = state.items.filter((i) => i['sample'] !== true);
-        if (kept.length !== state.items.length) {
-          await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
-          cleaned += 1;
+        // Isolate each collection: one unreadable collection (corrupt
+        // JSON, a failed load already flagged on its card) used to abort
+        // the whole batch, so sample items in every later collection
+        // stayed put even though they were perfectly removable.
+        try {
+          // Decide from the freshly loaded collection, not the row snapshot:
+          // skipping rows that showed 0 samples at dashboard load missed
+          // samples added since (another tab), yet the success toast still
+          // claimed all samples were gone. Loading every collection also
+          // avoids a needless save when its samples were already removed.
+          const state = await store.loadCollection(row.spec);
+          const kept = state.items.filter((i) => i['sample'] !== true);
+          if (kept.length !== state.items.length) {
+            await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
+            cleaned += 1;
+          }
+          // Counts come from the freshly loaded `kept`, not the row closure:
+          // subtracting row.samples from the count captured at dashboard load
+          // drifts if items were added/removed since (another tab, an edit
+          // before returning here). Sample items can also be unpublished
+          // drafts (the sample projects are), so drafts recount from kept too.
+          setRows((rs) =>
+            rs.map((r) =>
+              r.spec.name === row.spec.name
+                ? {
+                    ...r,
+                    count: kept.length,
+                    drafts: kept.filter((i) => i['published'] === false).length,
+                    samples: 0,
+                  }
+                : r,
+            ),
+          );
+        } catch (e) {
+          failed.push(row.spec.label);
+          if (!firstDetail)
+            firstDetail = e instanceof Error ? e.message : 'Removing samples failed.';
         }
-        // Counts come from the freshly loaded `kept`, not the row closure:
-        // subtracting row.samples from the count captured at dashboard load
-        // drifts if items were added/removed since (another tab, an edit
-        // before returning here). Sample items can also be unpublished
-        // drafts (the sample projects are), so drafts recount from kept too.
-        setRows((rs) =>
-          rs.map((r) =>
-            r.spec.name === row.spec.name
-              ? {
-                  ...r,
-                  count: kept.length,
-                  drafts: kept.filter((i) => i['published'] === false).length,
-                  samples: 0,
-                }
-              : r,
-          ),
-        );
+      }
+      if (failed.length > 0) {
+        toast({
+          kind: 'error',
+          text: `${firstDetail} Could not clean ${failed.join(', ')} — the other collections were still processed and the counts above show what is left.`,
+        });
+        return;
       }
       toast({
         kind: 'ok',
