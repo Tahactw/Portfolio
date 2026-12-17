@@ -73,19 +73,29 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
       const mediaPathPattern = /\/media\/[^\s"'<>]+/gi;
       const scan = (v: unknown, source: string) => {
         if (typeof v === 'string') {
-          if (v.startsWith('/media/') && !/\s/.test(v)) {
-            note(v, source);
-          } else {
-            // Markdown fields embed paths (![alt](/media/...)) inside a
-            // longer string; without this those images look unused and
-            // deletable here while a case study still shows them.
-            for (const match of v.matchAll(mediaPathPattern)) {
-              let candidate = match[0];
+          // A direct media field holds exactly the path, spaces and all
+          // (a hand-committed "my file.png" renders fine through
+          // withBase); the whitespace-stopping pattern below truncated
+          // it to "/media/my", so the live file read unused. Note the
+          // whole value too — if it is really prose starting with a
+          // path, the extra key simply never matches a file.
+          if (v.startsWith('/media/')) note(v.trim(), source);
+          // Markdown fields embed paths (![alt](/media/...)) inside a
+          // longer string; without this those images look unused and
+          // deletable here while a case study still shows them. The
+          // angle-bracket destination (![alt](</media/my file.png>)) is
+          // the one markdown form that may carry literal spaces, and
+          // marked renders it — capture inside the brackets whole
+          // before the whitespace-stopping pattern truncates it.
+          for (const match of v.matchAll(/<(\/media\/[^<>]+)>/gi)) {
+            if (match[1]) note(match[1], source);
+          }
+          for (const match of v.matchAll(mediaPathPattern)) {
+            let candidate = match[0];
+            note(candidate, source);
+            while (/[).,;:!?\]]$/.test(candidate)) {
+              candidate = candidate.slice(0, -1);
               note(candidate, source);
-              while (/[).,;:!?\]]$/.test(candidate)) {
-                candidate = candidate.slice(0, -1);
-                note(candidate, source);
-              }
             }
           }
         } else if (Array.isArray(v)) {
