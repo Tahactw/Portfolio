@@ -235,18 +235,35 @@ export default function ItemEditor({
         if (retry) {
           try {
             const fresh = await store.loadCollection(spec);
+            let retryCandidate = candidate;
+            // A new item's slug was checked against the pre-save
+            // snapshot only; if a concurrent add claimed the same slug
+            // (one way this 409 arose), re-unique it against the fresh
+            // collection — the append below filters by id, so keeping
+            // the colliding slug would silently delete that other item.
+            if (
+              !itemId &&
+              fresh.items.some((i) => String(i['id']) === String(candidate['id']))
+            ) {
+              retryCandidate = {
+                ...candidate,
+                id: uniqueSlug(
+                  String(candidate['id']),
+                  new Set(fresh.items.map((i) => String(i['id']))),
+                ),
+              };
+            }
             // A new orderable item's order was derived from the pre-save
             // snapshot; recompute it against the fresh collection so a
             // concurrent add cannot leave two items sharing one order.
-            let retryCandidate = candidate;
             if (!itemId && spec.orderable) {
               const maxOrder = Math.max(
                 0,
                 ...fresh.items
-                  .filter((i) => String(i['id']) !== String(candidate['id']))
+                  .filter((i) => String(i['id']) !== String(retryCandidate['id']))
                   .map((i) => Number(i['order'] ?? 0)),
               );
-              retryCandidate = { ...candidate, order: maxOrder + 1 };
+              retryCandidate = { ...retryCandidate, order: maxOrder + 1 };
             }
             // If the item was deleted remotely since the editor opened,
             // mapping over the fresh list would silently drop the edit
