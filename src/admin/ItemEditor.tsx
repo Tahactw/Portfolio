@@ -282,8 +282,33 @@ export default function ItemEditor({
               });
               return;
             }
+            // Overlay only the fields this edit actually changed (vs the
+            // baseline the editor opened with) onto the fresh item, like
+            // CollectionView's 409 retry: replacing the whole item with
+            // the pre-conflict candidate would revert concurrent edits
+            // to its other fields made since the editor opened.
+            const mergedCandidate = (): Item => {
+              const freshItem = fresh.items.find((i) => String(i['id']) === itemId);
+              if (!freshItem) return retryCandidate;
+              let baseItem: Item = {};
+              try {
+                baseItem = JSON.parse(baseline) as Item;
+              } catch {
+                return retryCandidate;
+              }
+              const out: Item = { ...freshItem };
+              for (const k of new Set([
+                ...Object.keys(baseItem),
+                ...Object.keys(retryCandidate),
+              ])) {
+                if (JSON.stringify(retryCandidate[k]) === JSON.stringify(baseItem[k])) continue;
+                if (k in retryCandidate) out[k] = retryCandidate[k];
+                else delete out[k];
+              }
+              return out;
+            };
             const freshNext = itemId
-              ? fresh.items.map((i) => (String(i['id']) === itemId ? retryCandidate : i))
+              ? fresh.items.map((i) => (String(i['id']) === itemId ? mergedCandidate() : i))
               : [
                   ...fresh.items.filter((i) => String(i['id']) !== String(retryCandidate['id'])),
                   retryCandidate,
