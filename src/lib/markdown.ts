@@ -48,7 +48,28 @@ function normalizeHref(href: string): string {
  * early return here used to bypass that canonicalization.
  */
 function baseRelative(href: string): string {
-  if (!href.startsWith('/') || href.startsWith('//')) return href;
+  if (href.startsWith('//')) return href;
+  if (!href.startsWith('/')) {
+    // A hand-pasted base-prefixed reference without its leading slash
+    // ("portfolio/resume", "portfolio/media/x.webp") is the same
+    // already-prefixed site path paths.ts stripBase explicitly
+    // recognises — but returning it untouched here left it relative,
+    // so from /Portfolio/projects/<slug>/ the browser resolved it to
+    // /Portfolio/projects/<slug>/portfolio/resume (404, and a broken
+    // image with no srcset). Route only that form through withBase;
+    // ordinary relative destinations (./, ../, sibling names) keep
+    // resolving against the current page as authored.
+    const base = import.meta.env.BASE_URL.replace(/^\/+|\/+$/g, '');
+    const lower = href.toLowerCase();
+    const baseLower = base.toLowerCase();
+    const unslashedBase =
+      base !== '' &&
+      (lower === baseLower ||
+        lower.startsWith(`${baseLower}/`) ||
+        lower.startsWith(`${baseLower}?`) ||
+        lower.startsWith(`${baseLower}#`));
+    if (!unslashedBase) return href;
+  }
   // withBase is suffix-aware, so the whole href goes through as-is.
   return withBase(href);
 }
