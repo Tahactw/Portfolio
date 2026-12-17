@@ -11,6 +11,12 @@ export type ScenePlugin = {
 
 const scenePlugins = new Map<string, ScenePlugin>();
 const pluginRegistrationListeners = new Set<(plugin: ScenePlugin) => void>();
+// Roots that already performed the initial #work anchor landing. A motion-
+// preference flip remounts the engine on the SAME root while the hash may
+// still read #work long after the visitor scrolled away — re-landing then
+// yanks the viewport back and steals focus mid-read. A fresh arrival home
+// is a new root element, so it still lands.
+const workLandedRoots = new WeakSet<HTMLElement>();
 const noop = (): void => {};
 
 /**
@@ -583,7 +589,8 @@ export function initReferenceEngine(): () => void {
   // shifts away from the landing spot. Re-land deterministically once the
   // engine layout exists, with focus parity to the same-page Work click.
   let landingFrame = 0;
-  if (window.location.hash === '#work') {
+  if (window.location.hash === '#work' && !workLandedRoots.has(root)) {
+    workLandedRoots.add(root);
     landingFrame = window.requestAnimationFrame(() => {
       landingFrame = 0;
       ScrollTrigger.refresh();
