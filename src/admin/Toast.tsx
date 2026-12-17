@@ -25,6 +25,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(1);
   const timers = useRef(new Map<number, number>());
+  // Why each toast's auto-dismiss is currently held ('hover' | 'focus').
+  // A toast carrying a link ("View deployment") must not vanish under
+  // the pointer, or unmount the link/button while it holds keyboard
+  // focus and drop focus to <body> mid-action.
+  const held = useRef(new Map<number, Set<string>>());
 
   const dismiss = useCallback((id: number) => {
     const timer = timers.current.get(id);
@@ -32,8 +37,42 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timer);
       timers.current.delete(id);
     }
+    held.current.delete(id);
     setToasts((all) => all.filter((x) => x.id !== id));
   }, []);
+
+  const schedule = useCallback(
+    (id: number, kind: Toast['kind']) => {
+      const timer = window.setTimeout(
+        () => dismiss(id),
+        kind === 'error' ? 9000 : 6000,
+      );
+      timers.current.set(id, timer);
+    },
+    [dismiss],
+  );
+
+  const hold = useCallback((id: number, reason: string) => {
+    const reasons = held.current.get(id) ?? new Set<string>();
+    reasons.add(reason);
+    held.current.set(id, reasons);
+    const timer = timers.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timers.current.delete(id);
+    }
+  }, []);
+
+  const release = useCallback(
+    (id: number, kind: Toast['kind'], reason: string) => {
+      const reasons = held.current.get(id);
+      reasons?.delete(reason);
+      if (reasons && reasons.size > 0) return;
+      held.current.delete(id);
+      if (!timers.current.has(id)) schedule(id, kind);
+    },
+    [schedule],
+  );
 
   useEffect(() => {
     const pending = timers.current;
@@ -47,13 +86,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     (t: Omit<Toast, 'id'>) => {
       const id = nextId.current++;
       setToasts((all) => [...all, { ...t, id }]);
-      const timer = window.setTimeout(
-        () => dismiss(id),
-        t.kind === 'error' ? 9000 : 6000,
-      );
-      timers.current.set(id, timer);
+      schedule(id, t.kind);
     },
-    [dismiss],
+    [schedule],
   );
 
   return (
@@ -67,6 +102,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
+            onMouseEnter={() => hold(t.id, 'hover')}
+            onMouseLeave={() => release(t.id, t.kind, 'hover')}
+            onFocus={() => hold(t.id, 'focus')}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                release(t.id, t.kind, 'focus');
+              }
+            }}
             className={`border rounded bg-panel p-4 shadow-lg ${
               t.kind === 'error' ? 'border-accent' : 'border-line-strong'
             }`}
