@@ -164,6 +164,15 @@ function date(o: Record<string, unknown>, key: string, where: string, required =
     if (required) fail(where, `"${key}" is required`);
     return;
   }
+  // Whitespace-only optional date (hand-edited JSON / restored draft)
+  // is absent, mirroring str(): rejecting it failed the build over a
+  // field the admin picker shows blank, and dateOrder() compared the
+  // spaces against the start date. Normalize before those checks run.
+  if (typeof v === 'string' && !v.trim()) {
+    if (required) fail(where, `"${key}" must not be blank`);
+    o[key] = '';
+    return;
+  }
   if (typeof v !== 'string' || !ISO_DATE.test(v))
     fail(where, `"${key}" must be a date like 2026-03-14 (got ${JSON.stringify(v)})`);
   // Shape alone is not a date: 2026-02-30 rolls over to March when

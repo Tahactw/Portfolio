@@ -338,7 +338,11 @@ export function validateItem(
     if (f.maxLength && typeof v === 'string' && v.length > f.maxLength) {
       errors[f.key] = `${f.label} is ${v.length} characters — keep it under ${f.maxLength}.`;
     }
-    if (f.type === 'date' && typeof v === 'string' && v) {
+    // Whitespace-only optional date (restored draft / hand-edited JSON)
+    // shows blank in the picker and counts as empty above; flagging its
+    // format would block save on a field that looks unset. validate.ts
+    // date() normalizes it to absent at build, like optional text.
+    if (f.type === 'date' && typeof v === 'string' && v.trim()) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
         errors[f.key] = 'Use the date picker — the date must look like 2026-03-14.';
       } else {
@@ -519,12 +523,12 @@ export function validateItem(
   // date sanity across fields
   const s = item['startDate'];
   const e = item['endDate'];
-  if (typeof s === 'string' && typeof e === 'string' && s && e && e < s) {
+  if (typeof s === 'string' && typeof e === 'string' && s.trim() && e.trim() && e < s) {
     errors['endDate'] = 'The end date is before the start date — swap them.';
   }
   const iss = item['issueDate'];
   const exp = item['expiryDate'];
-  if (typeof iss === 'string' && typeof exp === 'string' && iss && exp && exp < iss) {
+  if (typeof iss === 'string' && typeof exp === 'string' && iss.trim() && exp.trim() && exp < iss) {
     errors['expiryDate'] = 'The expiry date is before the issue date — check both.';
   }
 
