@@ -190,10 +190,16 @@ const issuers = [...groups.keys()];
 
     // Shareable/bookmarkable filter, mirroring projects: ?skill= on load,
     // validated against the rendered chips so a stale link shows everything.
+    // Skill values carry display casing ("SolidWorks", "PID"), so match
+    // case-insensitively and canonicalize to the chip's exact value — a
+    // hand-typed or chat-lowercased ?skill=pid link must still filter.
+    const resolveSkill = (req: string) =>
+      facets.find((f) => f.dataset.value?.toLowerCase() === req.toLowerCase())?.dataset
+        .value ?? '';
     const requested = new URLSearchParams(location.search).get('skill') ?? '';
-    active = facets.some((f) => f.dataset.value === requested) ? requested : '';
+    active = resolveSkill(requested);
     apply(false);
-    if (requested && !active) syncUrl();
+    if (requested !== active) syncUrl();
 
     // Back/forward can land on a same-page history entry whose ?skill=
     // differs from the current filter (e.g. an anchor entry created before
@@ -202,9 +208,9 @@ const issuers = [...groups.keys()];
     // on swap so listeners never stack across visits.
     const onPopState = () => {
       const req = new URLSearchParams(location.search).get('skill') ?? '';
-      active = facets.some((f) => f.dataset.value === req) ? req : '';
+      active = resolveSkill(req);
       apply(false);
-      if (req && !active) syncUrl();
+      if (req !== active) syncUrl();
     };
     window.addEventListener('popstate', onPopState);
     document.addEventListener(
