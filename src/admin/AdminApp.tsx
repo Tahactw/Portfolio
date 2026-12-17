@@ -46,15 +46,25 @@ export default function AdminApp() {
   const [token, setToken] = useState<string | null>(readToken);
   const [view, setView] = useState<View>({ name: 'dashboard' });
   const [profileDirty, setProfileDirty] = useState(false);
+  const [itemUnsaved, setItemUnsaved] = useState(false);
 
   // Profile edits have no local draft: leaving via the header must get the
   // same confirmation the editor's own Cancel/← Dashboard buttons ask for.
-  // (ItemEditor autosaves a draft, so it needs no header guard. The forced
+  // ItemEditor normally autosaves a draft, but while an earlier draft is
+  // on offer autosave is paused and new edits exist only in memory — it
+  // reports that via onUnsavedChange so the header warns too. (The forced
   // signOut passed to the store stays unguarded.)
   const confirmLeaveProfile = useCallback(() => {
-    if (view.name !== 'profile' || !profileDirty) return true;
-    return window.confirm('Leave without saving? Your changes will be lost.');
-  }, [view.name, profileDirty]);
+    if (view.name === 'profile' && profileDirty) {
+      return window.confirm('Leave without saving? Your changes will be lost.');
+    }
+    if (view.name === 'edit' && itemUnsaved) {
+      return window.confirm(
+        'Leave without saving? The edits you just made are not saved as a draft (an earlier draft is still waiting) and will be lost. The earlier draft stays on this device.',
+      );
+    }
+    return true;
+  }, [view.name, profileDirty, itemUnsaved]);
 
   const signIn = useCallback((t: string, remember: boolean) => {
     // The chosen tier must be the only one holding a token: a stale token
@@ -178,6 +188,7 @@ export default function AdminApp() {
                 spec={view.spec}
                 itemId={view.itemId}
                 onDone={() => setView({ name: 'collection', spec: view.spec })}
+                onUnsavedChange={setItemUnsaved}
               />
             )}
             {view.name === 'profile' && (

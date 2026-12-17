@@ -21,10 +21,12 @@ export default function ItemEditor({
   spec,
   itemId,
   onDone,
+  onUnsavedChange,
 }: {
   spec: CollectionSpec;
   itemId: string | null;
   onDone: () => void;
+  onUnsavedChange?: (unsaved: boolean) => void;
 }) {
   const store = useStore();
   const { toast } = useToast();
@@ -114,6 +116,16 @@ export default function ItemEditor({
       /* storage full/unavailable — autosave silently off */
     }
   }, [value, baseline, draftKey, draftOffer]);
+
+  // While an earlier draft is on offer, autosave is paused (above), so
+  // edits made now exist only in memory. Report that so header
+  // navigation can warn instead of silently discarding them.
+  const unsavedNotDrafted =
+    !!draftOffer && !!value && JSON.stringify(value) !== baseline;
+  useEffect(() => {
+    onUnsavedChange?.(unsavedNotDrafted);
+  }, [unsavedNotDrafted, onUnsavedChange]);
+  useEffect(() => () => onUnsavedChange?.(false), [onUnsavedChange]);
 
   /* ------------------------------------------------------ field logic */
   const currentCategory =
@@ -346,7 +358,13 @@ export default function ItemEditor({
   function cancel() {
     if (savingRef.current) return; // let the in-flight save land first
     const dirty = value && JSON.stringify(value) !== baseline;
-    if (dirty && !window.confirm('Leave without saving? Your edits stay as a local draft on this device.')) {
+    // With an earlier draft still on offer, autosave never persisted
+    // these edits — claiming they "stay as a local draft" would lose
+    // them silently. Say so; the earlier draft itself stays stored.
+    const message = draftOffer
+      ? 'Leave without saving? The edits you just made are not saved as a draft (an earlier draft is still waiting) and will be lost. The earlier draft stays on this device.'
+      : 'Leave without saving? Your edits stay as a local draft on this device.';
+    if (dirty && !window.confirm(message)) {
       return;
     }
     onDone();
