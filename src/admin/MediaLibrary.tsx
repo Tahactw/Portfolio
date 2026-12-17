@@ -21,7 +21,11 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
   const [rows, setRows] = useState<MediaRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'unused'>('all');
-  const [busyPath, setBusyPath] = useState<string | null>(null);
+  // A set, not a single path: deleting a second file while the first is
+  // in flight overwrote the lone busy path (re-enabling the first row's
+  // Delete), and the first delete's finally then cleared it outright,
+  // re-enabling the second row mid-delete — duplicate delete requests.
+  const [busyPaths, setBusyPaths] = useState<ReadonlySet<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const loadInFlight = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -143,7 +147,7 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
       )
     )
       return;
-    setBusyPath(row.path);
+    setBusyPaths((prev) => new Set(prev).add(row.path));
     try {
       await store.deleteMedia(row.path, row.sha);
       setRows((rs) => (rs ? rs.filter((r) => r.path !== row.path) : rs));
@@ -151,7 +155,11 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
     } catch (e) {
       toast({ kind: 'error', text: e instanceof Error ? e.message : 'Delete failed.' });
     } finally {
-      setBusyPath(null);
+      setBusyPaths((prev) => {
+        const next = new Set(prev);
+        next.delete(row.path);
+        return next;
+      });
     }
   }
 
@@ -249,10 +257,10 @@ export default function MediaLibrary({ onBack }: { onBack: () => void }) {
                     <button
                       type="button"
                       onClick={() => void remove(row)}
-                      disabled={busyPath === row.path}
+                      disabled={busyPaths.has(row.path)}
                       className="mono text-[0.7rem] border border-line-strong text-muted hover:text-accent-text hover:border-accent rounded px-2.5 py-2 min-h-[36px] mt-2 transition-colors disabled:opacity-50"
                     >
-                      {busyPath === row.path ? 'Deleting…' : 'Delete'}
+                      {busyPaths.has(row.path) ? 'Deleting…' : 'Delete'}
                     </button>
                   )}
                 </div>

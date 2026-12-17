@@ -21,7 +21,17 @@ export function responsiveSrcSet(path: string): string | undefined {
   const rel = cut === -1 ? stripped : stripped.slice(0, cut);
   const suffix = cut === -1 ? '' : stripped.slice(cut);
   if (!isVariantSource(rel)) return undefined;
-  return VARIANT_WIDTHS.map((w) => `${withBase(variantPath(rel, w))}${suffix} ${w}w`).join(', ');
+  // A hand-committed filename may carry literal spaces/commas (uploads
+  // are slugified, hand commits are not): in srcset a space starts the
+  // width descriptor and a comma starts the next candidate, so the raw
+  // URL parses into broken candidates. Percent-encode those two in the
+  // path portion only — an already-encoded %20 reference has no literal
+  // space/comma and passes through, and the generated variant file
+  // ("my cover-360w.webp") is served at the encoded URL.
+  const encodeSrcSetPath = (url: string) => url.replace(/ /g, '%20').replace(/,/g, '%2C');
+  return VARIANT_WIDTHS.map(
+    (w) => `${encodeSrcSetPath(withBase(variantPath(rel, w)))}${suffix} ${w}w`,
+  ).join(', ');
 }
 
 /*
