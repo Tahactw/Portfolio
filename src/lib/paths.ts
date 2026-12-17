@@ -83,9 +83,13 @@ export function withBase(p: string): string {
   const last = path.split('/').pop() ?? '';
   // Engineering artefacts count too: a project link to a CAD model,
   // dataset or document (.stl/.step/.csv/.docx) is a file download, and
-  // the page-route slash after its extension 404s on GitHub Pages.
+  // the page-route slash after its extension 404s on GitHub Pages. The
+  // same holds for the rest of the mechatronics shelf a case study
+  // links: print files (.3mf/.gcode), native CAD (.sldprt/.f3d/.iges),
+  // firmware images (.bin/.hex/.elf) and source (.ino/.py/.cpp/.rs) —
+  // page slugs are dot-free, so none of these can be a page route.
   const isFile =
-    /\.(?:png|jpe?g|webp|svg|gif|avif|ico|pdf|xml|json|txt|css|m?js|ts|woff2?|ttf|otf|mp3|mp4|webm|mov|wav|ogg|glb|gltf|stl|step|stp|obj|dwg|dxf|csv|xlsx?|docx?|pptx?|epub|wasm|html?|md|zip|tar|gz|7z|webmanifest)$/i.test(
+    /\.(?:png|jpe?g|webp|svg|gif|avif|ico|pdf|xml|json|txt|css|m?js|ts|woff2?|ttf|otf|mp3|mp4|webm|mov|wav|ogg|glb|gltf|stl|step|stp|iges|igs|3mf|gcode|sldprt|sldasm|f3d|obj|dwg|dxf|csv|xlsx?|docx?|pptx?|epub|wasm|html?|md|zip|tar|gz|7z|bin|hex|elf|ino|py|c|cpp|h|hpp|rs|ya?ml|toml|webmanifest)$/i.test(
       last,
     );
   const isPage = path !== '/' && !path.endsWith('/') && !isFile;
