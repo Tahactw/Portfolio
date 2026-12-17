@@ -77,15 +77,25 @@ export default function CollectionView({
             const baseById = new Map(base.map((it) => [String(it['id']), it]));
             const nextById = new Map(next.map((it) => [String(it['id']), it]));
             // Keep fresh items this change never touched (including ones
-            // added concurrently), drop ones it deleted, and take its
-            // version of ones it changed (toggle/reorder).
+            // added concurrently), drop ones it deleted, and for ones it
+            // changed (toggle/reorder) overlay only the fields this
+            // change actually altered onto the fresh item — taking the
+            // whole stale item would revert concurrent edits to its
+            // other fields (e.g. a title fixed in another tab while
+            // this tab only toggled Published).
             const merged = fresh.items
               .filter((it) => !baseById.has(String(it['id'])) || nextById.has(String(it['id'])))
               .map((it) => {
                 const changed = nextById.get(String(it['id']));
-                return changed && JSON.stringify(changed) !== JSON.stringify(baseById.get(String(it['id'])))
-                  ? changed
-                  : it;
+                const baseItem = baseById.get(String(it['id']));
+                if (!changed || !baseItem || JSON.stringify(changed) === JSON.stringify(baseItem)) return it;
+                const out: Item = { ...it };
+                for (const k of new Set([...Object.keys(baseItem), ...Object.keys(changed)])) {
+                  if (JSON.stringify(changed[k]) === JSON.stringify(baseItem[k])) continue;
+                  if (k in changed) out[k] = changed[k];
+                  else delete out[k];
+                }
+                return out;
               });
             // Insert items this change added (duplicate) at their position.
             next.forEach((it, idx) => {
