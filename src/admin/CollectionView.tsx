@@ -272,6 +272,11 @@ export default function CollectionView({
         <ol className="mt-8 space-y-3">
           {items.map((it, idx) => {
             const title = String(it[spec.titleKey] ?? it['id'] ?? '');
+            // Row actions repeat on every item, so their accessible names
+            // must carry the item (like Move up/down already did) — a
+            // screen-reader button list of bare "Edit"/"Delete" entries
+            // cannot tell which item each acts on.
+            const label = title.trim() || 'untitled item';
             const subtitle = spec.subtitleKey ? String(it[spec.subtitleKey] ?? '') : '';
             const draft = spec.publishable && it['published'] === false;
             const sample = it['sample'] === true;
@@ -284,7 +289,7 @@ export default function CollectionView({
                   <div className="flex flex-col gap-1">
                     <button
                       type="button"
-                      aria-label={`Move ${title} up`}
+                      aria-label={`Move ${label} up`}
                       onClick={() => move(idx, -1)}
                       disabled={busy || idx === 0}
                       className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
@@ -293,7 +298,7 @@ export default function CollectionView({
                     </button>
                     <button
                       type="button"
-                      aria-label={`Move ${title} down`}
+                      aria-label={`Move ${label} down`}
                       onClick={() => move(idx, 1)}
                       disabled={busy || idx === items.length - 1}
                       className="mono text-muted hover:text-text border hairline rounded w-9 h-9 disabled:opacity-30 transition-colors"
@@ -314,6 +319,7 @@ export default function CollectionView({
                   {spec.publishable && (
                     <button
                       type="button"
+                      aria-label={`${draft ? 'Publish' : 'Unpublish'} ${label}`}
                       onClick={() => togglePublished(idx)}
                       disabled={busy}
                       className={`mono text-[0.72rem] border rounded px-3 py-2.5 min-h-[44px] transition-colors ${
@@ -327,6 +333,7 @@ export default function CollectionView({
                   )}
                   <button
                     type="button"
+                    aria-label={`Edit ${label}`}
                     onClick={() => onEdit(String(it['id']))}
                     disabled={busy}
                     className="mono text-[0.72rem] bg-accent text-accent-ink rounded px-3 py-2.5 min-h-[44px] disabled:opacity-40 hover:opacity-90 transition-opacity"
@@ -335,6 +342,7 @@ export default function CollectionView({
                   </button>
                   <button
                     type="button"
+                    aria-label={`Duplicate ${label}`}
                     onClick={() => duplicate(idx)}
                     disabled={busy}
                     className="mono text-[0.72rem] border border-line-strong text-muted hover:text-text rounded px-3 py-2.5 min-h-[44px] transition-colors"
@@ -343,6 +351,7 @@ export default function CollectionView({
                   </button>
                   <button
                     type="button"
+                    aria-label={`Delete ${label}`}
                     onClick={() => remove(idx)}
                     disabled={busy}
                     className="mono text-[0.72rem] border border-line-strong text-muted hover:text-accent-text hover:border-accent rounded px-3 py-2.5 min-h-[44px] transition-colors"
