@@ -13,7 +13,13 @@ interface PickerState {
   onPick: (path: string) => void;
 }
 
-export default function ProfileEditor({ onDone }: { onDone: () => void }) {
+export default function ProfileEditor({
+  onDone,
+  onDirtyChange,
+}: {
+  onDone: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
+}) {
   const store = useStore();
   const { toast } = useToast();
   const [value, setValue] = useState<Item | null>(null);
@@ -47,6 +53,14 @@ export default function ProfileEditor({ onDone }: { onDone: () => void }) {
       setLoading(false);
     }
   }
+
+  // Report unsaved state upward so the app header (ADMIN·PANEL / Sign out)
+  // can apply the same leave confirmation as this editor's own buttons —
+  // profile edits have no local draft, so bypassing it loses them.
+  useEffect(() => {
+    onDirtyChange?.(Boolean(value && JSON.stringify(value) !== baseline));
+  }, [value, baseline, onDirtyChange]);
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange]);
 
   useEffect(() => {
     if (value && focusHeading.current) {

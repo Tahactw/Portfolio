@@ -45,6 +45,16 @@ function readToken(): string | null {
 export default function AdminApp() {
   const [token, setToken] = useState<string | null>(readToken);
   const [view, setView] = useState<View>({ name: 'dashboard' });
+  const [profileDirty, setProfileDirty] = useState(false);
+
+  // Profile edits have no local draft: leaving via the header must get the
+  // same confirmation the editor's own Cancel/← Dashboard buttons ask for.
+  // (ItemEditor autosaves a draft, so it needs no header guard. The forced
+  // signOut passed to the store stays unguarded.)
+  const confirmLeaveProfile = useCallback(() => {
+    if (view.name !== 'profile' || !profileDirty) return true;
+    return window.confirm('Leave without saving? Your changes will be lost.');
+  }, [view.name, profileDirty]);
 
   const signIn = useCallback((t: string, remember: boolean) => {
     // The chosen tier must be the only one holding a token: a stale token
@@ -118,7 +128,9 @@ export default function AdminApp() {
             <div className="wrap flex items-center justify-between gap-4 py-3">
               <button
                 type="button"
-                onClick={() => setView({ name: 'dashboard' })}
+                onClick={() => {
+                  if (confirmLeaveProfile()) setView({ name: 'dashboard' });
+                }}
                 className="mono text-[0.8rem] font-medium tracking-widest hover:text-accent-text transition-colors min-h-[44px]"
               >
                 ADMIN<span className="text-accent">·</span>PANEL
@@ -135,7 +147,9 @@ export default function AdminApp() {
                 </a>
                 <button
                   type="button"
-                  onClick={signOut}
+                  onClick={() => {
+                    if (confirmLeaveProfile()) signOut();
+                  }}
                   className="mono text-[0.75rem] text-muted hover:text-text px-3 py-2.5 min-h-[44px]"
                 >
                   Sign out
@@ -167,7 +181,10 @@ export default function AdminApp() {
               />
             )}
             {view.name === 'profile' && (
-              <ProfileEditor onDone={() => setView({ name: 'dashboard' })} />
+              <ProfileEditor
+                onDone={() => setView({ name: 'dashboard' })}
+                onDirtyChange={setProfileDirty}
+              />
             )}
             {view.name === 'media' && <MediaLibrary onBack={() => setView({ name: 'dashboard' })} />}
           </main>
