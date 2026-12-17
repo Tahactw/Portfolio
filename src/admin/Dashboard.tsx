@@ -107,11 +107,17 @@ export default function Dashboard({
     let cleaned = 0;
     try {
       for (const row of rows) {
-        if (row.samples === 0) continue;
+        // Decide from the freshly loaded collection, not the row snapshot:
+        // skipping rows that showed 0 samples at dashboard load missed
+        // samples added since (another tab), yet the success toast still
+        // claimed all samples were gone. Loading every collection also
+        // avoids a needless save when its samples were already removed.
         const state = await store.loadCollection(row.spec);
         const kept = state.items.filter((i) => i['sample'] !== true);
-        await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
-        cleaned += 1;
+        if (kept.length !== state.items.length) {
+          await store.saveCollection(row.spec, kept, `Remove sample ${row.spec.label.toLowerCase()}`);
+          cleaned += 1;
+        }
         // Counts come from the freshly loaded `kept`, not the row closure:
         // subtracting row.samples from the count captured at dashboard load
         // drifts if items were added/removed since (another tab, an edit
