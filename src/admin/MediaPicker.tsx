@@ -175,52 +175,63 @@ export default function MediaPicker({
         return;
       }
 
-      if (kind === 'model') {
-        if (!/\.glb$/i.test(file.name)) {
-          setError(
-            'Only .glb files work here — it is the 3D format browsers understand. Export or convert STEP/STL/SLDPRT to GLB first (free converters: the "CAD Exchanger" or "gltf.report" websites, or Blender).',
-          );
+      // Same synchronous lock as the image branch: the .glb/.pdf header
+      // checks below await, and without it a second pick/drop during that
+      // await races setPendingFile/setError against this one, so the
+      // earlier file (or its error) can overwrite the later pick.
+      busyRef.current = true;
+      setBusy(true);
+      try {
+        if (kind === 'model') {
+          if (!/\.glb$/i.test(file.name)) {
+            setError(
+              'Only .glb files work here — it is the 3D format browsers understand. Export or convert STEP/STL/SLDPRT to GLB first (free converters: the "CAD Exchanger" or "gltf.report" websites, or Blender).',
+            );
+            return;
+          }
+          // check the GLB magic bytes so a renamed file can't sneak through
+          const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+          const magicOk =
+            head[0] === 0x67 && head[1] === 0x6c && head[2] === 0x54 && head[3] === 0x46; // "glTF"
+          if (!magicOk) {
+            setError('That file is named .glb but is not actually a GLB model. Re-export it from your CAD tool.');
+            return;
+          }
+          if (file.size > GLB_MAX) {
+            setError(
+              `This model is ${formatBytes(file.size)} — the limit is 15 MB. Reduce the mesh detail when exporting.`,
+            );
+            return;
+          }
+          setPendingFile({
+            file,
+            warn:
+              file.size > GLB_WARN
+                ? `Heads up: at ${formatBytes(file.size)} this model will load slowly on phones. Under 8 MB is smoother.`
+                : undefined,
+          });
           return;
         }
-        // check the GLB magic bytes so a renamed file can't sneak through
-        const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-        const magicOk =
-          head[0] === 0x67 && head[1] === 0x6c && head[2] === 0x54 && head[3] === 0x46; // "glTF"
-        if (!magicOk) {
-          setError('That file is named .glb but is not actually a GLB model. Re-export it from your CAD tool.');
-          return;
-        }
-        if (file.size > GLB_MAX) {
-          setError(
-            `This model is ${formatBytes(file.size)} — the limit is 15 MB. Reduce the mesh detail when exporting.`,
-          );
-          return;
-        }
-        setPendingFile({
-          file,
-          warn:
-            file.size > GLB_WARN
-              ? `Heads up: at ${formatBytes(file.size)} this model will load slowly on phones. Under 8 MB is smoother.`
-              : undefined,
-        });
-        return;
-      }
 
-      // doc (pdf)
-      if (!/\.pdf$/i.test(file.name)) {
-        setError('The résumé must be a PDF file.');
-        return;
+        // doc (pdf)
+        if (!/\.pdf$/i.test(file.name)) {
+          setError('The résumé must be a PDF file.');
+          return;
+        }
+        const head = new TextDecoder().decode(new Uint8Array(await file.slice(0, 5).arrayBuffer()));
+        if (!head.startsWith('%PDF-')) {
+          setError('That file is named .pdf but does not look like a real PDF. Re-export it.');
+          return;
+        }
+        if (file.size > PDF_MAX) {
+          setError(`This PDF is ${formatBytes(file.size)} — the limit is 10 MB. Export it at a lower quality.`);
+          return;
+        }
+        setPendingFile({ file });
+      } finally {
+        busyRef.current = false;
+        setBusy(false);
       }
-      const head = new TextDecoder().decode(new Uint8Array(await file.slice(0, 5).arrayBuffer()));
-      if (!head.startsWith('%PDF-')) {
-        setError('That file is named .pdf but does not look like a real PDF. Re-export it.');
-        return;
-      }
-      if (file.size > PDF_MAX) {
-        setError(`This PDF is ${formatBytes(file.size)} — the limit is 10 MB. Export it at a lower quality.`);
-        return;
-      }
-      setPendingFile({ file });
     },
     [kind],
   );
