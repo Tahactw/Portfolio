@@ -378,7 +378,8 @@ body:has(.ref-home) { background: #000; }
 .ref-work {
   background-color: #f5f5f7;
   color: #0e1015;
-  padding: clamp(88px, 9.5vw, 136px) clamp(20px, 4vw, 48px) clamp(104px, 11vw, 160px);
+  /* Bottom padding 0: the footer's 120px top padding owns the gap (Gemini). */
+  padding: clamp(88px, 9.5vw, 136px) clamp(20px, 4vw, 48px) 0;
 }
 
 .ref-work__title {
@@ -629,27 +630,105 @@ body:has(.ref-home) { background: #000; }
   }
 }
 
+/* Footer (Gemini browser review vs cherupil): hairline rule, meta left,
+   links right, quiet uppercase microtype. Gemini's 120px margin-top is
+   padding-top here because the .ref-home wrapper is black — a transparent
+   margin would show a black band under the off-white work stage; the
+   footer carries the stage colour (#f5f5f7, same as .ref-work) instead. */
 .ref-footer {
-  padding: 32px 24px 48px;
-  background: var(--ref-grey-bg);
-  color: #666;
-  font-size: 14px;
-  line-height: 1.6;
-  text-align: center;
+  width: 100%;
+  padding: 120px 40px 0;
+  background: #f5f5f7;
+  color: #8a8884;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
-.ref-footer p {
+.ref-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-top: 28px;
+  padding-bottom: 48px;
+  border-top: 1px solid #e2e0dc;
+}
+
+.ref-footer__meta {
   margin: 0;
 }
 
-.ref-footer a {
-  color: #111;
-  text-decoration: none;
+.ref-footer__sep {
+  margin-inline: 6px;
+  color: #c4c1bc;
 }
 
-.ref-footer a:hover {
+.ref-footer__nav {
+  display: flex;
+  gap: 24px;
+}
+
+.ref-footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.ref-footer a:hover,
+.ref-footer a:focus-visible {
+  color: #1a1a1a;
+}
+
+.ref-footer a:focus-visible {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+}
+
+.ref-footer__arrow {
+  display: inline-block;
+  margin-left: 3px;
+  transition: transform 150ms ease;
+}
+
+.ref-footer a:hover .ref-footer__arrow,
+.ref-footer a:focus-visible .ref-footer__arrow {
+  transform: translate(2px, -2px);
+}
+
+@media (max-width: 1024px) {
+  .ref-footer {
+    padding-top: 96px;
+    padding-inline: 32px;
+  }
+
+  .ref-footer__inner {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ref-footer {
+    padding-top: 72px;
+    padding-inline: 20px;
+  }
+
+  .ref-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 20px;
+    padding-bottom: 36px;
+  }
+
+  .ref-footer__nav {
+    gap: 20px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -665,7 +744,7 @@ body:has(.ref-home) { background: #000; }
   }
 
   .ref-work {
-    padding: 72px 16px 88px;
+    padding: 72px 16px 0;
   }
 
   .ref-work__empty {

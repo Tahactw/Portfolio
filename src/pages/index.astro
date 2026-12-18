@@ -395,17 +395,17 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
     </main>
 
     <footer class="ref-footer">
-      <p>
-        © {year} {profile.name} · {profile.location}
-        {profile.socials.github && (
-          <>
-            {' · '}
-            <a href={profile.socials.github} target="_blank" rel="me noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub <span aria-hidden="true">↗</span></a>
-          </>
-        )}
-        {' · '}
-        <a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (footer)`}>Contact</a>
-      </p>
+      <div class="ref-footer__inner">
+        <p class="ref-footer__meta">
+          © {year} {profile.name}<span class="ref-footer__sep" aria-hidden="true">·</span>{profile.location}
+        </p>
+        <nav class="ref-footer__nav" aria-label="Footer">
+          {profile.socials.github && (
+            <a href={profile.socials.github} target="_blank" rel="me noopener noreferrer" aria-label="GitHub (opens in a new tab)">GitHub<span class="ref-footer__arrow" aria-hidden="true">↗</span></a>
+          )}
+          <a href={`mailto:${profile.email}`} aria-label={`Contact ${profile.name} by email (footer)`}>Contact</a>
+        </nav>
+      </div>
     </footer>
   </div>
 </BaseLayout>
