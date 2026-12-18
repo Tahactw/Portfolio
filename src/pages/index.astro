@@ -55,10 +55,12 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
 
     <main id="main" tabindex="-1" class="outline-none">
     <section class="ref-hero" aria-labelledby="hero-heading">
-      <h1 id="hero-heading" class="ref-hero__title">
-        <span class="ref-hero__line">Meet your next</span>
-        <span class="ref-hero__line"><span class="ref-iridescent">mechatronics</span> engineer.</span>
-      </h1>
+      <div class="ref-hero__title-mask">
+        <h1 id="hero-heading" class="ref-hero__title">
+          <span class="ref-hero__line">Meet your next</span>
+          <span class="ref-hero__line"><span class="ref-iridescent">mechatronics</span> engineer.</span>
+        </h1>
+      </div>
       <div class="ref-hero__lines" aria-hidden="true">
         <span class="ref-hero__line-rule"></span>
         <span class="ref-hero__line-rule"></span>

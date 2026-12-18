@@ -118,21 +118,54 @@ body:has(.ref-home) { background: #000; }
   align-items: center;
   justify-content: center;
   min-height: 100svh;
-  padding: 120px 24px 80px;
+  padding: clamp(6rem, 12vh, 10rem) clamp(1.5rem, 4vw, 4rem);
   text-align: center;
 }
 
+/* Gemini (Notebook/browser route, 2026-12-18): monumental viewport-scaled
+   hero title with masked reveal, matching the cherupil reference scale.
+   Revised clamp keeps line 2 on one line at 390px and 1440px. */
+.ref-hero__title-mask {
+  overflow: hidden;
+  padding-bottom: 0.08em; /* prevents descender clipping */
+  margin-bottom: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
 .ref-hero__title {
-  max-width: 1300px;
+  max-width: 100%;
   margin: 0;
-  font-size: clamp(44px, 6.25vw, 120px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.85rem, 7.6vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  color: rgba(245, 245, 243, 0.94);
+  will-change: transform, opacity;
+  animation: ref-hero-reveal 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+@keyframes ref-hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ref-hero__title {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .ref-hero__line {
   display: block;
+  white-space: nowrap;
 }
 
 .ref-iridescent {
@@ -1602,10 +1635,6 @@ body:has(.ref-home) { background: #000; }
 }
 
 @media (max-width: 640px) {
-  .ref-hero__title {
-    font-size: clamp(38px, 11vw, 44px);
-  }
-
   .ref-scene__statement {
     font-size: clamp(34px, 9.5vw, 40px);
   }
