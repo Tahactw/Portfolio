@@ -374,7 +374,7 @@ const jsonLd = personLd(Astro.site ?? Astro.url, { description });
             links are the quickest way to learn more or get in touch.
           </p>
           <nav class="ref-work__empty-actions" aria-label="Next steps">
-            <a class="ref-work__empty-action" href={withBase('/projects/')}>All projects</a>
+            <a class="ref-work__empty-action ref-work__empty-action--primary" href={withBase('/projects/')}>All projects</a>
             <a class="ref-work__empty-action" href={withBase('/resume/')}>Resume</a>
             {profile.socials.github && (
               <a
