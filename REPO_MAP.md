@@ -1,0 +1,93 @@
+# REPO_MAP.md
+
+Read with SPEC.md and PLAYBOOK.md before starting. Update after merges that change structure or exports.
+
+## Top-level areas
+- `.github/` — 3 tracked paths
+- `integrations/` — 1 tracked paths
+- `public/` — 30 tracked paths
+- `src/` — 96 tracked paths
+- `tests/` — 1 tracked paths
+
+## Key files
+- `.github/workflows/ci.yml`
+- `.github/workflows/deploy.yml`
+- `DESIGN.md`
+- `README.md`
+- `SETUP.md`
+- `SPEC.md`
+- `SWAP.md`
+- `package-lock.json`
+- `package.json`
+- `src/admin/AdminApp.tsx`
+- `src/admin/CollectionView.tsx`
+- `src/admin/Dashboard.tsx`
+- `src/admin/ItemEditor.tsx`
+- `src/admin/Login.tsx`
+- `src/admin/MediaLibrary.tsx`
+- `src/admin/MediaPicker.tsx`
+- `src/admin/Preview.tsx`
+- `src/admin/ProfileEditor.tsx`
+- `src/admin/Toast.tsx`
+- `src/admin/fields.tsx`
+- `src/admin/github.ts`
+- `src/admin/image.ts`
+- `src/admin/schema.ts`
+- `src/admin/store.tsx`
+- `src/admin/tablist.ts`
+- `src/components/CertCard.astro`
+- `src/components/EmptyState.astro`
+- `src/components/Footer.astro`
+- `src/components/Header.astro`
+- `src/components/ProjectCard.astro`
+- `src/components/RefPage.astro`
+- `src/components/SectionHead.astro`
+- `src/components/Tag.astro`
+- `src/components/react/ProjectArticle.tsx`
+- `src/components/world/Vista.astro`
+- `src/config.ts`
+- `src/content/certificates.json`
+- `src/content/education.json`
+- `src/content/experience.json`
+- `src/content/profile.json`
+- `src/content/projects.json`
+- `src/content/skills.json`
+- `src/content/testimonials.json`
+- `src/env.d.ts`
+- `src/layouts/BaseLayout.astro`
+- `src/lib/content.ts`
+- `src/lib/markdown.ts`
+- `src/lib/media-wire.ts`
+- `src/lib/og-card.ts`
+- `src/lib/paths.ts`
+- `src/lib/responsive.ts`
+- `src/lib/security.ts`
+- `src/lib/seo.ts`
+- `src/lib/types.ts`
+- `src/lib/validate.ts`
+- `src/pages/404.astro`
+- `src/pages/about.astro`
+- `src/pages/admin.astro`
+- `src/pages/certificates.astro`
+- `src/pages/contact.astro`
+- `src/pages/index.astro`
+- `src/pages/og/projects/[id].png.ts`
+- `src/pages/projects/[id].astro`
+- `src/pages/projects/index.astro`
+- `src/pages/resume.astro`
+- `src/pages/robots.txt.ts`
+- `src/scripts/reference-boot.ts`
+- `src/scripts/reference-engine.ts`
+- `src/scripts/reference-entry.ts`
+- `src/scripts/scenes/accessible.ts`
+- `src/scripts/scenes/dimensions.ts`
+- `src/scripts/scenes/easing.ts`
+- `src/scripts/scenes/finale.ts`
+- `src/scripts/scenes/free-time.ts`
+- `src/scripts/scenes/interactive.ts`
+- `src/scripts/scenes/photo-word.ts`
+- `src/scripts/scenes/pixel-lens.ts`
+- `src/world/generate.ts`
+- `src/world/parts.ts`
+- `tailwind.config.ts`
+- `tsconfig.json`
